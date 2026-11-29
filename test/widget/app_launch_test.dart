@@ -1,12 +1,12 @@
-import 'package:drift/native.dart';
 import 'package:etyra/app/composition/providers.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:etyra/app/etyra_app.dart';
-import 'package:etyra/database/app_database.dart';
 import 'package:etyra/features/roots/presentation/widgets/fixture_widgets.dart';
+
+import 'support/drift_widget_test_support.dart';
 
 TextStyle effectiveStyle(WidgetTester tester, String label) {
   final finder = find.text(label).first;
@@ -22,8 +22,7 @@ double contrast(Color first, Color second) {
 
 void main() {
   testWidgets('真实 Drift provider 在空数据库上展示空词根列表', (tester) async {
-    final database = AppDatabase(NativeDatabase.memory());
-    addTearDown(database.close);
+    final database = openWidgetTestMemoryDatabase();
     await tester.pumpWidget(
       ProviderScope(
         overrides: [appDatabaseProvider.overrideWithValue(database)],
@@ -39,8 +38,7 @@ void main() {
   });
 
   testWidgets('真实 Drift provider 在空数据库上展示空单词列表', (tester) async {
-    final database = AppDatabase(NativeDatabase.memory());
-    addTearDown(database.close);
+    final database = openWidgetTestMemoryDatabase();
     await tester.pumpWidget(
       ProviderScope(
         overrides: [appDatabaseProvider.overrideWithValue(database)],

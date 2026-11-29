@@ -1,4 +1,3 @@
-import 'package:drift/native.dart';
 import 'package:etyra/app/composition/providers.dart';
 import 'package:etyra/database/app_database.dart';
 import 'package:etyra/features/content_import/data/seed_importer.dart';
@@ -16,6 +15,8 @@ import 'package:etyra/features/words/domain/word.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import 'support/drift_widget_test_support.dart';
 
 /// Synthetic test-only seed package for isolated SQLite verification.
 SeedPackage _testSeedPackage() {
@@ -87,7 +88,7 @@ SeedPackage _testSeedPackage() {
 }
 
 Future<AppDatabase> _seededDb() async {
-  final db = AppDatabase(NativeDatabase.memory());
+  final db = openWidgetTestMemoryDatabase();
   final receipt = await SeedImporter(db).importPackage(_testSeedPackage());
   expect(receipt, isA<Success<SeedImportReceipt>>());
   return db;
@@ -269,8 +270,7 @@ void main() {
   });
 
   testWidgets('空数据库进入学习显示诚实空态，不回退演示内容', (tester) async {
-    final db = AppDatabase(NativeDatabase.memory());
-    addTearDown(db.close);
+    final db = openWidgetTestMemoryDatabase();
 
     await tester.pumpWidget(
       ProviderScope(

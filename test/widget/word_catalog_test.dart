@@ -15,6 +15,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../support/fake_roots.dart';
 import '../support/fake_words.dart';
+import 'support/drift_widget_test_support.dart';
 
 Word word(String id, {List<SourceRef> sources = const []}) => Word(
   id: id,
@@ -42,7 +43,12 @@ WordDetail detail(
 );
 
 Widget app(FakeWords fake, Widget page) => ProviderScope(
-  overrides: [wordRepositoryProvider.overrideWithValue(fake)],
+  overrides: [
+    wordRepositoryProvider.overrideWithValue(fake),
+    learningStateRepositoryProvider.overrideWithValue(
+      const FakeLearningStateRepository(),
+    ),
+  ],
   child: CupertinoApp(home: page),
 );
 
@@ -325,6 +331,9 @@ void main() {
         overrides: [
           wordRepositoryProvider.overrideWithValue(fakeWords),
           rootRepositoryProvider.overrideWithValue(fakeRoots),
+          learningStateRepositoryProvider.overrideWithValue(
+            const FakeLearningStateRepository(),
+          ),
         ],
         child: const CupertinoApp(
           home: WordCatalogDetailPage(wordId: 'w-long'),
