@@ -2,22 +2,23 @@
 
 > 2026-11-29（ADR-028）：用户决定在 Antigravity 中采用 **三对话协作**（`01 项目管理`、`02 前端`、`03 后端`）。协作边界与验收规则见 `AGENTS.md`、`docs/DEVELOPMENT_RULES.md` 和 `docs/DECISIONS.md`（ADR-028）；当前进度核对与 02/03 首批任务见下文“2026-11-29 进度核对与三对话首批任务”。
 
-## 2026-11-29 进度核对与三对话首批任务
+## 2026-11-29 进度核对与三对话首批任务（首批已集成）
 
-以当前集成分支 `feat/app-composition`（`5e812d8`，与 `origin/feat/app-composition` 同步）实际代码与工作树为准，**不沿用历史测试记录**：
+以当前集成分支 `feat/app-composition`（已合并 `feat/frontend-v01-polish` @ `4b447a2` 与 `feat/backend-seed-pipeline` @ `2caf8b7`）实际代码与本轮实测为准，**不沿用历史测试记录**：
 
 ### 实际进度核对（区分已实现 / 本轮已测试 / 待真机验收）
-- **已实现（代码已落地）**：
+- **已实现（代码已落地并合入 `feat/app-composition`）**：
   - 工程与持久化基础：`AppDatabase`（v1 schema、10 张表、显式迁移入口）、`DriftContentRepository`、`DriftStudyRepository`、`DriftLearningStateRepository`、`SeedImporter`（来源/许可/审校人校验、单事务、幂等、拒降级与冲突覆盖）。
-  - App 装配与入口：`lib/app/composition/providers.dart` 装配单一惰性 `AppDatabase` 与全部只读/学习用例 provider；`EtyraApp` 挂载四 Tab Cupertino 壳（ADR-023 视觉基线）。
-  - 真实离线浏览与学习闭环：`RootCatalogPage`、`WordCatalogPage` 与 `StudySessionPage` 已接入真实 Drift provider（词根/单词列表分页、详情、学习状态查询、开始会话、回忆/显示答案/反馈/跳过、防重复提交、失败重试、退出放弃确认、总结页与返回刷新）；Tab 0 首页仍为明确标注的演示 fixture（待正式已审核词库导入后切换），Tab 3 设置页为占位。
-  - 内容审校工具：`tools/content/audit_muse_xlsx.py` 已落地，用于只读审计 `outputs/etyra-muse-review-20261129/Etyra_总交付_20261129.xlsx`（SHA-256 已在本轮复核为 `98cfd60b18904d9d5d8dd60bfb593c93a083e0a096663683826c2c60e267f88f`）；`assets/` 仅含应用图标，**尚无正式 seed 词库包**，本地正式 SQLite 内容为空。
-- **本轮已测试（2026-11-29 实测通过）**：
+  - 离线词库包严格加载门禁（BE-01）：`SeedPackageLoader`（`lib/features/content_import/data/seed_package_loader.dart`）支持 `etyra-seed-package` v1 JSON 严格解析，强制阻断非 `approved` / 非 `verified` / 非 `approved_for_redistribution` / 空释义 / 悬空组件与例句 / 未知字段 / 非 JSON（含 `.xlsx`），并产出 `backend/SEED_PACKAGE_PROPOSAL.md` 与 `backend/SESSION_RECOVERY_PROPOSAL.md`。
+  - App 装配与入口：`lib/app/composition/providers.dart` 装配单一惰性 `AppDatabase`（BE-02 确认生产路径为单实例）与全部只读/学习用例 provider；`EtyraApp` 挂载四 Tab Cupertino 壳（ADR-023 视觉基线）。
+  - 真实离线浏览、学习闭环与无障碍补齐（FE-01/FE-02）：`RootCatalogPage`、`WordCatalogPage`（含关联词根双向跳转、分组卡片）、`StudySessionPage`（补齐 VoiceOver 语义、禁用态对比度与空态返回）均接入真实 Drift provider；新增 `LearnerHomeView` / `CatalogHomePage` 双态首屏组件（待首批合规词库导入及契约裁定后由对话 01 切换 Tab 0）；Tab 3 设置页诚实占位。
+  - 内容审校工具：`tools/content/audit_muse_xlsx.py` 已落地，用于只读审计 `outputs/etyra-muse-review-20261129/Etyra_总交付_20261129.xlsx`（SHA-256 `98cfd60b18904d9d5d8dd60bfb593c93a083e0a096663683826c2c60e267f88f`）；`assets/` 仅含应用图标，**尚无正式 seed 词库包**，本地正式 SQLite 内容为空。
+- **本轮已测试（2026-11-29 集成后全量实测通过）**：
   - `flutter analyze --no-pub`：0 issues。
-  - `flutter test --no-pub`：全部 **75 项测试通过**（覆盖 5 组后端单测 + 5 组前端 Widget 测试，含新增 `test/widget/study_session_test.dart` 内存 SQLite 闭环测试）。已知测试期 Drift 多实例 debug 警告仍存在（多测试分别构造 `AppDatabase` 所致），需在后续批次核查并消解测试噪音。
+  - `flutter test --no-pub`：全部 **141 项测试通过**（94 项后端单测 + 47 项前端 Widget 测试）。后端单测已消除全部 Drift 多实例 debug 警告（0 条）；`test/widget/` 仍存在测试期 Drift 多实例 debug 警告，计划留待下批前端治理。
 - **待真机验收（尚未在本轮真机执行）**：
-  - 最新 `feat/app-composition`（含 `5e812d8` 真实 `StudySessionPage` 与词根/单词详情学习入口）尚未重新签名部署到 iPhone 12 Pro（iOS 17.6.1）执行人工体验。
-  - 待真机确认：四 Tab 交互、空库诚实提示、深浅色切换、2x 动态字体可滚动性、VoiceOver 焦点与朗读、以及接入测试/正式 seed 后的完整学习持久化闭环。
+  - 合并首批前后端成果后的最新 `feat/app-composition` 尚未重新签名部署到 iPhone 12 Pro（iOS 17.6.1）执行人工体验。
+  - 待真机确认：四 Tab 交互、空库诚实提示、词根/单词双向跳转、深浅色对比度、2x 动态字体可滚动性、VoiceOver 焦点与朗读、以及接入测试/正式 seed 后的完整学习持久化闭环。
 
 ### 对话 02（前端）首批任务
 - **工作树/分支**：从最新 `feat/app-composition` 新建独立 worktree 与分支（如 `feat/frontend-v01-polish`）；只改 `frontend/`、`lib/features/*/presentation/`、`test/widget/`。
@@ -45,11 +46,11 @@
 
 | 任务 ID | 负责人 | 建议分支与独立 worktree | 依赖条件 | 当前交接状态 |
 | --- | --- | --- | --- | --- |
-| `FE-01` | 对话 02（前端） | `feat/frontend-v01-polish`（`/Users/lovmus/Developer/Etyra-fe-v01-polish`） | 基于最新 `feat/app-composition`；遵循 ADR-023、`frontend/DESIGN_SPEC.md` | 进行中（已于 14:40 转发并建好独立 worktree，未收到最终交付，不得标为已完成） |
-| `FE-02` | 对话 02（前端） | 同上 | 仅消费 `docs/CONTRACTS_V0_1.md` 与 `providers.dart`；新查询需求须先向 01 提案 | 进行中（同 `FE-01` 批次执行中，未收到最终交付） |
-| `BE-01` | 对话 03（后端） | `feat/backend-seed-pipeline`（`/Users/lovmus/Developer/Etyra-be-seed-pipeline`） | 基于最新 `feat/app-composition`；先用合成合规包验证，严禁直导 Muse 原件 | 进行中（已于 14:40 转发并建好独立 worktree，未收到最终交付，不得标为已完成） |
-| `BE-02` | 对话 03（后端） | 同上 | 不改公共契约，会话跨重启恢复先出提案交 01 审定 | 进行中（同 `BE-01` 批次执行中，未收到最终交付） |
-| `PM-01` | 对话 01（项目管理） | `feat/app-composition`（主工作树） | 待用户/Muse 决策 5 类词库阻塞项 | 进行中（唯一入口与人工转发规范已固化；等待 02/03 实际交付） |
+| `FE-01` | 对话 02（前端） | `feat/frontend-v01-polish`（`/Users/lovmus/Developer/Etyra-fe-v01-polish`） | 基于 `b4661d5`；遵循 ADR-023、`frontend/DESIGN_SPEC.md` | 已完成并集成（`4b447a2` 已合入 `feat/app-composition`，141/141 全量通过；待真机验收） |
+| `FE-02` | 对话 02（前端） | 同上 | 仅消费 `docs/CONTRACTS_V0_1.md` 与 `providers.dart` | 已完成并集成（双态首屏与测试已合入；`CatalogOverview` 契约提案待决策） |
+| `BE-01` | 对话 03（后端） | `feat/backend-seed-pipeline`（`/Users/lovmus/Developer/Etyra-be-seed-pipeline`） | 基于 `b4661d5`；合成合规包验证，未直导 Muse 原件 | 已完成并集成（`2caf8b7` 已合入 `feat/app-composition`，141/141 全量通过；审校导出策略待决策） |
+| `BE-02` | 对话 03（后端） | 同上 | 不改公共契约，会话跨重启恢复先出提案交 01 审定 | 已完成并集成（后端 Drift 警告清零；P1/P2/P3 会话恢复提案待决策） |
+| `PM-01` | 对话 01（项目管理） | `feat/app-composition`（主工作树） | 待用户决策 Muse 词库阻塞项与下批契约范围 | 进行中（首批集成验收完成，等待用户对下一批范围与词库策略拍板） |
 
 ---
 
