@@ -5,6 +5,9 @@ import '../../../app/composition/providers.dart';
 import '../../shared/domain/content_types.dart';
 import '../../shared/domain/page.dart';
 import '../../shared/domain/result.dart';
+import '../../study/domain/study_models.dart';
+import '../../study/presentation/study_session_page.dart';
+import '../../words/presentation/word_catalog_page.dart';
 import '../domain/root.dart';
 import 'widgets/fixture_widgets.dart';
 
@@ -15,6 +18,11 @@ final _rootsProvider = FutureProvider.autoDispose<Result<Page<Root>>>(
 final _detailProvider = FutureProvider.autoDispose
     .family<Result<RootDetail>, String>(
       (ref, id) => ref.watch(getRootDetailProvider)(id),
+    );
+
+final _rootLearningStateProvider = FutureProvider.autoDispose
+    .family<Result<LearningState>, String>(
+      (ref, id) => ref.watch(getLearningStateProvider)(ContentType.root, id),
     );
 
 class RootCatalogPage extends ConsumerStatefulWidget {
@@ -101,6 +109,20 @@ class _RootCatalogPageState extends ConsumerState<RootCatalogPage> {
     }
     return [
       const FixtureHeading('词根'),
+      FixtureAction(
+        label: '开始词根学习',
+        primary: true,
+        onPressed: () => Navigator.of(context).push<void>(
+          FixturePageRoute<void>(
+            context: context,
+            builder: (_) => const StudySessionPage(
+              mode: StudyMode.roots,
+              title: '词根学习',
+              contextLabel: '全部词根',
+            ),
+          ),
+        ),
+      ),
       for (final root in roots)
         FixturePanel(
           children: [
@@ -158,14 +180,21 @@ class RootCatalogDetailPage extends ConsumerWidget {
           Failure<RootDetail>() => [
             _CatalogMessage(title: '词根详情暂时无法加载', onRetry: retry),
           ],
-          Success<RootDetail>(:final value) => _detail(context, value),
+          Success<RootDetail>(:final value) => _detail(context, ref, value),
         },
       ),
     );
   }
 
-  List<Widget> _detail(BuildContext context, RootDetail detail) {
+  List<Widget> _detail(BuildContext context, WidgetRef ref, RootDetail detail) {
     final root = detail.root;
+    final learningState = ref.watch(_rootLearningStateProvider(root.id));
+    final stageText = learningState.whenOrNull(
+      data: (result) => switch (result) {
+        Success<LearningState>(:final value) => _learningStateLabel(value),
+        Failure<LearningState>() => null,
+      },
+    );
     return [
       Semantics(
         header: true,
@@ -177,10 +206,48 @@ class RootCatalogDetailPage extends ConsumerWidget {
       ),
       Text(_meaning(root)),
       Text(_verification(root.verificationStatus)),
+      if (stageText != null)
+        Text(
+          '学习进度：$stageText',
+          style: TextStyle(color: FixtureTokens.secondary(context)),
+        ),
       if (root.verificationStatus == VerificationStatus.verified &&
           root.originNote != null &&
           root.originNote!.trim().isNotEmpty)
         Text(root.originNote!),
+      FixtureAction(
+        label: '开始学习此词根',
+        primary: true,
+        onPressed: () async {
+          await Navigator.of(context).push<bool>(
+            FixturePageRoute<bool>(
+              context: context,
+              builder: (_) => StudySessionPage(
+                mode: StudyMode.roots,
+                contentIds: [root.id],
+                title: '词根学习',
+                contextLabel: root.displayForm,
+              ),
+            ),
+          );
+          ref.invalidate(_rootLearningStateProvider(root.id));
+        },
+      ),
+      if (detail.words.isNotEmpty)
+        FixtureAction(
+          label: '学习关联单词',
+          onPressed: () => Navigator.of(context).push<bool>(
+            FixturePageRoute<bool>(
+              context: context,
+              builder: (_) => StudySessionPage(
+                mode: StudyMode.words,
+                contentIds: [for (final word in detail.words) word.id],
+                title: '单词学习',
+                contextLabel: '${root.displayForm} 关联单词',
+              ),
+            ),
+          ),
+        ),
       const FixtureHeading('来源'),
       if (root.sources.isEmpty)
         const Text('暂无可追溯来源。')
@@ -216,12 +283,26 @@ class RootCatalogDetailPage extends ConsumerWidget {
         const Text('暂无关联单词。')
       else ...[
         const Text('关联关系尚需核验。'),
-        for (final word in detail.words) Text(word.word),
+        for (final word in detail.words)
+          FixtureAction(
+            label: word.word,
+            onPressed: () => Navigator.of(context).push<void>(
+              FixturePageRoute<void>(
+                context: context,
+                builder: (_) => WordCatalogDetailPage(wordId: word.id),
+              ),
+            ),
+          ),
       ],
-      const Text('真实词根学习尚未接入。'),
     ];
   }
 }
+
+String _learningStateLabel(LearningState state) => switch (state.stage) {
+  LearningStage.newItem => '尚未学习',
+  LearningStage.learning => '学习中 · 已学 ${state.studyCount} 次',
+  LearningStage.learned => '已完成首轮 · 已学 ${state.studyCount} 次（仅表示完成一次主动回忆）',
+};
 
 String _verification(VerificationStatus status) => switch (status) {
   VerificationStatus.verified => '已核验',

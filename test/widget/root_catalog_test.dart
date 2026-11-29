@@ -93,7 +93,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(requested, 'r-42');
     expect(find.text('释义待核验：测试释义 r-42'), findsOneWidget);
-    expect(find.text('真实词根学习尚未接入。'), findsOneWidget);
+    expect(find.text('开始学习此词根'), findsOneWidget);
   });
 
   testWidgets('分页失败保留已有内容并使用同一 cursor 重试', (tester) async {

@@ -7,6 +7,8 @@ import '../../shared/domain/content_types.dart';
 import '../../shared/domain/page.dart';
 import '../../shared/domain/result.dart';
 import '../../shared/domain/source_ref.dart';
+import '../../study/domain/study_models.dart';
+import '../../study/presentation/study_session_page.dart';
 import '../domain/word.dart';
 import '../domain/word_detail.dart';
 
@@ -16,6 +18,10 @@ final _wordsProvider = FutureProvider.autoDispose<Result<Page<Word>>>(
 final _wordDetailProvider = FutureProvider.autoDispose
     .family<Result<WordDetail>, String>(
       (ref, id) => ref.watch(getWordDetailProvider)(id),
+    );
+final _wordLearningStateProvider = FutureProvider.autoDispose
+    .family<Result<LearningState>, String>(
+      (ref, id) => ref.watch(getLearningStateProvider)(ContentType.word, id),
     );
 
 /// Real local catalog; this page never falls back to demonstration content.
@@ -102,6 +108,20 @@ class _WordCatalogPageState extends ConsumerState<WordCatalogPage> {
     }
     return [
       const FixtureHeading('单词'),
+      FixtureAction(
+        label: '开始单词学习',
+        primary: true,
+        onPressed: () => Navigator.of(context).push<void>(
+          FixturePageRoute<void>(
+            context: context,
+            builder: (_) => const StudySessionPage(
+              mode: StudyMode.words,
+              title: '单词学习',
+              contextLabel: '全部单词',
+            ),
+          ),
+        ),
+      ),
       for (final word in words)
         FixturePanel(
           children: [
@@ -161,17 +181,24 @@ class WordCatalogDetailPage extends ConsumerWidget {
               Failure<WordDetail>() => [
                 _WordMessage(title: '单词详情暂时无法加载', onRetry: retry),
               ],
-              Success<WordDetail>(:final value) => _detail(context, value),
+              Success<WordDetail>(:final value) => _detail(context, ref, value),
             },
           ),
     );
   }
 
-  List<Widget> _detail(BuildContext context, WordDetail detail) {
+  List<Widget> _detail(BuildContext context, WidgetRef ref, WordDetail detail) {
     final word = detail.word;
     final components = detail.components
         .where((item) => item.wordId == word.id)
         .toList();
+    final learningState = ref.watch(_wordLearningStateProvider(word.id));
+    final stageText = learningState.whenOrNull(
+      data: (result) => switch (result) {
+        Success<LearningState>(:final value) => _wordLearningStateLabel(value),
+        Failure<LearningState>() => null,
+      },
+    );
     return [
       Semantics(
         header: true,
@@ -184,6 +211,29 @@ class WordCatalogDetailPage extends ConsumerWidget {
       if (_hasText(word.partOfSpeech)) Text(word.partOfSpeech!),
       Text(word.definition),
       if (_hasText(word.translation)) Text(word.translation!),
+      if (stageText != null)
+        Text(
+          '学习进度：$stageText',
+          style: TextStyle(color: FixtureTokens.secondary(context)),
+        ),
+      FixtureAction(
+        label: '开始学习此单词',
+        primary: true,
+        onPressed: () async {
+          await Navigator.of(context).push<bool>(
+            FixturePageRoute<bool>(
+              context: context,
+              builder: (_) => StudySessionPage(
+                mode: StudyMode.words,
+                contentIds: [word.id],
+                title: '单词学习',
+                contextLabel: word.word,
+              ),
+            ),
+          );
+          ref.invalidate(_wordLearningStateProvider(word.id));
+        },
+      ),
       const FixtureHeading('单词来源'),
       ..._sources(word.sources),
       const FixtureHeading('构词关系'),
@@ -251,6 +301,12 @@ String _confidence(double? value) =>
     : '记录置信度 ${(value * 100).toStringAsFixed(0)}%（不代表已核验）';
 
 bool _hasText(String? value) => value != null && value.trim().isNotEmpty;
+
+String _wordLearningStateLabel(LearningState state) => switch (state.stage) {
+  LearningStage.newItem => '尚未学习',
+  LearningStage.learning => '学习中 · 已学 ${state.studyCount} 次',
+  LearningStage.learned => '已完成首轮 · 已学 ${state.studyCount} 次（仅表示完成一次主动回忆）',
+};
 
 List<Widget> _sources(List<SourceRef> sources, {String missing = '暂无可追溯来源。'}) =>
     [
