@@ -83,7 +83,7 @@ void main() {
     await tester.tap(find.text('设置').last);
     await tester.pumpAndSettle();
     expect(find.text('设置功能尚未接入。'), findsOneWidget);
-    expect(find.text('演示内容 · 未接入真实词库，学习记录不会保存。'), findsOneWidget);
+    expect(find.text('词根、单词与学习记录均保存在本地设备。'), findsOneWidget);
     await tester.tap(find.text('词根').last);
     await tester.pumpAndSettle();
     expect(find.text('暂无词根内容'), findsOneWidget);

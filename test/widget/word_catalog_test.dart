@@ -13,6 +13,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../support/fake_roots.dart';
 import '../support/fake_words.dart';
 
 Word word(String id, {List<SourceRef> sources = const []}) => Word(
@@ -245,5 +246,102 @@ void main() {
     await tester.scrollUntilVisible(find.text('测试例句'), 250);
     await tester.scrollUntilVisible(find.text('测试译文'), 250);
     expect(find.text('测试译文'), findsOneWidget);
+  });
+
+  testWidgets('单词详情可点击关联词根跳转词根详情，长内容大字号深色可滚动', (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
+    addTearDown(() {
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+      tester.platformDispatcher.clearTextScaleFactorTestValue();
+      tester.platformDispatcher.clearPlatformBrightnessTestValue();
+    });
+
+    final source = SourceRef(id: 's', title: '测试来源', licenseName: '测试许可');
+    final linkedRoot = Root(
+      id: 'root-linked',
+      lemma: 'spect',
+      displayForm: '-spect-',
+      language: '拉丁语',
+      meaning: '看',
+      verificationStatus: VerificationStatus.verified,
+      sources: [source],
+    );
+    final longWord = Word(
+      id: 'w-long',
+      word: 'perspective',
+      normalizedWord: 'perspective',
+      partOfSpeech: 'n.',
+      definition:
+          'a particular attitude toward or way of regarding something; a point of view that remains clear under long multiline wrapping',
+      translation: '观点；视角；透视法（用于验证长释义在二倍动态字体下的自动换行与垂直滚动）',
+      sources: [source],
+    );
+    final examples = [
+      for (var i = 1; i <= 3; i++)
+        ExampleSentence(
+          id: 'ex-$i',
+          wordId: 'w-long',
+          sentence: 'Example sentence $i demonstrating multi-example layout.',
+          translation: '示例译文 $i',
+          sources: [source],
+        ),
+    ];
+
+    final fakeWords = FakeWords()
+      ..detail = (_) async => Success(
+        detail(
+          longWord,
+          roots: [linkedRoot],
+          components: [
+            WordComponent(
+              wordId: 'w-long',
+              componentType: ComponentType.root,
+              componentId: 'root-linked',
+              role: ComponentRole.root,
+              confidence: 0.95,
+              sources: [source],
+            ),
+          ],
+          examples: examples,
+        ),
+      );
+    final fakeRoots = FakeRoots()
+      ..detail = (_) async => Success(
+        RootDetail(
+          root: linkedRoot,
+          affixes: const [],
+          words: [longWord],
+          components: const [],
+          examples: const [],
+        ),
+      );
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          wordRepositoryProvider.overrideWithValue(fakeWords),
+          rootRepositoryProvider.overrideWithValue(fakeRoots),
+        ],
+        child: const CupertinoApp(
+          home: WordCatalogDetailPage(wordId: 'w-long'),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.scrollUntilVisible(find.text('示例译文 3'), 250);
+    expect(find.text('示例译文 3'), findsOneWidget);
+
+    await tester.scrollUntilVisible(find.text('查看词根 -spect-'), -250);
+    await tap(tester, '查看词根 -spect-');
+    await tester.pumpAndSettle();
+
+    expect(find.text('词根详情'), findsOneWidget);
+    expect(find.text('-spect-'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 }

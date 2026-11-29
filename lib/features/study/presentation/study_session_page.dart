@@ -392,13 +392,22 @@ class _StudySessionPageState extends ConsumerState<StudySessionPage> {
     }
 
     if (_empty || _card == null) {
+      final canReturn = Navigator.of(context).canPop();
       return FixtureScaffold(
         title: _pageTitle,
-        children: const [
+        children: [
           FixturePanel(
             children: [
-              FixtureHeading('暂无可学习内容'),
-              Text('本地词库暂无对应的学习项。'),
+              Semantics(
+                liveRegion: true,
+                child: const FixtureHeading('暂无可学习内容'),
+              ),
+              const Text('本地词库暂无对应的学习项。'),
+              if (canReturn)
+                FixtureAction(
+                  label: '返回',
+                  onPressed: () => Navigator.of(context).pop(),
+                ),
             ],
           ),
         ],
@@ -410,12 +419,22 @@ class _StudySessionPageState extends ConsumerState<StudySessionPage> {
 
     return FixtureScaffold(
       title: _pageTitle,
-      leading: CupertinoButton(
-        padding: EdgeInsets.zero,
-        onPressed: _busy ? null : _confirmExit,
-        child: Text(
-          '退出',
-          style: TextStyle(color: FixtureTokens.accent(context)),
+      leading: Semantics(
+        button: true,
+        label: '退出学习',
+        child: CupertinoButton(
+          padding: EdgeInsets.zero,
+          onPressed: _busy ? null : _confirmExit,
+          child: ExcludeSemantics(
+            child: Text(
+              '退出',
+              style: TextStyle(
+                color: _busy
+                    ? FixtureTokens.secondary(context)
+                    : FixtureTokens.accent(context),
+              ),
+            ),
+          ),
         ),
       ),
       children: [
@@ -558,10 +577,16 @@ class _StudySessionPageState extends ConsumerState<StudySessionPage> {
           backgroundColor: FixtureTokens.warmBackground.resolveFrom(context),
           automaticallyImplyLeading: false,
           leading: canReturn
-              ? CupertinoButton(
-                  padding: EdgeInsets.zero,
-                  onPressed: () => Navigator.of(context).pop(true),
-                  child: Text('返回', style: TextStyle(color: link)),
+              ? Semantics(
+                  button: true,
+                  label: '返回',
+                  child: CupertinoButton(
+                    padding: EdgeInsets.zero,
+                    onPressed: () => Navigator.of(context).pop(true),
+                    child: ExcludeSemantics(
+                      child: Text('返回', style: TextStyle(color: link)),
+                    ),
+                  ),
                 )
               : null,
         ),

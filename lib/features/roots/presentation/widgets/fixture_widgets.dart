@@ -105,12 +105,18 @@ class FixtureScaffold extends StatelessWidget {
         leading:
             leading ??
             (Navigator.of(context).canPop()
-                ? CupertinoButton(
-                    padding: EdgeInsets.zero,
-                    onPressed: () => Navigator.of(context).pop(),
-                    child: Text(
-                      '返回',
-                      style: TextStyle(color: FixtureTokens.accent(context)),
+                ? Semantics(
+                    button: true,
+                    label: '返回',
+                    child: CupertinoButton(
+                      padding: EdgeInsets.zero,
+                      onPressed: () => Navigator.of(context).pop(),
+                      child: ExcludeSemantics(
+                        child: Text(
+                          '返回',
+                          style: TextStyle(color: FixtureTokens.accent(context)),
+                        ),
+                      ),
                     ),
                   )
                 : null),
@@ -178,11 +184,17 @@ class FixtureAction extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final enabled = onPressed != null;
+    final foreground = primary
+        ? CupertinoColors.white
+        : (enabled
+              ? FixtureTokens.accent(context)
+              : FixtureTokens.secondary(context));
     final child = Text(
       label,
       textAlign: TextAlign.center,
       style: TextStyle(
-        color: primary ? CupertinoColors.white : FixtureTokens.accent(context),
+        color: foreground,
         fontWeight: FixtureTypography.bodyWeight,
       ),
     );
@@ -191,6 +203,7 @@ class FixtureAction extends StatelessWidget {
       child: primary
           ? CupertinoButton(
               color: FixtureTokens.warmAction.resolveFrom(context),
+              disabledColor: CupertinoColors.systemGrey3.resolveFrom(context),
               onPressed: onPressed,
               child: child,
             )

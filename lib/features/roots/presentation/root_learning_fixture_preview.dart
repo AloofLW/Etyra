@@ -151,9 +151,16 @@ class _UnavailablePage extends StatelessWidget {
   Widget build(BuildContext context) => FixtureScaffold(
     title: title,
     children: [
-      const FixtureContentNotice(),
-      FixtureHeading(title),
-      Text(message),
+      FixturePanel(
+        children: [
+          FixtureHeading(title),
+          Text(message),
+          Text(
+            '词根、单词与学习记录均保存在本地设备。',
+            style: TextStyle(color: FixtureTokens.secondary(context)),
+          ),
+        ],
+      ),
     ],
   );
 }
