@@ -5,7 +5,10 @@ import 'package:etyra/database/app_database.dart';
 import 'package:etyra/features/content_import/data/seed_importer.dart';
 import 'package:etyra/features/content_import/data/seed_package.dart';
 import 'package:etyra/features/content_import/data/seed_package_loader.dart';
+import 'package:etyra/features/roots/domain/root.dart';
+import 'package:etyra/features/shared/domain/content_types.dart';
 import 'package:etyra/features/shared/domain/result.dart';
+import 'package:etyra/features/shared/domain/source_ref.dart';
 import 'package:etyra/features/words/domain/word.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -380,6 +383,34 @@ void main() {
             r'$',
             'seed.empty_package',
           ),
+          for (final license in [
+            'CC BY 4.0',
+            'CC-BY-4.0',
+            'CC BY-SA 4.0',
+            'CC-BY-SA-3.0',
+            'cc by-sa 4.0 / GFDL',
+            'Creative Commons Attribution 4.0 International',
+            'Creative Commons Attribution-ShareAlike 4.0',
+          ]) ...[
+            (
+              '$license missing attributionText',
+              (p) {
+                p['sources'][0]['licenseName'] = license;
+                (p['sources'][0] as Map).remove('attributionText');
+              },
+              r'$.sources[0].attributionText',
+              'seed.attribution_required',
+            ),
+            (
+              '$license blank attributionText',
+              (p) {
+                p['sources'][0]['licenseName'] = license;
+                p['sources'][0]['attributionText'] = '   ';
+              },
+              r'$.sources[0].attributionText',
+              'seed.attribution_required',
+            ),
+          ],
         ];
 
     for (final (name, change, path, code) in cases) {
@@ -420,6 +451,52 @@ void main() {
           'seed.source_not_redistributable',
         ]),
       );
+    });
+
+    test('accepts CC BY / CC BY-SA with attributionText and CC0 / Public Domain without it', () {
+      for (final license in [
+        'CC BY 4.0',
+        'CC BY-SA 4.0',
+        'CC-BY-SA-3.0 / GFDL',
+        'Creative Commons Attribution-ShareAlike 4.0',
+      ]) {
+        final inspection = loader.inspect(
+          encode(
+            mutated((p) {
+              p['sources'][0]['licenseName'] = license;
+              p['sources'][0]['attributionText'] = 'TEST_ONLY attribution';
+            }),
+          ),
+        );
+        expect(inspection.isValid, isTrue, reason: license);
+      }
+
+      for (final license in [
+        'CC0 1.0',
+        'CC0-1.0',
+        'Public Domain',
+        'CC0 1.0 Universal (Public Domain Dedication)',
+      ]) {
+        final omitted = loader.inspect(
+          encode(
+            mutated((p) {
+              p['sources'][0]['licenseName'] = license;
+              (p['sources'][0] as Map).remove('attributionText');
+            }),
+          ),
+        );
+        expect(omitted.isValid, isTrue, reason: '$license omitted');
+
+        final nulled = loader.inspect(
+          encode(
+            mutated((p) {
+              p['sources'][0]['licenseName'] = license;
+              p['sources'][0]['attributionText'] = null;
+            }),
+          ),
+        );
+        expect(nulled.isValid, isTrue, reason: '$license null');
+      }
     });
 
     test('malformed JSON and spreadsheet bytes are rejected, not parsed', () {
@@ -690,5 +767,40 @@ void main() {
         expect(await count('seed_imports'), 0);
       },
     );
+
+    test('importer independently rejects CC BY / CC BY-SA sources without attributionText', () async {
+      final ccByWithoutAttribution = SourceRef(
+        id: 'src-cc',
+        title: 'TEST_ONLY',
+        url: 'https://example.invalid/cc',
+        licenseName: 'CC BY-SA 4.0',
+      );
+      final package = SeedPackage(
+        packageId: 'cc-test',
+        version: 1,
+        reviewedBy: 'r',
+        reviewReference: 'ref',
+        reviewedAt: clock,
+        approvedForRedistribution: true,
+        roots: [
+          Root(
+            id: 'r-cc',
+            lemma: 'TEST_ONLY',
+            displayForm: 'TEST_ONLY',
+            language: 'la',
+            meaning: 'TEST_ONLY',
+            verificationStatus: VerificationStatus.verified,
+            sources: [ccByWithoutAttribution],
+          ),
+        ],
+      );
+      final result = await importer.importPackage(package);
+      expect(result, isA<Failure<SeedImportReceipt>>());
+      final error = (result as Failure<SeedImportReceipt>).error;
+      expect(error.kind, FailureKind.validation);
+      expect(error.messageKey, 'seed.attribution_required');
+      expect(await count('roots'), 0);
+      expect(await count('seed_imports'), 0);
+    });
   });
 }

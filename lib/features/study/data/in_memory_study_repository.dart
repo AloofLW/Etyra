@@ -27,7 +27,10 @@ final class MemoryStudyEvent {
 /// All mutations occur synchronously before futures complete, so duplicate
 /// submissions cannot interleave in this fake. Production requires a transaction.
 final class InMemoryStudyRepository
-    implements StudyRepository, LearningStateRepository {
+    implements
+        StudyRepository,
+        StudySessionRecoveryRepository,
+        LearningStateRepository {
   InMemoryStudyRepository(this.content, {DateTime Function()? clock})
     : _clock = clock ?? DateTime.now;
   final InMemoryContentRepository content;
@@ -36,6 +39,7 @@ final class InMemoryStudyRepository
   final _sessions = <String, _MemorySession>{};
   final _states = <(ContentType, String), LearningState>{};
   final _events = <MemoryStudyEvent>[];
+  int _nextSequence = 0;
   List<MemoryStudyEvent> get events => List.unmodifiable(_events);
 
   @override
@@ -97,7 +101,7 @@ final class InMemoryStudyRepository
       status: StudySessionStatus.active,
       startedAt: _clock(),
     );
-    _sessions[id] = _MemorySession(session, cards);
+    _sessions[id] = _MemorySession(session, cards, _nextSequence++);
     return Success(
       StudySessionStart(
         session: session,
@@ -166,6 +170,10 @@ final class InMemoryStudyRepository
       ),
     );
     session.handled.add(itemId);
+    if (now.isAfter(session.lastActivityAt)) {
+      session.lastActivityAt = now;
+    }
+    session.activitySequence = _nextSequence++;
     if (outcome == AnswerOutcome.skipped) {
       session.skipped++;
     } else {
@@ -238,13 +246,72 @@ final class InMemoryStudyRepository
     return Success(_summary(session));
   }
 
+  @override
+  Future<Result<ResumableSession?>> findResumableSession() async {
+    _MemorySession? latest;
+    for (final candidate in _sessions.values) {
+      if (candidate.session.status != StudySessionStatus.active) continue;
+      if (latest == null) {
+        latest = candidate;
+        continue;
+      }
+      final timeCmp = candidate.lastActivityAt.compareTo(latest.lastActivityAt);
+      if (timeCmp > 0 ||
+          (timeCmp == 0 &&
+              candidate.activitySequence > latest.activitySequence)) {
+        latest = candidate;
+      }
+    }
+    if (latest == null) return const Success(null);
+    final currentCard = latest.next;
+    if (currentCard == null) {
+      return const Failure(
+        DomainFailure(FailureKind.storage, 'storage.invalid_session'),
+      );
+    }
+    return Success(
+      ResumableSession(
+        session: latest.session,
+        currentCard: currentCard,
+        completedCount: latest.completed,
+        skippedCount: latest.skipped,
+        totalCount: latest.cards.length,
+      ),
+    );
+  }
+
+  @override
+  Future<Result<int>> abandonStaleSessions({
+    Duration olderThan = const Duration(hours: 24),
+  }) async {
+    if (olderThan.isNegative) {
+      return const Failure(
+        DomainFailure(FailureKind.validation, 'study.invalid_older_than'),
+      );
+    }
+    final now = _clock().toUtc();
+    final cutoff = now.subtract(olderThan);
+    var abandonedCount = 0;
+    for (final state in _sessions.values) {
+      if (state.session.status == StudySessionStatus.active &&
+          state.lastActivityAt.isBefore(cutoff)) {
+        _close(state, StudySessionStatus.abandoned, now);
+        abandonedCount++;
+      }
+    }
+    return Success(abandonedCount);
+  }
+
   void _close(_MemorySession state, StudySessionStatus status, DateTime now) {
+    final finishedAt = now.isBefore(state.session.startedAt)
+        ? state.session.startedAt
+        : now;
     state.session = StudySession(
       id: state.session.id,
       mode: state.session.mode,
       status: status,
       startedAt: state.session.startedAt,
-      finishedAt: now,
+      finishedAt: finishedAt,
     );
   }
 
@@ -285,10 +352,13 @@ final class InMemoryStudyRepository
 }
 
 final class _MemorySession {
-  _MemorySession(this.session, this.cards);
+  _MemorySession(this.session, this.cards, this.activitySequence)
+    : lastActivityAt = session.startedAt;
   StudySession session;
   final List<StudyCard> cards;
   final handled = <String>{};
+  DateTime lastActivityAt;
+  int activitySequence;
   int completed = 0;
   int skipped = 0;
   StudyCard? get next =>

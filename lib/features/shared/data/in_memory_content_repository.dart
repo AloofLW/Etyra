@@ -3,6 +3,7 @@ import '../../roots/domain/root_repository.dart';
 import '../../words/domain/word.dart';
 import '../../words/domain/word_detail.dart';
 import '../../words/domain/word_repository.dart';
+import '../domain/catalog_overview.dart';
 import '../domain/content_types.dart';
 import '../domain/page.dart';
 import '../domain/result.dart';
@@ -10,7 +11,7 @@ import 'cursor_codec.dart';
 
 /// Explicitly ephemeral fake for presentation development. No built-in content.
 final class InMemoryContentRepository
-    implements RootRepository, WordRepository {
+    implements RootRepository, WordRepository, CatalogOverviewRepository {
   InMemoryContentRepository({
     Iterable<Root> roots = const [],
     Iterable<Affix> affixes = const [],
@@ -28,6 +29,11 @@ final class InMemoryContentRepository
   final List<WordComponent> components;
   final List<ExampleSentence> examples;
   static const _codec = CursorCodec();
+
+  @override
+  Future<Result<CatalogOverview>> getCatalogOverview() async => Success(
+    CatalogOverview(rootCount: roots.length, wordCount: words.length),
+  );
 
   @override
   Future<Result<Page<Root>>> listRoots({
