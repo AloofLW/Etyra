@@ -63,3 +63,24 @@ final class AbandonSession {
   Future<Result<SessionSummary>> call(String sessionId) =>
       repository.abandonSession(sessionId);
 }
+
+final class FindResumableSession {
+  const FindResumableSession(this.repository);
+  final StudySessionRecoveryRepository repository;
+  Future<Result<ResumableSession?>> call() => repository.findResumableSession();
+}
+
+final class AbandonStaleSessions {
+  const AbandonStaleSessions(this.repository);
+  final StudySessionRecoveryRepository repository;
+  Future<Result<int>> call({Duration olderThan = const Duration(hours: 24)}) {
+    if (olderThan.isNegative) {
+      return Future.value(
+        const Failure(
+          DomainFailure(FailureKind.validation, 'study.invalid_older_than'),
+        ),
+      );
+    }
+    return repository.abandonStaleSessions(olderThan: olderThan);
+  }
+}

@@ -30,6 +30,7 @@ Muse 工作簿(待审核, 不可导入)
 | `candidate_only` / `unverified` / `decided_by_agent` / `pending` / 大小写变体 / 缺失 reviewStatus | `seed.record_not_approved` |
 | root/affix `unverified` 或 `disputed` | `seed.record_not_verified` |
 | 来源 `do_not_redistribute_pending` / `verification_only_pending` / `conditional_pending` / `citation_only` / `do_not_use` / 缺失 | `seed.source_not_redistributable` |
+| CC BY / CC BY-SA 系列来源缺失或空白 `attributionText`（ADR-029；允许 CC0 / Public Domain 无署名） | `seed.attribution_required` |
 | 空/空白释义、空中文释义 | `seed.required_text_missing` |
 | 悬空组件（如 `RC-136` 类）/ 悬空例句 | `seed.dangling_component` / `seed.dangling_example` |
 | 重复 ID / 重复来源 / 重复组件 | `seed.duplicate_id` / `seed.duplicate_source_id` / `seed.duplicate_component` |
@@ -50,7 +51,7 @@ Loader 从不“修复”输入（不补词根、不替换 `RC-136`、不把空�
 
 1. **“审校→导出”步骤归属**：谁把 Muse 工作簿的已批准子集转换为本格式（含 14 条 `attach_to` 的目标 ID 与语义、`I`/`he` 策略、46 个空释义、2 个悬空组件）？该步骤须产出审核人/依据，不应由 loader 推断。
 2. **`approved` 的含义**：建议仅限“人工审核并记录审核人”的状态，`decided_by_agent` 永不映射为 `approved`。
-3. **署名强制**：ADR-025 要求逐条署名，当前 loader 未强制 `attributionText`（公有领域/CC0 不需要）。是否对 CC BY/CC BY-SA 许可强制？需要用户确认许可策略后再加规则。
+3. **署名强制（已由 ADR-029 裁定并在 BE-03 落地）**：`SeedPackageLoader` 与 `SeedImporter` 对 CC BY / CC BY-SA 系列许可强制要求非空 `attributionText`（缺失或空白返回 `seed.attribution_required`），CC0 / Public Domain 允许省略或为 `null`。
 4. **导入审计体积**：`seed_imports.payload_json` 保存全文；5,000+ 词包会使 DB 明显膨胀。建议后续（需 schema 迁移提案）改存规范 SHA-256 + 计数。
 5. **内容勘误/退役**：当前“已有稳定 ID 内容不得变化”阻止所有勘误。需 ADR 定义勘误版本（带 `supersedes` 与审核依据）与退役标记，且不得物理删除有学习引用的内容。
 6. 无需改动 `pubspec.*`、codegen 或 schema。

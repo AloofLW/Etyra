@@ -1,6 +1,6 @@
 # 学习会话跨重启恢复/清理契约提案（BE-02，待对话 01 决策）
 
-状态：**仅提案**。未改动任何公共契约、provider 或 schema；`test/unit/backend/session_recovery_characterization_test.dart` 只固化当前行为。
+状态：**ADR-029 已裁定采纳 P1 + P2 + 时钟回拨保护（暂不采纳 P3），后端契约与实现已在 BE-03 落地**（不改动 `lib/app/composition/providers.dart` 或 schema，待对话 01 装配 provider）。
 
 ## 现状事实（均有测试）
 

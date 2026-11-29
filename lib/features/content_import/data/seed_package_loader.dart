@@ -38,6 +38,8 @@ final class SeedInspection {
 ///    decided_by_agent, pending ...);
 ///  - roots/affixes whose `verificationStatus` is not `verified`;
 ///  - sources whose `redistributionDecision` is not `approved_for_redistribution`;
+///  - CC BY / CC BY-SA sources missing non-empty `attributionText` (ADR-029;
+///    CC0 / Public Domain may omit `attributionText`);
 ///  - blank definitions/translations/meanings, dangling or duplicate references,
 ///    unknown fields, unknown enum values and malformed timestamps.
 ///
@@ -51,6 +53,16 @@ final class SeedPackageLoader {
   static const approvedReviewStatus = 'approved';
   static const approvedRedistribution = 'approved_for_redistribution';
   static const maxReportedIssues = 200;
+
+  static final _ccByPattern = RegExp(
+    r'(?:^|[^a-z0-9])(cc[\s_-]+by(?:\b|[\s_-])|creative[\s_-]+commons[\s_-]+attribution(?:\b|[\s_-]))',
+    caseSensitive: false,
+  );
+
+  /// ADR-029: CC BY / CC BY-SA licenses require explicit non-empty attribution;
+  /// CC0 and Public Domain dedications do not.
+  static bool requiresAttribution(String licenseName) =>
+      _ccByPattern.hasMatch(licenseName);
 
   /// Returns the package, or a Validation failure carrying the first issue code.
   Result<SeedPackage> load(String json) {
@@ -288,7 +300,22 @@ final class _Parser {
       final publisher = _text(map, 'publisher', path, required: false);
       final edition = _text(map, 'edition', path, required: false);
       final licenseUrl = _text(map, 'licenseUrl', path, required: false);
-      final attribution = _text(map, 'attributionText', path, required: false);
+      final requiresAttribution =
+          license != null && SeedPackageLoader.requiresAttribution(license);
+      String? attribution;
+      if (requiresAttribution) {
+        final rawAttribution = map['attributionText'];
+        if (rawAttribution == null ||
+            (rawAttribution is String && rawAttribution.trim().isEmpty)) {
+          _add('$path.attributionText', 'seed.attribution_required');
+        } else if (rawAttribution is String) {
+          attribution = rawAttribution;
+        } else {
+          _add('$path.attributionText', 'seed.invalid_type');
+        }
+      } else {
+        attribution = _text(map, 'attributionText', path, required: false);
+      }
       if (id == null || title == null || license == null) continue;
       if (registry.containsKey(id)) {
         _add('$path.id', 'seed.duplicate_source_id');

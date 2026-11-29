@@ -5,13 +5,15 @@ import '../../roots/domain/root_repository.dart';
 import '../../words/domain/word.dart';
 import '../../words/domain/word_detail.dart';
 import '../../words/domain/word_repository.dart';
+import '../domain/catalog_overview.dart';
 import '../domain/page.dart';
 import '../domain/result.dart';
 import 'content_mapper.dart';
 import 'cursor_codec.dart';
 
 /// SQLite types and row maps stay entirely inside data.
-final class DriftContentRepository implements RootRepository, WordRepository {
+final class DriftContentRepository
+    implements RootRepository, WordRepository, CatalogOverviewRepository {
   const DriftContentRepository(this.database);
   // Accept the Drift query boundary so this data adapter can be analyzed before
   // code generation. Composition supplies the schema-owning AppDatabase.
@@ -28,6 +30,22 @@ final class DriftContentRepository implements RootRepository, WordRepository {
       );
     }
   }
+
+  @override
+  Future<Result<CatalogOverview>> getCatalogOverview() => _read(
+    () => database.transaction(() async {
+      final row = await database
+          .customSelect(
+            'SELECT (SELECT COUNT(*) FROM roots) AS root_count, '
+            '(SELECT COUNT(*) FROM words) AS word_count',
+          )
+          .getSingle();
+      return CatalogOverview(
+        rootCount: row.read<int>('root_count'),
+        wordCount: row.read<int>('word_count'),
+      );
+    }),
+  );
 
   @override
   Future<Result<Page<Root>>> listRoots({

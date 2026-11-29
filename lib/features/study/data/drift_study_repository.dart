@@ -11,7 +11,8 @@ import '../domain/study_repository.dart';
 
 /// SQLite-backed learning commands. A transaction owns each complete change,
 /// including the snapshot, event, counters, state, and session status.
-final class DriftStudyRepository implements StudyRepository {
+final class DriftStudyRepository
+    implements StudyRepository, StudySessionRecoveryRepository {
   DriftStudyRepository(this.database, {DateTime Function()? clock})
     : _clock = clock ?? DateTime.now;
 
@@ -234,6 +235,8 @@ final class DriftStudyRepository implements StudyRepository {
         (outcome == AnswerOutcome.skipped ? 1 : 0);
     final total = session.read<int>('item_count');
     final finished = completed + skipped == total;
+    final startedAt = session.read<int>('started_at');
+    final finishedAt = finished ? (now >= startedAt ? now : startedAt) : null;
     await database.customStatement(
       'UPDATE study_sessions SET completed_count = ?, skipped_count = ?, status = ?, finished_at = ? WHERE id = ?',
       [
@@ -242,7 +245,7 @@ final class DriftStudyRepository implements StudyRepository {
         finished
             ? StudySessionStatus.completed.name
             : StudySessionStatus.active.name,
-        finished ? now : null,
+        finishedAt,
         sessionId,
       ],
     );
@@ -279,18 +282,98 @@ final class DriftStudyRepository implements StudyRepository {
       _fail(FailureKind.conflict, 'study.session_already_completed');
     }
     if (status == StudySessionStatus.active) {
+      final now = _clock().toUtc().millisecondsSinceEpoch;
+      final startedAt = session.read<int>('started_at');
+      final finishedAt = now >= startedAt ? now : startedAt;
       await database.customStatement(
         'UPDATE study_sessions SET status = ?, finished_at = ? WHERE id = ?',
-        [
-          StudySessionStatus.abandoned.name,
-          _clock().toUtc().millisecondsSinceEpoch,
-          sessionId,
-        ],
+        [StudySessionStatus.abandoned.name, finishedAt, sessionId],
       );
       return _summary(await _session(sessionId));
     }
     return _summary(session);
   });
+
+  @override
+  Future<Result<ResumableSession?>> findResumableSession() =>
+      _transaction(() async {
+        final rows = await _select(
+          'SELECT s.*, '
+          'MAX(s.started_at, COALESCE((SELECT MAX(l.answered_at) FROM study_logs l WHERE l.session_id = s.id), s.started_at)) AS last_activity_at '
+          'FROM study_sessions s '
+          'WHERE s.status = ? '
+          'ORDER BY last_activity_at DESC, s.rowid DESC '
+          'LIMIT 1',
+          [Variable<String>(StudySessionStatus.active.name)],
+        );
+        if (rows.isEmpty) return null;
+        final row = rows.single;
+        final id = row.read<String>('id');
+        final mode = _mode(row);
+        final total = row.read<int>('item_count');
+        final currentCard = await _next(id, total);
+        if (currentCard == null) {
+          _fail(FailureKind.storage, 'storage.invalid_session');
+        }
+        return ResumableSession(
+          session: StudySession(
+            id: id,
+            mode: mode,
+            status: StudySessionStatus.active,
+            startedAt: DateTime.fromMillisecondsSinceEpoch(
+              row.read<int>('started_at'),
+              isUtc: true,
+            ),
+          ),
+          currentCard: currentCard,
+          completedCount: row.read<int>('completed_count'),
+          skippedCount: row.read<int>('skipped_count'),
+          totalCount: total,
+        );
+      });
+
+  @override
+  Future<Result<int>> abandonStaleSessions({
+    Duration olderThan = const Duration(hours: 24),
+  }) {
+    if (olderThan.isNegative) {
+      return Future.value(
+        const Failure(
+          DomainFailure(FailureKind.validation, 'study.invalid_older_than'),
+        ),
+      );
+    }
+    return _transaction(() async {
+      final now = _clock().toUtc().millisecondsSinceEpoch;
+      final cutoff = now - olderThan.inMilliseconds;
+      final stale = await _select(
+        'SELECT s.id, s.mode, s.started_at '
+        'FROM study_sessions s '
+        'WHERE s.status = ? '
+        'AND MAX(s.started_at, COALESCE((SELECT MAX(l.answered_at) FROM study_logs l WHERE l.session_id = s.id), s.started_at)) < ?',
+        [
+          Variable<String>(StudySessionStatus.active.name),
+          Variable<int>(cutoff),
+        ],
+      );
+      for (final row in stale) {
+        _mode(row);
+      }
+      for (final row in stale) {
+        final startedAt = row.read<int>('started_at');
+        final finishedAt = now >= startedAt ? now : startedAt;
+        await database.customStatement(
+          'UPDATE study_sessions SET status = ?, finished_at = ? WHERE id = ?',
+          [
+            StudySessionStatus.abandoned.name,
+            finishedAt,
+            row.read<String>('id'),
+          ],
+        );
+      }
+      return stale.length;
+    });
+  }
 
   Future<QueryRow> _session(String id) async {
     final rows = await _select('SELECT * FROM study_sessions WHERE id = ?', [
