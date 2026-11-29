@@ -2,6 +2,8 @@ import 'package:flutter/cupertino.dart' hide Page;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/composition/providers.dart';
+import '../../roots/domain/root.dart';
+import '../../roots/presentation/root_catalog_page.dart';
 import '../../roots/presentation/widgets/fixture_widgets.dart';
 import '../../shared/domain/content_types.dart';
 import '../../shared/domain/page.dart';
@@ -241,25 +243,50 @@ class WordCatalogDetailPage extends ConsumerWidget {
         const Text('暂无明确的构词关系。')
       else ...[
         const Text('仅展示已记录的关系，关系仍需核验。'),
-        for (final component in components) ...[
-          Text(_componentLabel(detail, component)),
-          Text(
-            '角色：${_role(component.role)} · ${_confidence(component.confidence)}',
+        for (final component in components)
+          FixturePanel(
+            children: [
+              Text(_componentLabel(detail, component)),
+              Text(
+                '角色：${_role(component.role)} · ${_confidence(component.confidence)}',
+              ),
+              ..._sources(component.sources, missing: '关系暂无来源。'),
+              if (_linkedRoot(detail, component) case final Root linkedRoot)
+                FixtureAction(
+                  label: '查看词根 ${linkedRoot.displayForm}',
+                  onPressed: () => Navigator.of(context).push<void>(
+                    FixturePageRoute<void>(
+                      context: context,
+                      builder: (_) =>
+                          RootCatalogDetailPage(rootId: linkedRoot.id),
+                    ),
+                  ),
+                ),
+            ],
           ),
-          ..._sources(component.sources, missing: '关系暂无来源。'),
-        ],
       ],
       const FixtureHeading('例句'),
       if (detail.examples.isEmpty)
         const Text('暂无例句。')
       else
-        for (final example in detail.examples) ...[
-          Text(example.sentence),
-          if (_hasText(example.translation)) Text(example.translation!),
-          ..._sources(example.sources, missing: '例句暂无来源。'),
-        ],
+        for (final example in detail.examples)
+          FixturePanel(
+            children: [
+              Text(example.sentence),
+              if (_hasText(example.translation)) Text(example.translation!),
+              ..._sources(example.sources, missing: '例句暂无来源。'),
+            ],
+          ),
     ];
   }
+}
+
+Root? _linkedRoot(WordDetail detail, WordComponent component) {
+  if (component.componentType != ComponentType.root) return null;
+  for (final root in detail.roots) {
+    if (root.id == component.componentId) return root;
+  }
+  return null;
 }
 
 String _componentLabel(WordDetail detail, WordComponent component) {

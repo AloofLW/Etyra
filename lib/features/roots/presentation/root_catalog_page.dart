@@ -252,47 +252,61 @@ class RootCatalogDetailPage extends ConsumerWidget {
       if (root.sources.isEmpty)
         const Text('暂无可追溯来源。')
       else
-        for (final source in root.sources)
-          Text(
-            [
-              source.title,
-              if (source.publisher != null && source.publisher!.isNotEmpty)
-                source.publisher!,
-              if (source.edition != null && source.edition!.isNotEmpty)
-                source.edition!,
-              if (source.locator != null && source.locator!.isNotEmpty)
-                source.locator!,
-              if (source.url != null && source.url!.isNotEmpty) source.url!,
-              if (source.licenseName != null && source.licenseName!.isNotEmpty)
-                source.licenseName!,
-              if (source.licenseUrl != null && source.licenseUrl!.isNotEmpty)
-                source.licenseUrl!,
-              if (source.attributionText != null &&
-                  source.attributionText!.isNotEmpty)
-                source.attributionText!,
-            ].join(' · '),
-          ),
+        FixturePanel(
+          children: [
+            for (final source in root.sources)
+              Text(
+                [
+                  source.title,
+                  if (source.publisher != null && source.publisher!.isNotEmpty)
+                    source.publisher!,
+                  if (source.edition != null && source.edition!.isNotEmpty)
+                    source.edition!,
+                  if (source.locator != null && source.locator!.isNotEmpty)
+                    source.locator!,
+                  if (source.url != null && source.url!.isNotEmpty) source.url!,
+                  if (source.licenseName != null &&
+                      source.licenseName!.isNotEmpty)
+                    source.licenseName!,
+                  if (source.licenseUrl != null &&
+                      source.licenseUrl!.isNotEmpty)
+                    source.licenseUrl!,
+                  if (source.attributionText != null &&
+                      source.attributionText!.isNotEmpty)
+                    source.attributionText!,
+                ].join(' · '),
+              ),
+          ],
+        ),
       const FixtureHeading('构词关系'),
       if (detail.affixes.isEmpty)
         const Text('暂无关联词缀。')
       else
-        for (final affix in detail.affixes)
-          Text('${affix.form} · ${_verification(affix.verificationStatus)}'),
+        FixturePanel(
+          children: [
+            for (final affix in detail.affixes)
+              Text('${affix.form} · ${_verification(affix.verificationStatus)}'),
+          ],
+        ),
       const FixtureHeading('关联单词'),
       if (detail.words.isEmpty)
         const Text('暂无关联单词。')
       else ...[
         const Text('关联关系尚需核验。'),
-        for (final word in detail.words)
-          FixtureAction(
-            label: word.word,
-            onPressed: () => Navigator.of(context).push<void>(
-              FixturePageRoute<void>(
-                context: context,
-                builder: (_) => WordCatalogDetailPage(wordId: word.id),
+        FixturePanel(
+          children: [
+            for (final word in detail.words)
+              FixtureAction(
+                label: word.word,
+                onPressed: () => Navigator.of(context).push<void>(
+                  FixturePageRoute<void>(
+                    context: context,
+                    builder: (_) => WordCatalogDetailPage(wordId: word.id),
+                  ),
+                ),
               ),
-            ),
-          ),
+          ],
+        ),
       ],
     ];
   }
