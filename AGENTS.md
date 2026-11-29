@@ -21,11 +21,17 @@ Etyra 是 Flutter + Dart 的 iOS 词根词缀学习应用，采用离线优先�
 
 ## 接手与协作职责
 
-根据用户 2026-11-29 的决定，项目后续由 **Antigravity 统一接手**，负责项目管理、前端、后端、数据库、集成和验收。此前三个 Codex 对话的分工与 ADR-018 的对话专属所有权属于历史工作方式，不再要求 Antigravity 等待原对话；共享 App 入口 `lib/main.dart`、`lib/app/**`、根 `ProviderScope`、全局路由及 provider 装配由当前接手者统一维护。
+根据用户 2026-11-29 的最新决定（详见 ADR-028），Etyra 在 Antigravity 中采用 **三个独立对话并行协作**：
 
-依旧保持 feature-first 分层、domain/application 契约及来源审核。修改共享接口、数据模型或产品边界时，同步更新对应契约与决策文档。若多个任务并行，应指定文件负责人、隔离 worktree，避免同时修改共享文件。
+- **对话 01（项目管理与集成）**：负责开发规范、技术架构、路线图、任务分配、决策记录、跨对话协调、共享契约冻结、分支集成与验收。唯一拥有 `AGENTS.md`、`docs/`、`lib/main.dart`、`lib/app/**`（含根 `ProviderScope`、主题、全局路由及 `lib/app/composition/providers.dart`）、`pubspec.yaml` / `pubspec.lock`、iOS 平台配置（`ios/`）以及 Muse 词库审校协调。
+- **对话 02（前端）**：负责 Cupertino 页面、交互、视觉基线落实、可访问性与 Widget 测试。拥有 `frontend/`、`lib/features/*/presentation/`、`test/widget/`；仅消费已冻结的 `domain`/`application` 契约与 `lib/app/composition/providers.dart` 暴露的 provider，不得直接访问数据库或修改共享 App 入口。
+- **对话 03（后端）**：负责领域模型、用例编排、Drift/SQLite 数据层、内容导入校验与后端单测。拥有 `backend/`、`lib/features/*/domain/`、`lib/features/*/application/`、`lib/features/*/data/`、`lib/database/`、`test/unit/backend/`；不依赖 Flutter UI，不得修改 `presentation/` 或 `lib/app/**`。
 
-接手入口：`docs/ANTIGRAVITY_HANDOFF.md`。Muse 词库尚未完成来源、词义与许可审核；在审查和清楚的数据授权前，不得当作正式内容批量导入或对外发布。
+> 历史说明：此前 2026-11-29 的“Antigravity 统一接手”（ADR-027）已由 ADR-028 演进为 Antigravity 三对话协作；共享 App 入口所有权回归对话 01 独占维护（延续 ADR-018 原则），以防止并行冲突。
+
+依旧保持 feature-first 分层、domain/application 契约及来源审核。修改共享接口、数据模型或产品边界时，须先向对话 01 提案并同步更新对应契约与决策文档。并行开发必须严格隔离分支与 worktree（在 `feat/app-composition` 合入 `main` 前，均以最新 `feat/app-composition` 为集成分支基线），不得共享同一未提交工作区，不得擅自清理其他 worktree、覆盖用户文件或重置学习数据。
+
+接手与交接入口：`docs/ANTIGRAVITY_HANDOFF.md`、详细规则见 `docs/DEVELOPMENT_RULES.md`。Muse 词库原件保存在 `outputs/etyra-muse-review-20261129/`，尚未完成来源、词义、课标与许可审核；在审查通过并获得清晰授权前，不得当作正式内容批量导入或对外发布。
 
 ## 工作方式
 

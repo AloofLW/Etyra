@@ -116,7 +116,15 @@
 
 ## ADR-027：Antigravity 统一接手
 
-状态：用户决定，2026-11-29。后续项目管理、前端、后端、数据库、集成与验收由 Antigravity 统一负责。此前三对话分工以及 ADR-018 的对话专属 App 入口所有权不再作为接手阻碍；分层边界、契约维护、已确认视觉基线、来源审核与数据保护原则继续有效。历史状态描述以当时验证为准，接手者须重新核查当前仓库。接手详情及优先事项见 `docs/ANTIGRAVITY_HANDOFF.md`。
+状态：已由 ADR-028 演进（原记录 2026-11-29）。用户先将项目从原 Codex 流程交接给 Antigravity 统一接手；分层边界、契约维护、已确认视觉基线、来源审核与数据保护原则继续有效。历史状态描述以当时验证为准，接手者须重新核查当前仓库。接手详情及优先事项见 `docs/ANTIGRAVITY_HANDOFF.md`。
+
+## ADR-028：Antigravity 三对话协作与集成规则
+
+状态：接受（用户决定，2026-11-29）。在 Antigravity 内采用三个独立对话并行推进：**01 项目管理与集成**、**02 前端**、**03 后端**。
+
+- **共享文件所有权**：对话 01 独占维护 `AGENTS.md`、`docs/`、`lib/main.dart`、`lib/app/**`（含根 `ProviderScope`、全局主题/路由与 `lib/app/composition/providers.dart`）、`pubspec.yaml` / `pubspec.lock` 与 iOS 平台配置（延续 ADR-018 原则）。对话 02 负责 `frontend/`、`lib/features/*/presentation/` 与 `test/widget/`；对话 03 负责 `backend/`、`lib/features/*/domain/`、`application/`、`data/`、`lib/database/` 与 `test/unit/backend/`。
+- **分支与 worktree 隔离**：在 `feat/app-composition` 合入 `main` 前，所有新任务以最新 `feat/app-composition` 为基线；02 与 03 各自在独立 worktree 与短期特性分支工作，严禁共享未提交工作区，严禁擅自清理历史 worktree、覆盖 `outputs/` 或重置本地学习数据。
+- **任务交接与分级验收**：每次交付须提供改动文件、**本轮实测命令与结果**、契约/集成影响和未决问题；进度报告严格区分“已实现 / 已测试 / 待真机验收”，不将历史测试结果当作本轮结论。所有跨对话合入由对话 01 复核并执行门禁检查。详细规范见 `docs/DEVELOPMENT_RULES.md`。
 
 ## 待决问题
 

@@ -1,5 +1,7 @@
 # Etyra 交接给 Antigravity
 
+> **2026-11-29 协作模式更新（ADR-028）**：用户决定在 Antigravity 中采用 **三对话协作**（`01 项目管理`、`02 前端`、`03 后端`）。所有权矩阵、worktree/分支隔离、交接清单与验收门禁已更新至 `AGENTS.md`、`docs/DEVELOPMENT_RULES.md` 和 `docs/DECISIONS.md`（ADR-028）；当前进度核对与 02/03 首批任务见 `docs/TASKS.md`。下文保留原交接基线与 Muse 审校背景。
+
 交接日期：2026-11-29。用户要求 Antigravity 统一接管后续开发、集成、计划和验收。请先阅读根目录 `AGENTS.md`、本文件和 `docs/MUSE_DELIVERY_AUDIT_20261129.md`，再按需查阅架构、契约及任务文档；保留用户现有工作，不要覆盖或清理未知文件。
 
 ## 工程与 Git
