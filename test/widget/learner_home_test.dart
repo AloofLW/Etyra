@@ -1,6 +1,4 @@
-import 'package:drift/native.dart';
 import 'package:etyra/app/composition/providers.dart';
-import 'package:etyra/database/app_database.dart';
 import 'package:etyra/features/content_import/data/seed_importer.dart';
 import 'package:etyra/features/content_import/data/seed_package.dart';
 import 'package:etyra/features/roots/domain/root.dart';
@@ -16,6 +14,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../support/fake_roots.dart';
 import '../support/fake_words.dart';
+import 'support/drift_widget_test_support.dart';
 
 SeedPackage _homeTestSeedPackage() {
   final source = SourceRef(
@@ -58,8 +57,7 @@ SeedPackage _homeTestSeedPackage() {
 
 void main() {
   testWidgets('空库状态显示诚实空态与明确标注的演示入口，不伪造统计', (tester) async {
-    final db = AppDatabase(NativeDatabase.memory());
-    addTearDown(db.close);
+    final db = openWidgetTestMemoryDatabase();
 
     await tester.pumpWidget(
       ProviderScope(
@@ -79,8 +77,7 @@ void main() {
   });
 
   testWidgets('已导入词库状态展示真实学习入口并可完成词根学习闭环', (tester) async {
-    final db = AppDatabase(NativeDatabase.memory());
-    addTearDown(db.close);
+    final db = openWidgetTestMemoryDatabase();
     final receipt = await SeedImporter(db).importPackage(_homeTestSeedPackage());
     expect(receipt, isA<Success<SeedImportReceipt>>());
 
@@ -157,8 +154,7 @@ void main() {
     });
 
     final semantics = tester.ensureSemantics();
-    final db = AppDatabase(NativeDatabase.memory());
-    addTearDown(db.close);
+    final db = openWidgetTestMemoryDatabase();
     await SeedImporter(db).importPackage(_homeTestSeedPackage());
 
     await tester.pumpWidget(

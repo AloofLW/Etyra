@@ -13,6 +13,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/fake_roots.dart';
+import 'support/drift_widget_test_support.dart';
 
 Root root(
   String id, {
@@ -40,7 +41,12 @@ RootDetail detail(Root value, {List<Word> words = const []}) => RootDetail(
 );
 
 Widget app(FakeRoots fake, Widget page) => ProviderScope(
-  overrides: [rootRepositoryProvider.overrideWithValue(fake)],
+  overrides: [
+    rootRepositoryProvider.overrideWithValue(fake),
+    learningStateRepositoryProvider.overrideWithValue(
+      const FakeLearningStateRepository(),
+    ),
+  ],
   child: CupertinoApp(home: page),
 );
 
