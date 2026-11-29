@@ -6,7 +6,9 @@ import 'package:drift_flutter/drift_flutter.dart';
 import '../../database/app_database.dart';
 import '../../features/roots/application/root_queries.dart';
 import '../../features/roots/domain/root_repository.dart';
+import '../../features/shared/application/get_catalog_overview.dart';
 import '../../features/shared/data/drift_content_repository.dart';
+import '../../features/shared/domain/catalog_overview.dart';
 import '../../features/study/application/get_learning_state.dart';
 import '../../features/study/application/study_commands.dart';
 import '../../features/study/data/drift_learning_state_repository.dart';
@@ -22,7 +24,7 @@ final appDatabaseProvider = Provider<AppDatabase>((ref) {
   return database;
 });
 
-/// One content adapter implements both read-only content repositories.
+/// One content adapter implements all read-only content repositories.
 final driftContentRepositoryProvider = Provider<DriftContentRepository>(
   (ref) => DriftContentRepository(ref.watch(appDatabaseProvider)),
 );
@@ -35,12 +37,30 @@ final wordRepositoryProvider = Provider<WordRepository>(
   (ref) => ref.watch(driftContentRepositoryProvider),
 );
 
-final studyRepositoryProvider = Provider<StudyRepository>(
+final catalogOverviewRepositoryProvider = Provider<CatalogOverviewRepository>(
+  (ref) => ref.watch(driftContentRepositoryProvider),
+);
+
+/// One study adapter implements both active session and recovery repositories.
+final driftStudyRepositoryProvider = Provider<DriftStudyRepository>(
   (ref) => DriftStudyRepository(ref.watch(appDatabaseProvider)),
 );
 
+final studyRepositoryProvider = Provider<StudyRepository>(
+  (ref) => ref.watch(driftStudyRepositoryProvider),
+);
+
+final studySessionRecoveryRepositoryProvider =
+    Provider<StudySessionRecoveryRepository>(
+      (ref) => ref.watch(driftStudyRepositoryProvider),
+    );
+
 final learningStateRepositoryProvider = Provider<LearningStateRepository>(
   (ref) => DriftLearningStateRepository(ref.watch(appDatabaseProvider)),
+);
+
+final getCatalogOverviewProvider = Provider<GetCatalogOverview>(
+  (ref) => GetCatalogOverview(ref.watch(catalogOverviewRepositoryProvider)),
 );
 
 final listRootsProvider = Provider<ListRoots>(
@@ -85,6 +105,16 @@ final finishSessionProvider = Provider<FinishSession>(
 
 final abandonSessionProvider = Provider<AbandonSession>(
   (ref) => AbandonSession(ref.watch(studyRepositoryProvider)),
+);
+
+final findResumableSessionProvider = Provider<FindResumableSession>(
+  (ref) =>
+      FindResumableSession(ref.watch(studySessionRecoveryRepositoryProvider)),
+);
+
+final abandonStaleSessionsProvider = Provider<AbandonStaleSessions>(
+  (ref) =>
+      AbandonStaleSessions(ref.watch(studySessionRecoveryRepositoryProvider)),
 );
 
 final getLearningStateProvider = Provider<GetLearningState>(
