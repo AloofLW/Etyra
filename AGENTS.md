@@ -19,17 +19,13 @@ Etyra 是 Flutter + Dart 的 iOS 词根词缀学习应用，采用离线优先�
 - ET-01 实施蓝图：`docs/IMPLEMENTATION_PLAN.md`
 - 后端规范：`backend/DATABASE_SCHEMA.md`、`backend/DATA_MODELS.md`、`backend/REPOSITORY_CONTRACTS.md`、`backend/FSRS_SPEC.md`
 
-## 三个 Codex 对话的职责边界
+## 接手与协作职责
 
-1. **项目管理对话**：维护规范、路线图、任务、决策、验收标准和跨对话协调；不直接实现业务功能。
-2. **前端对话**：只负责 `presentation/` 及 UI/交互相关代码；通过 application/domain 契约消费状态和命令，不直接访问 Drift/SQLite。
-3. **后端对话**：负责 `application/`、`domain/`、`data/`、`database/`、repositories、services、FSRS 适配；不改动页面布局和交互细节。
+根据用户 2026-11-29 的决定，项目后续由 **Antigravity 统一接手**，负责项目管理、前端、后端、数据库、集成和验收。此前三个 Codex 对话的分工与 ADR-018 的对话专属所有权属于历史工作方式，不再要求 Antigravity 等待原对话；共享 App 入口 `lib/main.dart`、`lib/app/**`、根 `ProviderScope`、全局路由及 provider 装配由当前接手者统一维护。
 
-如需跨边界修改，先在 `docs/DECISIONS.md` 记录原因、影响和验收方式，再修改共享契约。
+依旧保持 feature-first 分层、domain/application 契约及来源审核。修改共享接口、数据模型或产品边界时，同步更新对应契约与决策文档。若多个任务并行，应指定文件负责人、隔离 worktree，避免同时修改共享文件。
 
-### 共享 App 入口所有者
-
-根据 ADR-018，项目管理对话是 `lib/main.dart`、`lib/app/**`、根 `ProviderScope`、全局路由注册和 application provider 装配的唯一 owner。当前只接入本地 fixture 预览；真实持久化装配须等后端学习写入实现并验证后进行。
+接手入口：`docs/ANTIGRAVITY_HANDOFF.md`。Muse 词库尚未完成来源、词义与许可审核；在审查和清楚的数据授权前，不得当作正式内容批量导入或对外发布。
 
 ## 工作方式
 
