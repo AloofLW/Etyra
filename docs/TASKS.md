@@ -45,11 +45,11 @@
 
 | 任务 ID | 负责人 | 建议分支与独立 worktree | 依赖条件 | 当前交接状态 |
 | --- | --- | --- | --- | --- |
-| `FE-01` | 对话 02（前端） | `feat/frontend-v01-polish`（`/Users/lovmus/Developer/Etyra-fe-v01-polish`） | 基于最新 `feat/app-composition`；遵循 ADR-023、`frontend/DESIGN_SPEC.md` | 待用户手动转发任务消息（Antigravity 不支持向既有顶层对话自动发消息） |
-| `FE-02` | 对话 02（前端） | 同上或独立分支 | 仅消费 `docs/CONTRACTS_V0_1.md` 与 `providers.dart`；新查询需求须先向 01 提案 | 待用户手动转发任务消息 |
-| `BE-01` | 对话 03（后端） | `feat/backend-seed-pipeline`（`/Users/lovmus/Developer/Etyra-be-seed-pipeline`） | 基于最新 `feat/app-composition`；先用合成合规包验证，严禁直导 Muse 原件 | 待用户手动转发任务消息 |
-| `BE-02` | 对话 03（后端） | 同上或独立分支 | 不改公共契约，会话跨重启恢复先出提案交 01 审定 | 待用户手动转发任务消息 |
-| `PM-01` | 对话 01（项目管理） | `feat/app-composition`（主工作树） | 待用户/Muse 决策 5 类词库阻塞项 | 进行中（协作规则与交接看板已同步） |
+| `FE-01` | 对话 02（前端） | `feat/frontend-v01-polish`（`/Users/lovmus/Developer/Etyra-fe-v01-polish`） | 基于最新 `feat/app-composition`；遵循 ADR-023、`frontend/DESIGN_SPEC.md` | 进行中（已于 14:40 转发并建好独立 worktree，未收到最终交付，不得标为已完成） |
+| `FE-02` | 对话 02（前端） | 同上 | 仅消费 `docs/CONTRACTS_V0_1.md` 与 `providers.dart`；新查询需求须先向 01 提案 | 进行中（同 `FE-01` 批次执行中，未收到最终交付） |
+| `BE-01` | 对话 03（后端） | `feat/backend-seed-pipeline`（`/Users/lovmus/Developer/Etyra-be-seed-pipeline`） | 基于最新 `feat/app-composition`；先用合成合规包验证，严禁直导 Muse 原件 | 进行中（已于 14:40 转发并建好独立 worktree，未收到最终交付，不得标为已完成） |
+| `BE-02` | 对话 03（后端） | 同上 | 不改公共契约，会话跨重启恢复先出提案交 01 审定 | 进行中（同 `BE-01` 批次执行中，未收到最终交付） |
+| `PM-01` | 对话 01（项目管理） | `feat/app-composition`（主工作树） | 待用户/Muse 决策 5 类词库阻塞项 | 进行中（唯一入口与人工转发规范已固化；等待 02/03 实际交付） |
 
 ---
 

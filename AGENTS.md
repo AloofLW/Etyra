@@ -23,9 +23,11 @@ Etyra 是 Flutter + Dart 的 iOS 词根词缀学习应用，采用离线优先�
 
 根据用户 2026-11-29 的最新决定（详见 ADR-028），Etyra 在 Antigravity 中采用 **三个独立对话并行协作**：
 
-- **对话 01（项目管理与集成）**：负责开发规范、技术架构、路线图、任务分配、决策记录、跨对话协调、共享契约冻结、分支集成与验收。唯一拥有 `AGENTS.md`、`docs/`、`lib/main.dart`、`lib/app/**`（含根 `ProviderScope`、主题、全局路由及 `lib/app/composition/providers.dart`）、`pubspec.yaml` / `pubspec.lock`、iOS 平台配置（`ios/`）以及 Muse 词库审校协调。
+- **对话 01（项目管理与集成 / 唯一管理入口）**：用户仅向对话 01 提出需求。对话 01 负责开发规范、技术架构、路线图、任务拆分与派发消息编制、决策记录、跨对话协调、共享契约冻结、分支集成与验收。唯一拥有 `AGENTS.md`、`docs/`、`lib/main.dart`、`lib/app/**`（含根 `ProviderScope`、主题、全局路由及 `lib/app/composition/providers.dart`）、`pubspec.yaml` / `pubspec.lock`、iOS 平台配置（`ios/`）以及 Muse 词库审校协调。
 - **对话 02（前端）**：负责 Cupertino 页面、交互、视觉基线落实、可访问性与 Widget 测试。拥有 `frontend/`、`lib/features/*/presentation/`、`test/widget/`；仅消费已冻结的 `domain`/`application` 契约与 `lib/app/composition/providers.dart` 暴露的 provider，不得直接访问数据库或修改共享 App 入口。
 - **对话 03（后端）**：负责领域模型、用例编排、Drift/SQLite 数据层、内容导入校验与后端单测。拥有 `backend/`、`lib/features/*/domain/`、`lib/features/*/application/`、`lib/features/*/data/`、`lib/database/`、`test/unit/backend/`；不依赖 Flutter UI，不得修改 `presentation/` 或 `lib/app/**`。
+
+> 跨对话调度方式（ADR-028）：Antigravity 当前不支持由对话 01 向既有顶层对话自动发送消息。用户向对话 01 提出需求后，由对话 01 检查现状并分别为有任务的对话（02/03）生成可直接复制转发的完整任务消息（含目标、允许/禁止修改范围、依赖、验收标准与交付汇报格式；无任务的一方不生成）；用户转回其他对话结果后，由对话 01 检查、集成、更新任务状态并向用户汇报。**未收到其他对话的实际结果前，严禁将任务标记为已完成。**
 
 > 历史说明：此前 2026-11-29 的“Antigravity 统一接手”（ADR-027）已由 ADR-028 演进为 Antigravity 三对话协作；共享 App 入口所有权回归对话 01 独占维护（延续 ADR-018 原则），以防止并行冲突。
 

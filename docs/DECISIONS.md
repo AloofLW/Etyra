@@ -124,6 +124,7 @@
 
 - **共享文件所有权**：对话 01 独占维护 `AGENTS.md`、`docs/`、`lib/main.dart`、`lib/app/**`（含根 `ProviderScope`、全局主题/路由与 `lib/app/composition/providers.dart`）、`pubspec.yaml` / `pubspec.lock` 与 iOS 平台配置（延续 ADR-018 原则）。对话 02 负责 `frontend/`、`lib/features/*/presentation/` 与 `test/widget/`；对话 03 负责 `backend/`、`lib/features/*/domain/`、`application/`、`data/`、`lib/database/` 与 `test/unit/backend/`。
 - **分支与 worktree 隔离**：在 `feat/app-composition` 合入 `main` 前，所有新任务以最新 `feat/app-composition` 为基线；02 与 03 各自在独立 worktree 与短期特性分支工作，严禁共享未提交工作区，严禁擅自清理历史 worktree、覆盖 `outputs/` 或重置本地学习数据。
+- **唯一入口与人工转发调度**：对话 01 为用户唯一管理入口。因 Antigravity 当前不支持向既有顶层对话自动派发消息，用户向 01 提需求后，由 01 核查现状并为有任务的对话（02/03）生成可直接复制转发的完整任务消息（写清目标、允许修改范围、依赖、验收标准与交付汇报内容；无任务的一方不生成）；用户转回其他对话实际结果后，由 01 审核集成、更新状态并向用户汇报。**未收到其他对话实际结果前，不得将任务标记为已完成。**
 - **任务交接与分级验收**：每次交付须提供改动文件、**本轮实测命令与结果**、契约/集成影响和未决问题；进度报告严格区分“已实现 / 已测试 / 待真机验收”，不将历史测试结果当作本轮结论。所有跨对话合入由对话 01 复核并执行门禁检查。详细规范见 `docs/DEVELOPMENT_RULES.md`。
 
 ## 待决问题
