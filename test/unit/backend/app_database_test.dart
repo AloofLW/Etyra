@@ -13,6 +13,8 @@ import 'package:etyra/features/shared/domain/result.dart';
 import 'package:etyra/features/shared/domain/source_ref.dart';
 import 'package:etyra/features/words/domain/word.dart';
 
+import 'support/drift_test_support.dart';
+
 void main() {
   late AppDatabase database;
 
@@ -54,6 +56,7 @@ void main() {
   test(
     'file database can close and reopen without losing its schema',
     () async {
+      allowIntentionalMultipleDatabases();
       final directory = await Directory.systemTemp.createTemp('etyra-db-');
       final file = File('${directory.path}/etyra.sqlite');
       var fileDatabase = AppDatabase(NativeDatabase(file));

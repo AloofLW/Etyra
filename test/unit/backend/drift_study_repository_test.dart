@@ -10,6 +10,8 @@ import 'package:etyra/features/study/data/drift_study_repository.dart';
 import 'package:etyra/features/study/domain/study_models.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'support/drift_test_support.dart';
+
 T success<T>(Result<T> result) {
   expect(result, isA<Success<T>>());
   return (result as Success<T>).value;
@@ -90,6 +92,7 @@ void main() {
   test(
     'snapshots persist across restart and answers atomically complete session',
     () async {
+      allowIntentionalMultipleDatabases();
       await addRoot('a');
       await addRoot('b');
       final start = success(
@@ -334,6 +337,7 @@ void main() {
   test(
     'two database connections reject the second concurrent answer',
     () async {
+      allowIntentionalMultipleDatabases();
       await addRoot('a');
       await addRoot('b');
       final start = success(
