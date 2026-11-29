@@ -50,7 +50,9 @@
 | `FE-02` | 对话 02（前端） | 同上 | 仅消费 `docs/CONTRACTS_V0_1.md` 与 `providers.dart` | 已完成并集成（双态首屏与测试已合入；`CatalogOverview` 契约提案待决策） |
 | `BE-01` | 对话 03（后端） | `feat/backend-seed-pipeline`（`/Users/lovmus/Developer/Etyra-be-seed-pipeline`） | 基于 `b4661d5`；合成合规包验证，未直导 Muse 原件 | 已完成并集成（`2caf8b7` 已合入 `feat/app-composition`，141/141 全量通过；审校导出策略待决策） |
 | `BE-02` | 对话 03（后端） | 同上 | 不改公共契约，会话跨重启恢复先出提案交 01 审定 | 已完成并集成（后端 Drift 警告清零；P1/P2/P3 会话恢复提案待决策） |
-| `PM-01` | 对话 01（项目管理） | `feat/app-composition`（主工作树） | 待用户决策 Muse 词库阻塞项与下批契约范围 | 进行中（首批集成验收完成，等待用户对下一批范围与词库策略拍板） |
+| `BE-03` | 对话 03（后端） | `feat/backend-contracts-b2`（`/Users/lovmus/Developer/Etyra-be-contracts-b2`） | 遵循 ADR-029 与更新后的 `docs/CONTRACTS_V0_1.md`；不改 `lib/app/**` 或 schema | 待用户手动转发任务消息（实现 `CatalogOverview`、`ResumableSession` P1+P2 与 CC BY/SA 署名强制校验） |
+| `FE-03` | 对话 02（前端） | `feat/frontend-recovery-ui`（`/Users/lovmus/Developer/Etyra-fe-recovery-ui`） | 与 `BE-03` 解耦并行；不改 `lib/app/**`、不引入未装配 provider | 待用户手动转发任务消息（清理 `test/widget/` Drift 警告 + 预制未完成会话恢复提示 UI 与 Widget 测试） |
+| `PM-01` | 对话 01（项目管理） | `feat/app-composition`（主工作树） | 待 `BE-03` 合入后由 01 装配新 provider；并行推进 v0.1 首批开放许可词库审校 | 进行中（ADR-029 契约已冻结，第二批任务消息已生成待转发） |
 
 ---
 

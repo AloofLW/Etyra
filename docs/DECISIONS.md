@@ -127,6 +127,18 @@
 - **唯一入口与人工转发调度**：对话 01 为用户唯一管理入口。因 Antigravity 当前不支持向既有顶层对话自动派发消息，用户向 01 提需求后，由 01 核查现状并为有任务的对话（02/03）生成可直接复制转发的完整任务消息（写清目标、允许修改范围、依赖、验收标准与交付汇报内容；无任务的一方不生成）；用户转回其他对话实际结果后，由 01 审核集成、更新状态并向用户汇报。**未收到其他对话实际结果前，不得将任务标记为已完成。**
 - **任务交接与分级验收**：每次交付须提供改动文件、**本轮实测命令与结果**、契约/集成影响和未决问题；进度报告严格区分“已实现 / 已测试 / 待真机验收”，不将历史测试结果当作本轮结论。所有跨对话合入由对话 01 复核并执行门禁检查。详细规范见 `docs/DEVELOPMENT_RULES.md`。
 
+## ADR-029：v0.1 词库总览、会话跨重启恢复与词库门禁决策
+
+状态：接受（用户确认，2026-11-29）。针对 FE-02、BE-01、BE-02 提案作出以下裁定：
+
+- **词库总览契约（FE-02）**：在 `docs/CONTRACTS_V0_1.md` 新增只读 `CatalogOverview(rootCount, wordCount)` 与 `getCatalogOverview()`，由后端以聚合计数实现、对话 01 在 `lib/app/composition/providers.dart` 装配 `getCatalogOverviewProvider`，供首屏双态切换消费。
+- **会话跨重启恢复（BE-02 P1 + P2）**：在 `docs/CONTRACTS_V0_1.md` 新增只读 `findResumableSession() -> Result<ResumableSession?>` 与单事务幂等清理 `abandonStaleSessions({Duration olderThan = const Duration(hours: 24)}) -> Result<int>`；会话结束/放弃写入 `finished_at` 时取 `max(now, started_at)` 以防止设备时钟回拨锁死会话。**暂不采纳 P3**（避免在 v0.1 引入 schema v2 迁移）。
+- **词库门禁与首批审校策略（BE-01）**：
+  - `approved` 仅限人工审校并记录审核人，`decided_by_agent` 永不自动映射为 `approved`。
+  - `SeedPackageLoader` 对 CC BY / CC BY-SA 许可来源强制要求非空 `attributionText`（CC0 / Public Domain 除外）。
+  - 优先收敛 v0.1 首批开放许可子集（约 50 词根 + 300–500 关联词，彻底剥离 Cambridge 等受限版权来源），由对话 01 统筹“审校 → `etyra-seed-package` v1 JSON 导出”流程。
+  - `seed_imports.payload_json` 改存 SHA-256 与内容勘误/退役策略延后至 v0.2/v1.0，不阻塞 v0.1。
+
 ## 待决问题
 
 - 初始词库具体采用的数据集/页面版本、逐条审核清单及词源复核人。

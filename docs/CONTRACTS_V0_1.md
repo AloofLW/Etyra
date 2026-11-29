@@ -69,6 +69,11 @@ WordDetail {
   List<ExampleSentence> examples
 }
 
+CatalogOverview {
+  int rootCount
+  int wordCount
+}
+
 SourceRef {
   String id
   String title
@@ -166,6 +171,14 @@ SessionSummary {
   DateTime startedAt
   DateTime finishedAt
 }
+
+ResumableSession {
+  StudySession session
+  StudyCard currentCard
+  int completedCount
+  int skippedCount
+  int totalCount
+}
 ```
 
 v0.1 的 `AnswerRating` 只表达本次学习反馈，不声称是 FSRS 调度结果。FSRS 相关状态由后端预留，不进入前端模型。
@@ -182,12 +195,19 @@ Session 在最后一张卡片被答题或跳过时自动完成。`finishSession`
 listRoots(query, cursor, limit) -> Page<Root>
 getRootDetail(rootId) -> RootDetail
 getWordDetail(wordId) -> WordDetail
+getCatalogOverview() -> CatalogOverview
 startStudySession(mode, contentIds?) -> StudySessionStart
 submitAnswer(input) -> AnswerResult
 skipItem(sessionId, itemId) -> AnswerResult
 finishSession(sessionId) -> SessionSummary
 abandonSession(sessionId) -> SessionSummary
+findResumableSession() -> ResumableSession?
+abandonStaleSessions(olderThan = 24h) -> int
 ```
+
+`CatalogOverview` 为只读词库计数聚合（`rootCount`、`wordCount` 均 ≥ 0），用于首屏探测本地词库状态而不依赖分页查询。
+
+`ResumableSession` 表示最近一次活动最新的未完成 `active` 会话及其当前卡片快照；无未完成会话时 `findResumableSession()` 返回 `Success(null)`。`abandonStaleSessions(olderThan)` 在单事务内将超过 `olderThan`（默认 24 小时，按最近答题时间或 `startedAt` 计算）的 `active` 会话幂等标记为 `abandoned`，保留已写入事件与学习状态，返回本次放弃的会话数。为防止设备时钟回拨导致无法完成或放弃会话，结束/放弃时刻取 `max(now, startedAt)`。详见 ADR-029。
 
 `RootDetail` 包含一个 `Root`、关联的 `Affix`、`Word`、`WordComponent` 和 `ExampleSentence` 只读集合。筛选后没有学习项时，`StudySessionStart.session` 与 `firstCard` 均为 null，`totalCount` 为 0；不创建可提交的 session。
 
