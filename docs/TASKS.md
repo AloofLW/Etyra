@@ -55,7 +55,7 @@
 | `BE-03` | 对话 03（后端） | `feat/backend-contracts-b2`（`/Users/lovmus/Developer/Etyra-be-contracts-b2`） | 遵循 ADR-029 与 `docs/CONTRACTS_V0_1.md` | 已完成并集成（`9e171ca` 已合入并完成 provider 装配，168/168 全量通过，Drift 警告 0） |
 | `FE-03` | 对话 02（前端） | `feat/frontend-recovery-ui`（`/Users/lovmus/Developer/Etyra-fe-recovery-ui`） | 与 `BE-03` 解耦并行 | 已完成并集成（`1b38b1f` 已合入，168/168 全量通过，Drift 警告 0；待真机验收） |
 | `FE-04` | 对话 02（前端） | `feat/frontend-recovery-wiring`（`/Users/lovmus/Developer/Etyra-fe-recovery-wiring`） | 依赖 `BE-03` 与对话 01 装配的新 provider | 已完成并集成（`7726b9e` 已合入，170/170 全量通过，Drift 警告 0；待 Tab 0 正式切换与真机验收） |
-| `PM-01` | 对话 01（项目管理） | `feat/app-composition`（主工作树） | 待用户确认下一优先级：v0.1 首批开放许可词库审校 / Tab 0 切换与真机验收 | 进行中（前三批均已集成验收；ADR-030 记忆模型蓝图已冻结） |
+| `PM-01` | 对话 01（项目管理） | `feat/app-composition`（主工作树） | 已完成 v0.1 首批 50 词根 + 589 关联词开放许可分诊（462 个 Bucket A 词就绪待人工审校，详见 `docs/V0_1_LEXICON_TRIAGE_20261204.md` 与 `docs/V0_1_OPEN_TRIAGE_QUEUE.csv`） | 进行中（待用户确认 Pilot 审校批次或 Tab 0 切换/真机验收顺序） |
 
 ---
 
