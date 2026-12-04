@@ -2,24 +2,25 @@
 
 > 2026-11-29（ADR-028）：用户决定在 Antigravity 中采用 **三对话协作**（`01 项目管理`、`02 前端`、`03 后端`）。协作边界与验收规则见 `AGENTS.md`、`docs/DEVELOPMENT_RULES.md` 和 `docs/DECISIONS.md`（ADR-028）；当前进度核对与 02/03 首批任务见下文“2026-11-29 进度核对与三对话首批任务”。
 
-## 2026-11-29 进度核对与三对话任务（第一、二批已集成）
+## 2026-12-04 进度核对与三对话任务（第一、二、三批已集成）
 
-以当前集成分支 `feat/app-composition`（已合并 `FE-01/FE-02`、`BE-01/BE-02`、`FE-03` @ `1b38b1f`、`BE-03` @ `9e171ca` 并完成 `lib/app/composition/providers.dart` 装配）实际代码与本轮实测为准，**不沿用历史测试记录**：
+以当前集成分支 `feat/app-composition`（已合并 `FE-01..FE-04`、`BE-01..BE-03`、ADR-029 provider 装配及 ADR-030 记忆模型蓝图）实际代码与本轮实测为准，**不沿用历史测试记录**：
 
 ### 实际进度核对（区分已实现 / 本轮已测试 / 待真机验收）
 - **已实现（代码已落地并合入 `feat/app-composition`）**：
   - 工程与持久化基础：`AppDatabase`（v1 schema、10 张表、显式迁移入口）、`DriftContentRepository`、`DriftStudyRepository`、`DriftLearningStateRepository`、`SeedImporter`（来源/许可/审校人校验、单事务、幂等、拒降级与冲突覆盖）。
   - 离线词库包严格加载门禁（BE-01 / BE-03）：`SeedPackageLoader`（`lib/features/content_import/data/seed_package_loader.dart`）支持 `etyra-seed-package` v1 JSON 严格解析，强制阻断非 `approved` / 非 `verified` / 非 `approved_for_redistribution` / CC BY & CC BY-SA 缺失 `attributionText` / 空释义 / 悬空组件与例句 / 未知字段 / 非 JSON（含 `.xlsx`）；`SeedImporter` 同步兜底。
-  - ADR-029 契约与 App 装配（BE-03 + 对话 01）：已实现 `CatalogOverview` / `GetCatalogOverview`、`ResumableSession` / `FindResumableSession` / `AbandonStaleSessions`（单事务幂等 + `finished_at = max(now, started_at)` 时钟回拨保护），并在 `lib/app/composition/providers.dart` 统一装配 `catalogOverviewRepositoryProvider`、`getCatalogOverviewProvider`、`driftStudyRepositoryProvider`、`studySessionRecoveryRepositoryProvider`、`findResumableSessionProvider`、`abandonStaleSessionsProvider`。
-  - 真实离线浏览、学习闭环、无障碍与恢复提示组件（FE-01/FE-02/FE-03）：`RootCatalogPage`、`WordCatalogPage`（含关联词根双向跳转）、`StudySessionPage` 均接入真实 Drift provider；新增 `LearnerHomeView` / `CatalogHomePage` 双态首屏与 `ResumableSessionPrompt` 恢复提示组件（待 `FE-04` 接入新装配的 provider）；Tab 3 设置页诚实占位。
+  - ADR-029 契约与 App 装配（BE-03 + 对话 01）：已实现 `CatalogOverview` / `GetCatalogOverview`、`ResumableSession` / `FindResumableSession` / `AbandonStaleSessions`（单事务幂等 + `finished_at = max(now, started_at)` 时钟回拨保护），并在 `lib/app/composition/providers.dart` 完成统一装配。
+  - 真实离线浏览、学习闭环、双态首屏与跨重启恢复 UI（FE-01..FE-04）：`RootCatalogPage`、`WordCatalogPage`（含关联词根双向跳转）、`StudySessionPage`（支持 `ResumableSession` 直接恢复继续学习）、`CatalogHomePage` / `LearnerHomeView`（接入 `getCatalogOverviewProvider`、`abandonStaleSessionsProvider`、`findResumableSessionProvider` 与 `ResumableSessionPrompt`）均已完成；当前 Tab 0 仍指向 `_LearnerHome` 演示入口（待决定切换时机），Tab 3 设置页诚实占位。
+  - v0.2 记忆模型蓝图（ADR-030）：[docs/MEMORY_MODEL_SPEC.md](file:///Users/lovmus/Developer/Etyra/docs/MEMORY_MODEL_SPEC.md) 已冻结，按方案 A 排入 v0.2（ET-09）。
   - 内容审校工具：`tools/content/audit_muse_xlsx.py` 已落地，用于只读审计 `outputs/etyra-muse-review-20261129/Etyra_总交付_20261129.xlsx`（SHA-256 `98cfd60b18904d9d5d8dd60bfb593c93a083e0a096663683826c2c60e267f88f`）；`assets/` 仅含应用图标，**尚无正式 seed 词库包**，本地正式 SQLite 内容为空。
-- **本轮已测试（2026-11-29 第二批集成后全量实测通过）**：
+- **本轮已测试（2026-12-04 第三批集成后全量实测通过）**：
   - `flutter analyze --no-pub`：0 issues。
-  - `flutter test --no-pub`：全部 **168 项测试通过**（118 项后端单测 + 50 项前端 Widget 测试）。
-  - 全仓 `WARNING (drift)`：**0 条**（前后端测试均已彻底清零）。
+  - `flutter test --no-pub`：全部 **170 项测试通过**（118 项后端单测 + 52 项前端 Widget 测试）。
+  - 全仓 `WARNING (drift)`：**0 条**。
 - **待真机验收（尚未在本轮真机执行）**：
-  - 合并前两批成果后的最新 `feat/app-composition` 尚未重新签名部署到 iPhone 12 Pro（iOS 17.6.1）执行人工体验。
-  - 待真机确认：四 Tab 交互、空库诚实提示、词根/单词双向跳转、恢复提示卡片与跨重启恢复闭环、深浅色对比度、2x 动态字体可滚动性、VoiceOver 焦点与朗读。
+  - 合并前三批成果后的最新 `feat/app-composition` 尚未重新签名部署到 iPhone 12 Pro（iOS 17.6.1）执行人工体验。
+  - 待真机确认：四 Tab 交互、空库诚实提示、词根/单词双向跳转、强退重开后的 `ResumableSessionPrompt` 恢复/放弃闭环、深浅色对比度、2x 动态字体可滚动性、VoiceOver 焦点与朗读。
 
 ### 对话 02（前端）首批任务
 - **工作树/分支**：从最新 `feat/app-composition` 新建独立 worktree 与分支（如 `feat/frontend-v01-polish`）；只改 `frontend/`、`lib/features/*/presentation/`、`test/widget/`。
@@ -53,8 +54,8 @@
 | `BE-02` | 对话 03（后端） | 同上 | 不改公共契约，会话跨重启恢复先出提案交 01 审定 | 已完成并集成（后端 Drift 警告清零；P1/P2/P3 会话恢复提案待决策） |
 | `BE-03` | 对话 03（后端） | `feat/backend-contracts-b2`（`/Users/lovmus/Developer/Etyra-be-contracts-b2`） | 遵循 ADR-029 与 `docs/CONTRACTS_V0_1.md` | 已完成并集成（`9e171ca` 已合入并完成 provider 装配，168/168 全量通过，Drift 警告 0） |
 | `FE-03` | 对话 02（前端） | `feat/frontend-recovery-ui`（`/Users/lovmus/Developer/Etyra-fe-recovery-ui`） | 与 `BE-03` 解耦并行 | 已完成并集成（`1b38b1f` 已合入，168/168 全量通过，Drift 警告 0；待真机验收） |
-| `FE-04` | 对话 02（前端） | `feat/frontend-recovery-wiring`（`/Users/lovmus/Developer/Etyra-fe-recovery-wiring`） | 依赖 `BE-03` 与对话 01 装配的新 provider（均已就绪）；不改 `lib/app/**` | 待用户手动转发任务消息（接入 `getCatalogOverviewProvider`、`findResumableSessionProvider`、`abandonStaleSessionsProvider` 及 `StudySessionPage` 恢复入口） |
-| `PM-01` | 对话 01（项目管理） | `feat/app-composition`（主工作树） | 待启动 v0.1 首批开放许可词库审校分诊与后续真机验收 | 进行中（第二批集成与 provider 装配完成；已生成 `FE-04` 转发消息，对话 03 暂无需新任务） |
+| `FE-04` | 对话 02（前端） | `feat/frontend-recovery-wiring`（`/Users/lovmus/Developer/Etyra-fe-recovery-wiring`） | 依赖 `BE-03` 与对话 01 装配的新 provider | 已完成并集成（`7726b9e` 已合入，170/170 全量通过，Drift 警告 0；待 Tab 0 正式切换与真机验收） |
+| `PM-01` | 对话 01（项目管理） | `feat/app-composition`（主工作树） | 待用户确认下一优先级：v0.1 首批开放许可词库审校 / Tab 0 切换与真机验收 | 进行中（前三批均已集成验收；ADR-030 记忆模型蓝图已冻结） |
 
 ---
 
