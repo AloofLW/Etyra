@@ -13,12 +13,14 @@ class StudySessionPage extends ConsumerStatefulWidget {
     super.key,
     required this.mode,
     this.contentIds,
+    this.resumableSession,
     this.title,
     this.contextLabel,
   });
 
   final StudyMode mode;
   final List<String>? contentIds;
+  final ResumableSession? resumableSession;
   final String? title;
   final String? contextLabel;
 
@@ -53,7 +55,20 @@ class _StudySessionPageState extends ConsumerState<StudySessionPage> {
   @override
   void initState() {
     super.initState();
-    _startSession();
+    final resumed = widget.resumableSession;
+    if (resumed != null) {
+      _loading = false;
+      _session = resumed.session;
+      _card = resumed.currentCard;
+      _completedCount = resumed.completedCount;
+      _skippedCount = resumed.skippedCount;
+      _totalCount = resumed.totalCount;
+      _cardTimer
+        ..reset()
+        ..start();
+    } else {
+      _startSession();
+    }
   }
 
   Future<void> _startSession() async {
