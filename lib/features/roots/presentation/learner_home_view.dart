@@ -1,14 +1,13 @@
-import 'package:flutter/cupertino.dart' hide Page;
+import 'package:flutter/cupertino.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/composition/providers.dart';
-import '../../shared/domain/page.dart';
+import '../../shared/domain/catalog_overview.dart';
 import '../../shared/domain/result.dart';
 import '../../study/domain/study_models.dart';
+import '../../study/presentation/resumable_session_prompt.dart';
 import '../../study/presentation/study_session_page.dart';
-import '../../words/domain/word.dart';
 import '../../words/presentation/word_catalog_page.dart';
-import '../domain/root.dart';
 import 'fixtures/root_learning_fixture.dart';
 import 'root_catalog_page.dart';
 import 'root_learning_pages.dart';
@@ -44,14 +43,26 @@ class LearnerHomeView extends StatelessWidget {
   const LearnerHomeView({
     super.key,
     required this.state,
+    this.resumableSession,
+    this.recoveryBusy = false,
+    this.recoveryError,
     this.onRetry,
+    this.onResumeSession,
+    this.onAbandonAndRestartSession,
+    this.onStudyReturned,
     this.onBrowseRoots,
     this.onBrowseWords,
     this.onOpenPreviewTools,
   });
 
   final HomeCatalogState state;
+  final ResumableSession? resumableSession;
+  final bool recoveryBusy;
+  final String? recoveryError;
   final VoidCallback? onRetry;
+  final VoidCallback? onResumeSession;
+  final VoidCallback? onAbandonAndRestartSession;
+  final VoidCallback? onStudyReturned;
   final VoidCallback? onBrowseRoots;
   final VoidCallback? onBrowseWords;
   final VoidCallback? onOpenPreviewTools;
@@ -191,36 +202,58 @@ class LearnerHomeView extends StatelessWidget {
       ),
     ],
     HomeCatalogReady(:final hasRoots, :final hasWords) => [
+      if (resumableSession != null) ...[
+        ResumableSessionPrompt(
+          mode: resumableSession!.session.mode,
+          completedCount: resumableSession!.completedCount,
+          skippedCount: resumableSession!.skippedCount,
+          totalCount: resumableSession!.totalCount,
+          contextLabel: resumableSession!.session.mode == StudyMode.roots
+              ? '全部词根'
+              : '全部单词',
+          busy: recoveryBusy,
+          errorMessage: recoveryError,
+          onResume: onResumeSession,
+          onAbandonAndRestart: onAbandonAndRestartSession,
+        ),
+        const SizedBox(height: 20),
+      ],
       if (hasRoots)
         FixtureAction(
           label: '开始词根学习',
           primary: true,
-          onPressed: () => Navigator.of(context).push<void>(
-            FixturePageRoute<void>(
-              context: context,
-              builder: (_) => const StudySessionPage(
-                mode: StudyMode.roots,
-                title: '词根学习',
-                contextLabel: '全部词根',
+          onPressed: () async {
+            await Navigator.of(context).push<bool>(
+              FixturePageRoute<bool>(
+                context: context,
+                builder: (_) => const StudySessionPage(
+                  mode: StudyMode.roots,
+                  title: '词根学习',
+                  contextLabel: '全部词根',
+                ),
               ),
-            ),
-          ),
+            );
+            onStudyReturned?.call();
+          },
         ),
       if (hasRoots && hasWords) const SizedBox(height: 12),
       if (hasWords)
         FixtureAction(
           label: '开始单词学习',
           primary: !hasRoots,
-          onPressed: () => Navigator.of(context).push<void>(
-            FixturePageRoute<void>(
-              context: context,
-              builder: (_) => const StudySessionPage(
-                mode: StudyMode.words,
-                title: '单词学习',
-                contextLabel: '全部单词',
+          onPressed: () async {
+            await Navigator.of(context).push<bool>(
+              FixturePageRoute<bool>(
+                context: context,
+                builder: (_) => const StudySessionPage(
+                  mode: StudyMode.words,
+                  title: '单词学习',
+                  contextLabel: '全部单词',
+                ),
               ),
-            ),
-          ),
+            );
+            onStudyReturned?.call();
+          },
         ),
       const SizedBox(height: 16),
       Text(
@@ -273,8 +306,9 @@ class LearnerHomeView extends StatelessWidget {
   };
 }
 
-/// Real-catalog-aware home page using frozen `listRootsProvider` and
-/// `listWordsProvider` (`limit: 1`) until a dedicated overview contract lands.
+/// Real-catalog-aware home page wired to ADR-029 providers:
+/// `abandonStaleSessionsProvider`, `getCatalogOverviewProvider`, and
+/// `findResumableSessionProvider`.
 class CatalogHomePage extends ConsumerStatefulWidget {
   const CatalogHomePage({
     super.key,
@@ -293,57 +327,150 @@ class CatalogHomePage extends ConsumerStatefulWidget {
 
 class _CatalogHomePageState extends ConsumerState<CatalogHomePage> {
   HomeCatalogState _state = const HomeCatalogLoading();
+  ResumableSession? _resumableSession;
+  bool _recoveryBusy = false;
+  String? _recoveryError;
   int _generation = 0;
 
   @override
   void initState() {
     super.initState();
-    _probeCatalog();
+    _loadHomeState();
   }
 
-  Future<void> _probeCatalog() async {
+  Future<void> _loadHomeState() async {
     final generation = ++_generation;
-    setState(() => _state = const HomeCatalogLoading());
+    setState(() {
+      _state = const HomeCatalogLoading();
+      _recoveryError = null;
+    });
+
+    // Clean up stale orphan sessions (>24h) idempotently; failure does not
+    // block read-only overview or recovery checks.
+    try {
+      await ref.read(abandonStaleSessionsProvider)();
+    } catch (_) {
+      // Ignore cleanup errors to keep home loading resilient.
+    }
+
     try {
       final results = await Future.wait<Object>([
-        ref.read(listRootsProvider)(limit: 1),
-        ref.read(listWordsProvider)(limit: 1),
+        ref.read(getCatalogOverviewProvider)(),
+        ref.read(findResumableSessionProvider)(),
       ]);
       if (!mounted || generation != _generation) return;
 
-      final rootResult = results[0] as Result<Page<Root>>;
-      final wordResult = results[1] as Result<Page<Word>>;
+      final overviewResult = results[0] as Result<CatalogOverview>;
+      final resumableResult = results[1] as Result<ResumableSession?>;
 
-      if (rootResult is Failure<Page<Root>> &&
-          wordResult is Failure<Page<Word>>) {
-        setState(() => _state = const HomeCatalogError());
-        return;
+      switch (overviewResult) {
+        case Failure<CatalogOverview>():
+          setState(() {
+            _state = const HomeCatalogError();
+            _resumableSession = null;
+          });
+          return;
+        case Success<CatalogOverview>(:final value):
+          final hasContent = value.rootCount > 0 || value.wordCount > 0;
+          setState(() {
+            _state = hasContent
+                ? HomeCatalogReady(
+                    hasRoots: value.rootCount > 0,
+                    hasWords: value.wordCount > 0,
+                  )
+                : const HomeCatalogEmpty();
+            _resumableSession = switch (resumableResult) {
+              Success<ResumableSession?>(:final value) => value,
+              Failure<ResumableSession?>() => null,
+            };
+          });
       }
-
-      final hasRoots = switch (rootResult) {
-        Success<Page<Root>>(:final value) => value.items.isNotEmpty,
-        Failure<Page<Root>>() => false,
-      };
-      final hasWords = switch (wordResult) {
-        Success<Page<Word>>(:final value) => value.items.isNotEmpty,
-        Failure<Page<Word>>() => false,
-      };
-
-      setState(() {
-        _state = (hasRoots || hasWords)
-            ? HomeCatalogReady(hasRoots: hasRoots, hasWords: hasWords)
-            : const HomeCatalogEmpty();
-      });
     } catch (_) {
       if (!mounted || generation != _generation) return;
-      setState(() => _state = const HomeCatalogError());
+      setState(() {
+        _state = const HomeCatalogError();
+        _resumableSession = null;
+      });
+    }
+  }
+
+  Future<void> _resumeSession() async {
+    final resumed = _resumableSession;
+    if (_recoveryBusy || resumed == null) return;
+    final mode = resumed.session.mode;
+    await Navigator.of(context).push<bool>(
+      FixturePageRoute<bool>(
+        context: context,
+        builder: (_) => StudySessionPage(
+          mode: mode,
+          resumableSession: resumed,
+          title: mode == StudyMode.roots ? '词根学习' : '单词学习',
+          contextLabel: mode == StudyMode.roots ? '全部词根' : '全部单词',
+        ),
+      ),
+    );
+    if (!mounted) return;
+    await _loadHomeState();
+  }
+
+  Future<void> _abandonAndRestartSession() async {
+    final resumed = _resumableSession;
+    if (_recoveryBusy || resumed == null) return;
+
+    setState(() {
+      _recoveryBusy = true;
+      _recoveryError = null;
+    });
+
+    try {
+      final result = await ref.read(abandonSessionProvider)(resumed.session.id);
+      if (!mounted) return;
+      switch (result) {
+        case Failure<SessionSummary>():
+          setState(() {
+            _recoveryBusy = false;
+            _recoveryError = '放弃上次会话失败，请重试。';
+          });
+          return;
+        case Success<SessionSummary>():
+          final mode = resumed.session.mode;
+          setState(() {
+            _recoveryBusy = false;
+            _resumableSession = null;
+            _recoveryError = null;
+          });
+          await Navigator.of(context).push<bool>(
+            FixturePageRoute<bool>(
+              context: context,
+              builder: (_) => StudySessionPage(
+                mode: mode,
+                title: mode == StudyMode.roots ? '词根学习' : '单词学习',
+                contextLabel: mode == StudyMode.roots ? '全部词根' : '全部单词',
+              ),
+            ),
+          );
+          if (!mounted) return;
+          await _loadHomeState();
+      }
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _recoveryBusy = false;
+        _recoveryError = '放弃上次会话失败，请重试。';
+      });
     }
   }
 
   @override
   Widget build(BuildContext context) => LearnerHomeView(
     state: _state,
-    onRetry: _probeCatalog,
+    resumableSession: _resumableSession,
+    recoveryBusy: _recoveryBusy,
+    recoveryError: _recoveryError,
+    onRetry: _loadHomeState,
+    onResumeSession: _resumeSession,
+    onAbandonAndRestartSession: _abandonAndRestartSession,
+    onStudyReturned: _loadHomeState,
     onBrowseRoots: widget.onBrowseRoots,
     onBrowseWords: widget.onBrowseWords,
     onOpenPreviewTools: widget.onOpenPreviewTools,
