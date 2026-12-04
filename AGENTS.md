@@ -18,6 +18,7 @@ Etyra 是 Flutter + Dart 的 iOS 词根词缀学习应用，采用离线优先�
 - 功能与设计规划：`docs/FEATURE_PLAN.md`、`frontend/DESIGN_SPEC.md`
 - ET-01 实施蓝图：`docs/IMPLEMENTATION_PLAN.md`
 - 后端规范：`backend/DATABASE_SCHEMA.md`、`backend/DATA_MODELS.md`、`backend/REPOSITORY_CONTRACTS.md`、`backend/FSRS_SPEC.md`
+- 记忆模型蓝图（v0.2）：`docs/MEMORY_MODEL_SPEC.md`（ADR-030）
 
 ## 接手与协作职责
 
