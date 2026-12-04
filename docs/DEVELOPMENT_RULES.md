@@ -30,9 +30,9 @@
 - **命名规范**：`feat/frontend-<topic>`（对话 02）、`feat/backend-<topic>`（对话 03）、`docs/<topic>` / `chore/<topic>` / `feat/app-<topic>`（对话 01）。
 - **独立 worktree**：
   - 对话 01 在主工作树 `/Users/lovmus/Developer/Etyra`（`feat/app-composition`）维护文档、契约与集成。
-  - 对话 02 须使用独立 worktree（例如 `/Users/lovmus/Developer/Etyra-fe-<topic>`）与独立分支开发，不得在主工作树直接编辑。
-  - 对话 03 须使用独立 worktree（例如 `/Users/lovmus/Developer/Etyra-be-<topic>`）与独立分支开发，不得在主工作树直接编辑。
-  - **禁止事项**：不得让两个对话共享同一未提交工作区；不得擅自删除或清理既有历史 worktree、覆盖未跟踪目录 `outputs/` 或重置本地学习数据。
+  - 对话 02 须使用独立 worktree（统一放于隐藏目录 `/Users/lovmus/Developer/.etyra-worktrees/fe-<topic>`）与独立分支开发，不得在主工作树直接编辑。
+  - 对话 03 须使用独立 worktree（统一放于隐藏目录 `/Users/lovmus/Developer/.etyra-worktrees/be-<topic>`）与独立分支开发，不得在主工作树直接编辑。
+  - **清理与禁止事项**：不得让两个对话共享同一未提交工作区；禁止覆盖未跟踪目录 `outputs/` 或重置本地学习数据；经对话 01 合并验收并确认 `ahead=0, dirty=0` 后，由对话 01 清理对应的临时 worktree，避免 `/Users/lovmus/Developer/` 堆积文件夹。
 - **远端与钩子**：默认远端为 `origin`（`https://github.com/AloofLW/Etyra.git`）；本机启用了 `.githooks/post-commit` 自动推送普通分支提交（worktree 共用本机 `core.hooksPath`）。提交后须检查推送状态；推送失败需补推；detached HEAD 不自动推送。新克隆仓库需按本机路径重新配置 `.githooks`。
 
 ### 2. 文件所有权矩阵
