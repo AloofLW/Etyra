@@ -1,33 +1,33 @@
-# Etyra v0.1 Pilot 审校核对包（Batch 1：5 词根 + 74 关联词）
+# Etyra v0.1 Pilot 审校核对包（Batch 1：5 词根 + 73 关联词）
 
-> 状态：**待人工审校签核**（所有来源与词条当前均保持 `pending_review` / `candidate_only`，**未导入 SQLite**）。
-> 逐词明细表见 `docs/V0_1_PILOT_WORDS_BATCH1.csv`（共 74 行，100% 开放许可候选来源，零 Cambridge/受限词典条目）。
+> 状态：**已人工签核（`approved`）**（签核人：`LovMus`；签核时间：`2026-12-04T14:53:28Z`；`sufficient` 因构词定位指向剑桥词典已延后剔除，最终批准 5 词根 + 73 词）。
+> 逐词明细表见 `docs/V0_1_PILOT_WORDS_BATCH1.csv`；已通过 `tools/content/export_pilot_seed_v1.py` 导出至 `assets/seed/etyra_v0_1_pilot_batch1.json`。
 
 ---
 
-## 1. 开放许可规范来源台账（待你确认 `approved_for_redistribution`）
+## 1. 开放许可规范来源台账（已由 `LovMus` 确认 `approved_for_redistribution`）
 
-按 ADR-025 与 ADR-029，`SeedPackageLoader` 对 CC BY / CC BY-SA 来源强制校验非空 `attributionText` 且要求同一 `source_id` 唯一规范定义。请核定以下 5 条来源：
+按 ADR-025 与 ADR-029，`SeedPackageLoader` 对 CC BY / CC BY-SA 来源强制校验非空 `attributionText` 且要求同一 `source_id` 唯一规范定义。以下 5 条来源均已签核：
 
 | `source_id` | 标题与版本 | 许可（`licenseName`） | 规范署名文本（`attributionText`） | 当前状态 |
 | --- | --- | --- | --- | --- |
-| `SRC-WIKTIONARY` | English Wiktionary | `CC BY-SA 4.0` | `English Wiktionary contributors (https://en.wiktionary.org/), licensed under CC BY-SA 4.0.` | `pending_user_approval` |
-| `SRC-WIKTIONARY-TRANS` | English Wiktionary Translations | `CC BY-SA 4.0` | `English Wiktionary contributors (https://en.wiktionary.org/), licensed under CC BY-SA 4.0.` | `pending_user_approval` |
-| `SRC-KAIKKI-WIKT` | Kaikki English (Wiktextract / Wiktionary) | `CC BY-SA 4.0` | `Kaikki.org / English Wiktionary contributors (https://kaikki.org/dictionary/English/), licensed under CC BY-SA 4.0.` | `pending_user_approval` |
-| `SRC-OEWN-2024` | Open English WordNet 2024 Edition | `CC BY 4.0` | `Open English WordNet 2024 Edition (https://en-word.net/), licensed under CC BY 4.0; derived from Princeton WordNet.` | `pending_user_approval` |
-| `SRC-OEWN-2025` | Open English WordNet 2025 Edition | `CC BY 4.0` | `Open English WordNet 2025 Edition (https://en-word.net/), licensed under CC BY 4.0; derived from Princeton WordNet.` | `pending_user_approval` |
+| `SRC-WIKTIONARY` | English Wiktionary | `CC BY-SA 4.0` | `English Wiktionary contributors (https://en.wiktionary.org/), licensed under CC BY-SA 4.0.` | `approved_for_redistribution` |
+| `SRC-WIKTIONARY-TRANS` | English Wiktionary Translations | `CC BY-SA 4.0` | `English Wiktionary contributors (https://en.wiktionary.org/), licensed under CC BY-SA 4.0.` | `approved_for_redistribution` |
+| `SRC-KAIKKI-WIKT` | Kaikki English (Wiktextract / Wiktionary) | `CC BY-SA 4.0` | `Kaikki.org / English Wiktionary contributors (https://kaikki.org/dictionary/English/), licensed under CC BY-SA 4.0.` | `approved_for_redistribution` |
+| `SRC-OEWN-2024` | Open English WordNet 2024 Edition | `CC BY 4.0` | `Open English WordNet 2024 Edition (https://en-word.net/), licensed under CC BY 4.0; derived from Princeton WordNet.` | `approved_for_redistribution` |
+| `SRC-OEWN-2025` | Open English WordNet 2025 Edition | `CC BY 4.0` | `Open English WordNet 2025 Edition (https://en-word.net/), licensed under CC BY 4.0; derived from Princeton WordNet.` | `approved_for_redistribution` |
 
 ---
 
-## 2. Pilot 5 个词根审校表（待确认必填字段与 `approved`）
+## 2. Pilot 5 个词根审校表（已由 `LovMus` 签核 `approved`）
 
-| `id` | `lemma`（提案） | `displayForm`（提案） | `language`（提案） | `meaning`（来自 Muse 草稿） | Wiktionary 定位（`source_locator`） | 关联 Bucket A 词数 | 审校决定 |
+| `id` | `lemma` | `displayForm` | `language` | `meaning` | Wiktionary 定位（`source_locator`） | 关联批准词数 | 审校决定 |
 | --- | --- | --- | --- | --- | --- | ---: | --- |
-| `RC-123` | `sta` | `sta- / stat-` | `Latin` | 站立（拉丁 *stāre*） | `https://en.wiktionary.org/wiki/stable` | 23 | `pending_review` |
-| `RC-089` | `ven` | `ven- / vent-` | `Latin` | 来（拉丁 *venīre*） | `https://en.wiktionary.org/wiki/adventure` | 14 | `pending_review` |
-| `RC-006` | `ced` | `ced- / cess-` | `Latin` | 去；走（拉丁 *cēdere*） | `https://en.wiktionary.org/wiki/precede` | 11 | `pending_review` |
-| `RC-010` | `fac` | `fac- / fact- / fic-` | `Latin` | 做；制造（拉丁 *facere*） | `https://en.wiktionary.org/wiki/effect` | 15 | `pending_review` |
-| `RC-017` | `leg` | `leg- / lect-` | `Latin` | 读；选择（拉丁 *legere*） | `https://en.wiktionary.org/wiki/legible` | 11 | `pending_review` |
+| `RC-123` | `sta` | `sta- / stat-` | `Latin` | 站立（拉丁 *stāre*） | `https://en.wiktionary.org/wiki/stable` | 23 | `approved` |
+| `RC-089` | `ven` | `ven- / vent-` | `Latin` | 来（拉丁 *venīre*） | `https://en.wiktionary.org/wiki/adventure` | 14 | `approved` |
+| `RC-006` | `ced` | `ced- / cess-` | `Latin` | 去；走（拉丁 *cēdere*） | `https://en.wiktionary.org/wiki/precede` | 11 | `approved` |
+| `RC-010` | `fac` | `fac- / fact- / fic-` | `Latin` | 做；制造（拉丁 *facere*） | `https://en.wiktionary.org/wiki/effect` | 14 | `approved` |
+| `RC-017` | `leg` | `leg- / lect-` | `Latin` | 读；选择（拉丁 *legere*） | `https://en.wiktionary.org/wiki/legible` | 11 | `approved` |
 
 ---
 

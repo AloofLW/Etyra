@@ -1,0 +1,1896 @@
+{
+  "format": "etyra-seed-package",
+  "formatVersion": 1,
+  "packageId": "etyra-v0.1-pilot-batch1",
+  "version": 1,
+  "review": {
+    "reviewedBy": "LovMus",
+    "reviewReference": "docs/V0_1_PILOT_REVIEW_BATCH1.md",
+    "reviewedAt": "2026-12-04T14:53:28Z",
+    "approvedForRedistribution": true
+  },
+  "sources": [
+    {
+      "id": "SRC-KAIKKI-WIKT",
+      "title": "Kaikki English (Wiktextract / Wiktionary)",
+      "publisher": "Kaikki.org / English Wiktionary contributors",
+      "url": "https://kaikki.org/dictionary/English/",
+      "licenseName": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "attributionText": "Kaikki.org / English Wiktionary contributors (https://kaikki.org/dictionary/English/), licensed under CC BY-SA 4.0.",
+      "accessedAt": "2026-11-14T00:00:00Z",
+      "redistributionDecision": "approved_for_redistribution"
+    },
+    {
+      "id": "SRC-OEWN-2024",
+      "title": "Open English WordNet 2024 Edition",
+      "publisher": "Global WordNet Association",
+      "edition": "2024",
+      "url": "https://github.com/globalwordnet/english-wordnet/releases/tag/2024-edition",
+      "licenseName": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "attributionText": "Open English WordNet 2024 Edition (https://en-word.net/), licensed under CC BY 4.0; derived from Princeton WordNet.",
+      "accessedAt": "2026-11-14T00:00:00Z",
+      "redistributionDecision": "approved_for_redistribution"
+    },
+    {
+      "id": "SRC-OEWN-2025",
+      "title": "Open English WordNet 2025 Edition",
+      "publisher": "Global WordNet Association",
+      "edition": "2025",
+      "url": "https://github.com/globalwordnet/english-wordnet",
+      "licenseName": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "attributionText": "Open English WordNet 2025 Edition (https://en-word.net/), licensed under CC BY 4.0; derived from Princeton WordNet.",
+      "accessedAt": "2026-11-22T00:00:00Z",
+      "redistributionDecision": "approved_for_redistribution"
+    },
+    {
+      "id": "SRC-WIKTIONARY",
+      "title": "English Wiktionary",
+      "publisher": "Wikimedia Foundation",
+      "url": "https://en.wiktionary.org/",
+      "licenseName": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "attributionText": "English Wiktionary contributors (https://en.wiktionary.org/), licensed under CC BY-SA 4.0.",
+      "accessedAt": "2026-11-22T00:00:00Z",
+      "redistributionDecision": "approved_for_redistribution"
+    },
+    {
+      "id": "SRC-WIKTIONARY-TRANS",
+      "title": "English Wiktionary Translations",
+      "publisher": "Wikimedia Foundation",
+      "url": "https://en.wiktionary.org/",
+      "licenseName": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "attributionText": "English Wiktionary contributors (https://en.wiktionary.org/), licensed under CC BY-SA 4.0.",
+      "accessedAt": "2026-11-22T00:00:00Z",
+      "redistributionDecision": "approved_for_redistribution"
+    }
+  ],
+  "roots": [
+    {
+      "id": "RC-123",
+      "lemma": "sta",
+      "displayForm": "sta- / stat-",
+      "language": "Latin",
+      "meaning": "站立（拉丁 stāre）",
+      "originNote": "Derived from Latin stāre ('to stand'); verified via English Wiktionary.",
+      "reviewStatus": "approved",
+      "verificationStatus": "verified",
+      "sourceIds": [
+        "SRC-WIKTIONARY"
+      ]
+    },
+    {
+      "id": "RC-089",
+      "lemma": "ven",
+      "displayForm": "ven- / vent-",
+      "language": "Latin",
+      "meaning": "来（拉丁 venīre）",
+      "originNote": "Derived from Latin venīre ('to come'); verified via English Wiktionary.",
+      "reviewStatus": "approved",
+      "verificationStatus": "verified",
+      "sourceIds": [
+        "SRC-WIKTIONARY"
+      ]
+    },
+    {
+      "id": "RC-006",
+      "lemma": "ced",
+      "displayForm": "ced- / cess-",
+      "language": "Latin",
+      "meaning": "去；走（拉丁 cēdere）",
+      "originNote": "Derived from Latin cēdere ('to go, yield'); verified via English Wiktionary.",
+      "reviewStatus": "approved",
+      "verificationStatus": "verified",
+      "sourceIds": [
+        "SRC-WIKTIONARY"
+      ]
+    },
+    {
+      "id": "RC-010",
+      "lemma": "fac",
+      "displayForm": "fac- / fact- / fic-",
+      "language": "Latin",
+      "meaning": "做；制造（拉丁 facere）",
+      "originNote": "Derived from Latin facere ('to make, do'); verified via English Wiktionary.",
+      "reviewStatus": "approved",
+      "verificationStatus": "verified",
+      "sourceIds": [
+        "SRC-WIKTIONARY"
+      ]
+    },
+    {
+      "id": "RC-017",
+      "lemma": "leg",
+      "displayForm": "leg- / lect-",
+      "language": "Latin",
+      "meaning": "读；选择（拉丁 legere）",
+      "originNote": "Derived from Latin legere ('to gather, choose, read'); verified via English Wiktionary.",
+      "reviewStatus": "approved",
+      "verificationStatus": "verified",
+      "sourceIds": [
+        "SRC-WIKTIONARY"
+      ]
+    }
+  ],
+  "affixes": [],
+  "words": [
+    {
+      "id": "vocab-candidate-00a6009aac697f11c40f",
+      "word": "defect",
+      "normalizedWord": "defect",
+      "partOfSpeech": "n",
+      "definition": "an imperfection in an object or machine",
+      "translation": "缺陷",
+      "pronunciationRef": null,
+      "reviewStatus": "approved",
+      "sourceIds": [
+        "SRC-OEWN-2024"
+      ]
+    },
+    {
+      "id": "vocab-candidate-0487c249731a7d9064b8",
+      "word": "procedure",
+      "normalizedWord": "procedure",
+      "partOfSpeech": "n",
+      "definition": "a particular course of action intended to achieve a result",
+      "translation": "程序；步骤",
+      "pronunciationRef": null,
+      "reviewStatus": "approved",
+      "sourceIds": [
+        "SRC-OEWN-2024"
+      ]
+    },
+    {
+      "id": "vocab-candidate-073c1634c496cdb649d1",
+      "word": "status",
+      "normalizedWord": "status",
+      "partOfSpeech": "n",
+      "definition": "the relative position or standing of things or especially persons in a society",
+      "translation": "地位",
+      "pronunciationRef": null,
+      "reviewStatus": "approved",
+      "sourceIds": [
+        "SRC-OEWN-2024"
+      ]
+    },
+    {
+      "id": "vocab-candidate-119792136aa24c129810",
+      "word": "proceed",
+      "normalizedWord": "proceed",
+      "partOfSpeech": "v",
+      "definition": "move ahead; travel onward in time or space",
+      "translation": "前进",
+      "pronunciationRef": null,
+      "reviewStatus": "approved",
+      "sourceIds": [
+        "SRC-WIKTIONARY-TRANS"
+      ]
+    },
+    {
+      "id": "vocab-candidate-125ec1a292b92eed0b53",
+      "word": "avenue",
+      "normalizedWord": "avenue",
+      "partOfSpeech": "n",
+      "definition": "a wide street or thoroughfare",
+      "translation": "大街；大道",
+      "pronunciationRef": null,
+      "reviewStatus": "approved",
+      "sourceIds": [
+        "SRC-OEWN-2024"
+      ]
+    },
+    {
+      "id": "vocab-candidate-1e4453a98c9d741737a0",
+      "word": "difficult",
+      "normalizedWord": "difficult",
+      "partOfSpeech": "a",
+      "definition": "not easy; requiring great physical or mental effort to accomplish or comprehend or endure",
+      "translation": "困难",
+      "pronunciationRef": null,
+      "reviewStatus": "approved",
+      "sourceIds": [
+        "SRC-OEWN-2024"
+      ]
+    },
+    {
+      "id": "vocab-candidate-1e7dc6d6c16565406afd",
+      "word": "fact",
+      "normalizedWord": "fact",
+      "partOfSpeech": "n",
+      "definition": "a statement or assertion of verified information about something that is the case or has happened",
+      "translation": "事实",
+      "pronunciationRef": null,
+      "reviewStatus": "approved",
+      "sourceIds": [
+        "SRC-OEWN-2024"
+      ]
+    },
+    {
+      "id": "vocab-candidate-2430e09ec2ec28450fe5",
+      "word": "successful",
+      "normalizedWord": "successful",
+      "partOfSpeech": "a",
+      "definition": "having succeeded or being marked by a favorable outcome",
+      "translation": "成功的",
+      "pronunciationRef": null,
+      "reviewStatus": "approved",
+      "sourceIds": [
+        "SRC-OEWN-2024"
+      ]
+    },
+    {
+      "id": "vocab-candidate-2676e6e68a8ebfb925a7",
+      "word": "conventional",
+      "normalizedWord": "conventional",
+      "partOfSpeech": "a",
+      "definition": "following accepted customs and proprieties",
+      "translation": "传统的",
+      "pronunciationRef": null,
+      "reviewStatus": "approved",
+      "sourceIds": [
+        "SRC-OEWN-2024"
+      ]
+    },
+    {
+      "id": "vocab-candidate-2c3184ba2d30a35caa0e",
+      "word": "facilitate",
+      "normalizedWord": "facilitate",
+      "partOfSpeech": "v",
+      "definition": "be of use",
+      "translation": "帮助",
+      "pronunciationRef": null,
+      "reviewStatus": "approved",
+      "sourceIds": [
+        "SRC-OEWN-2024"
+      ]
+    },
+    {
+      "id": "vocab-candidate-3320956b836c53b726d1",
+      "word": "convenient",
+      "normalizedWord": "convenient",
+      "partOfSpeech": "a",
+      "definition": "suited to your comfort or purpose or needs",
+      "translation": "便利",
+      "pronunciationRef": null,
+      "reviewStatus": "approved",
+      "sourceIds": [
+        "SRC-OEWN-2024"
+      ]
+    },
+    {
+      "id": "vocab-candidate-3426125bf109d4bb9ab5",
+      "word": "contrast",
+      "normalizedWord": "contrast",
+      "partOfSpeech": "n",
+      "definition": "the opposition or dissimilarity of things that are compared",
+      "translation": "对比",
+      "pronunciationRef": null,
+      "reviewStatus": "approved",
+      "sourceIds": [
+        "SRC-OEWN-2024"
+      ]
+    },
+    {
+      "id": "vocab-candidate-352c00e4c6860a34dd5d",
+      "word": "venture",
+      "normalizedWord": "venture",
+      "partOfSpeech": "n",
+      "definition": "a commercial undertaking that risks a loss but promises a profit",
+      "translation": "冒险",
+      "pronunciationRef": null,
+      "reviewStatus": "approved",
+      "sourceIds": [
+        "SRC-OEWN-2024"
+      ]
+    },
+    {
+      "id": "vocab-candidate-371f7e4223809d8bce3d",
+      "word": "revenue",
+      "normalizedWord": "revenue",
+      "partOfSpeech": "n",
+      "definition": "the entire amount of income before any deductions are made",
+      "translation": "收入",
+      "pronunciationRef": null,
+      "reviewStatus": "approved",
+      "sourceIds": [
+        "SRC-OEWN-2024"
+      ]
+    },
+    {
+      "id": "vocab-candidate-37806e80c15b91408f5e",
+      "word": "convention",
+      "normalizedWord": "convention",
+      "partOfSpeech": "n",
+      "definition": "something regarded as a normative example",
+      "translation": "惯例",
+      "pronunciationRef": null,
+      "reviewStatus": "approved",
+      "sourceIds": [
+        "SRC-OEWN-2024"
+      ]
+    },
+    {
+      "id": "vocab-candidate-3a19589098bc0e3a2b37",
+      "word": "establish",
+      "normalizedWord": "establish",
+      "partOfSpeech": "v",
+      "definition": "set up or found",
+      "translation": "建立",
+      "pronunciationRef": null,
+      "reviewStatus": "approved",
+      "sourceIds": [
+        "SRC-OEWN-2024"
+      ]
+    },
+    {
+      "id": "vocab-candidate-3dbd9cd5e1fb3e4f7854",
+      "word": "faculty",
+      "normalizedWord": "faculty",
+      "partOfSpeech": "n",
+      "definition": "one of the inherent cognitive or perceptual powers of the mind",
+      "translation": "能力",
+      "pronunciationRef": null,
+      "reviewStatus": "approved",
+      "sourceIds": [
+        "SRC-WIKTIONARY-TRANS"
+      ]
+    },
+    {
+      "id": "vocab-candidate-41a093100bbbb59e31dc",
+      "word": "factor",
+      "normalizedWord": "factor",
+      "partOfSpeech": "n",
+      "definition": "anything that contributes causally to a result",
+      "translation": "因素",
+      "pronunciationRef": null,
+      "reviewStatus": "approved",
+      "sourceIds": [
+        "SRC-OEWN-2024"
+      ]
+    },
+    {
+      "id": "vocab-candidate-47360b8c5f58c5ba04c8",
+      "word": "adventure",
+      "normalizedWord": "adventure",
+      "partOfSpeech": "v",
+      "definition": "put at risk",
+      "translation": "冒险",
+      "pronunciationRef": null,
+      "reviewStatus": "approved",
+      "sourceIds": [
+        "SRC-OEWN-2024"
+      ]
+    },
+    {
+      "id": "vocab-candidate-4b9e99d2bd5e48d9a569",
+      "word": "election",
+      "normalizedWord": "election",
+      "partOfSpeech": "n",
+      "definition": "a vote to select the winner of a position or political office",
+      "translation": "选举",
+      "pronunciationRef": null,
+      "reviewStatus": "approved",
+      "sourceIds": [
+        "SRC-OEWN-2024"
+      ]
+    },
+    {
+      "id": "vocab-candidate-4ba69735ca53765ed6a7",
+      "word": "state",
+      "normalizedWord": "state",
+      "partOfSpeech": "n",
+      "definition": "a politically organized body of people under a single government",
+      "translation": "国家",
+      "pronunciationRef": null,
+      "reviewStatus": "approved",
+      "sourceIds": [
+        "SRC-OEWN-2024"
+      ]
+    },
+    {
+      "id": "vocab-candidate-5bebe4b948683362feab",
+      "word": "invention",
+      "normalizedWord": "invention",
+      "partOfSpeech": "n",
+      "definition": "a creation (a new device or process) resulting from study and experimentation",
+      "translation": "发明",
+      "pronunciationRef": null,
+      "reviewStatus": "approved",
+      "sourceIds": [
+        "SRC-OEWN-2024"
+      ]
+    },
+    {
+      "id": "vocab-candidate-5c097b19679a817e5e02",
+      "word": "constitute",
+      "normalizedWord": "constitute",
+      "partOfSpeech": "v",
+      "definition": "form or compose",
+      "translation": "组成",
+      "pronunciationRef": null,
+      "reviewStatus": "approved",
+      "sourceIds": [
+        "SRC-OEWN-2025"
+      ]
+    },
+    {
+      "id": "vocab-candidate-5c5777c1c66d4e25a037",
+      "word": "distant",
+      "normalizedWord": "distant",
+      "partOfSpeech": "a",
+      "definition": "separated in space or coming from or going to a distance",
+      "translation": "遥远",
+      "pronunciationRef": null,
+      "reviewStatus": "approved",
+      "sourceIds": [
+        "SRC-OEWN-2024"
+      ]
+    },
+    {
+      "id": "vocab-candidate-5cc3f82838ba7260203e",
+      "word": "office",
+      "normalizedWord": "office",
+      "partOfSpeech": "n",
+      "definition": "place of business where professional or clerical duties are performed",
+      "translation": "办公室",
+      "pronunciationRef": null,
+      "reviewStatus": "approved",
+      "sourceIds": [
+        "SRC-OEWN-2024"
+      ]
+    },
+    {
+      "id": "vocab-candidate-5e8c03a94c7835b87dd8",
+      "word": "instance",
+      "normalizedWord": "instance",
+      "partOfSpeech": "n",
+      "definition": "an item of information that is typical of a class or group",
+      "translation": "实例",
+      "pronunciationRef": null,
+      "reviewStatus": "approved",
+      "sourceIds": [
+        "SRC-OEWN-2025"
+      ]
+    },
+    {
+      "id": "vocab-candidate-618dc58379dda348eba0",
+      "word": "instant",
+      "normalizedWord": "instant",
+      "partOfSpeech": "n",
+      "definition": "a very short time (as the time it takes the eye to blink or the heart to beat)",
+      "translation": "瞬间",
+      "pronunciationRef": null,
+      "reviewStatus": "approved",
+      "sourceIds": [
+        "SRC-OEWN-2024"
+      ]
+    },
+    {
+      "id": "vocab-candidate-63e6ce93e1bcb5122b14",
+      "word": "distance",
+      "normalizedWord": "distance",
+      "partOfSpeech": "n",
+      "definition": "the property created by the space between two objects or points",
+      "translation": "距离",
+      "pronunciationRef": null,
+      "reviewStatus": "approved",
+      "sourceIds": [
+        "SRC-OEWN-2024"
+      ]
+    },
+    {
+      "id": "vocab-candidate-65045134064dd4d90566",
+      "word": "selection",
+      "normalizedWord": "selection",
+      "partOfSpeech": "n",
+      "definition": "an assortment of things from which a choice can be made",
+      "translation": "选择",
+      "pronunciationRef": null,
+      "reviewStatus": "approved",
+      "sourceIds": [
+        "SRC-OEWN-2024"
+      ]
+    },
+    {
+      "id": "vocab-candidate-6998ec8d781ca3a08ea2",
+      "word": "succeed",
+      "normalizedWord": "succeed",
+      "partOfSpeech": "v",
+      "definition": "attain success or reach a desired goal",
+      "translation": "成功",
+      "pronunciationRef": null,
+      "reviewStatus": "approved",
+      "sourceIds": [
+        "SRC-WIKTIONARY-TRANS"
+      ]
+    },
+    {
+      "id": "vocab-candidate-6bc636ff0103a2888fb3",
+      "word": "lecture",
+      "normalizedWord": "lecture",
+      "partOfSpeech": "n",
+      "definition": "teaching by giving a discourse on some subject (typically to a class)",
+      "translation": "演讲",
+      "pronunciationRef": null,
+      "reviewStatus": "approved",
+      "sourceIds": [
+        "SRC-WIKTIONARY-TRANS"
+      ]
+    },
+    {
+      "id": "vocab-candidate-75519932722f6e16485a",
+      "word": "substitute",
+      "normalizedWord": "substitute",
+      "partOfSpeech": "v",
+      "definition": "put in the place of another; switch seemingly equivalent items",
+      "translation": "代替",
+      "pronunciationRef": null,
+      "reviewStatus": "approved",
+      "sourceIds": [
+        "SRC-OEWN-2024"
+      ]
+    },
+    {
+      "id": "vocab-candidate-776af9401679287d8d33",
+      "word": "college",
+      "normalizedWord": "college",
+      "partOfSpeech": "n",
+      "definition": "an institution of higher education created to educate and grant degrees; often a part of a university",
+      "translation": "大学",
+      "pronunciationRef": null,
+      "reviewStatus": "approved",
+      "sourceIds": [
+        "SRC-WIKTIONARY-TRANS"
+      ]
+    },
+    {
+      "id": "vocab-candidate-77f4c0b60ee93a5cb1e5",
+      "word": "intervention",
+      "normalizedWord": "intervention",
+      "partOfSpeech": "n",
+      "definition": "the act of intervening (as to mediate a dispute, etc.)",
+      "translation": "干预",
+      "pronunciationRef": null,
+      "reviewStatus": "approved",
+      "sourceIds": [
+        "SRC-OEWN-2025"
+      ]
+    },
+    {
+      "id": "vocab-candidate-7f1c0fd436e9f13c99b0",
+      "word": "arrest",
+      "normalizedWord": "arrest",
+      "partOfSpeech": "v",
+      "definition": "take into custody",
+      "translation": "逮捕",
+      "pronunciationRef": null,
+      "reviewStatus": "approved",
+      "sourceIds": [
+        "SRC-OEWN-2024"
+      ]
+    },
+    {
+      "id": "vocab-candidate-81824c90f8a5276bc87e",
+      "word": "collect",
+      "normalizedWord": "collect",
+      "partOfSpeech": "v",
+      "definition": "assemble or get together",
+      "translation": "收集",
+      "pronunciationRef": null,
+      "reviewStatus": "approved",
+      "sourceIds": [
+        "SRC-WIKTIONARY-TRANS"
+      ]
+    },
+    {
+      "id": "vocab-candidate-84e0c3d153f90f6d5bfd",
+      "word": "neglect",
+      "normalizedWord": "neglect",
+      "partOfSpeech": "v",
+      "definition": "give little or no attention to",
+      "translation": "忽视",
+      "pronunciationRef": null,
+      "reviewStatus": "approved",
+      "sourceIds": [
+        "SRC-WIKTIONARY-TRANS"
+      ]
+    },
+    {
+      "id": "vocab-candidate-8528058461899c6b3e79",
+      "word": "affect",
+      "normalizedWord": "affect",
+      "partOfSpeech": "v",
+      "definition": "have an effect upon",
+      "translation": "影响",
+      "pronunciationRef": null,
+      "reviewStatus": "approved",
+      "sourceIds": [
+        "SRC-OEWN-2024"
+      ]
+    },
+    {
+      "id": "vocab-candidate-87c597285cce41492615",
+      "word": "facility",
+      "normalizedWord": "facility",
+      "partOfSpeech": "n",
+      "definition": "something designed and created to serve a particular function and to afford a particular convenience or service",
+      "translation": "设施",
+      "pronunciationRef": null,
+      "reviewStatus": "approved",
+      "sourceIds": [
+        "SRC-OEWN-2024"
+      ]
+    },
+    {
+      "id": "vocab-candidate-95661f9fc2c369e58745",
+      "word": "intervene",
+      "normalizedWord": "intervene",
+      "partOfSpeech": "v",
+      "definition": "get involved, so as to alter or hinder an action, or through force or threat of force",
+      "translation": "干预",
+      "pronunciationRef": null,
+      "reviewStatus": "approved",
+      "sourceIds": [
+        "SRC-OEWN-2024"
+      ]
+    },
+    {
+      "id": "vocab-candidate-96f6549c6b97a641e4d1",
+      "word": "constant",
+      "normalizedWord": "constant",
+      "partOfSpeech": "a",
+      "definition": "uninterrupted in time and indefinitely long continuing",
+      "translation": "不断的",
+      "pronunciationRef": null,
+      "reviewStatus": "approved",
+      "sourceIds": [
+        "SRC-OEWN-2024"
+      ]
+    },
+    {
+      "id": "vocab-candidate-9f80a5e14017ccc05ab0",
+      "word": "intelligence",
+      "normalizedWord": "intelligence",
+      "partOfSpeech": "n",
+      "definition": "the ability to comprehend; to understand and profit from experience",
+      "translation": "智力",
+      "pronunciationRef": null,
+      "reviewStatus": "approved",
+      "sourceIds": [
+        "SRC-OEWN-2024"
+      ]
+    },
+    {
+      "id": "vocab-candidate-9f82f7b375f4aa1bd7d5",
+      "word": "cost",
+      "normalizedWord": "cost",
+      "partOfSpeech": "n",
+      "definition": "the total spent for goods or services including money and time and labor",
+      "translation": "成本",
+      "pronunciationRef": null,
+      "reviewStatus": "approved",
+      "sourceIds": [
+        "SRC-OEWN-2024"
+      ]
+    },
+    {
+      "id": "vocab-candidate-a0561fd649cdb6baa784",
+      "word": "access",
+      "normalizedWord": "access",
+      "partOfSpeech": "v",
+      "definition": "reach or gain access to",
+      "translation": "进入",
+      "pronunciationRef": null,
+      "reviewStatus": "approved",
+      "sourceIds": [
+        "SRC-OEWN-2024"
+      ]
+    },
+    {
+      "id": "vocab-candidate-a0b92f54e6e7d356f826",
+      "word": "elect",
+      "normalizedWord": "elect",
+      "partOfSpeech": "v",
+      "definition": "choose",
+      "translation": "选举",
+      "pronunciationRef": null,
+      "reviewStatus": "approved",
+      "sourceIds": [
+        "SRC-WIKTIONARY-TRANS"
+      ]
+    },
+    {
+      "id": "vocab-candidate-aac6f77508eb3000f7cf",
+      "word": "precedent",
+      "normalizedWord": "precedent",
+      "partOfSpeech": "n",
+      "definition": "an example that is used to justify similar occurrences at a later time",
+      "translation": "先例",
+      "pronunciationRef": null,
+      "reviewStatus": "approved",
+      "sourceIds": [
+        "SRC-WIKTIONARY-TRANS"
+      ]
+    },
+    {
+      "id": "vocab-candidate-ac455671cf7f38cfe638",
+      "word": "circumstance",
+      "normalizedWord": "circumstance",
+      "partOfSpeech": "n",
+      "definition": "a condition that accompanies or influences some event or activity",
+      "translation": "情况",
+      "pronunciationRef": null,
+      "reviewStatus": "approved",
+      "sourceIds": [
+        "SRC-OEWN-2024"
+      ]
+    },
+    {
+      "id": "vocab-candidate-aee408847d35e44e9943",
+      "word": "success",
+      "normalizedWord": "success",
+      "partOfSpeech": "n",
+      "definition": "an event that accomplishes its intended purpose",
+      "translation": "成功",
+      "pronunciationRef": null,
+      "reviewStatus": "approved",
+      "sourceIds": [
+        "SRC-OEWN-2024"
+      ]
+    },
+    {
+      "id": "vocab-candidate-b11a85b296a90afc4604",
+      "word": "inventory",
+      "normalizedWord": "inventory",
+      "partOfSpeech": "n",
+      "definition": "the merchandise that a shop has on hand",
+      "translation": "库存",
+      "pronunciationRef": null,
+      "reviewStatus": "approved",
+      "sourceIds": [
+        "SRC-OEWN-2024"
+      ]
+    },
+    {
+      "id": "vocab-candidate-b129ae4200d2244c056b",
+      "word": "difficulty",
+      "normalizedWord": "difficulty",
+      "partOfSpeech": "n",
+      "definition": "the quality of being almost beyond one's ability to deal with and requiring a great effort to achieve a positive result",
+      "translation": "困难",
+      "pronunciationRef": null,
+      "reviewStatus": "approved",
+      "sourceIds": [
+        "SRC-OEWN-2024"
+      ]
+    },
+    {
+      "id": "vocab-candidate-b1a36d25d9633ed2ac04",
+      "word": "select",
+      "normalizedWord": "select",
+      "partOfSpeech": "v",
+      "definition": "pick out, select, or choose from a number of alternatives",
+      "translation": "选择",
+      "pronunciationRef": null,
+      "reviewStatus": "approved",
+      "sourceIds": [
+        "SRC-WIKTIONARY-TRANS"
+      ]
+    },
+    {
+      "id": "vocab-candidate-b1e79532d5b97c775ed6",
+      "word": "stability",
+      "normalizedWord": "stability",
+      "partOfSpeech": "n",
+      "definition": "a stable order (especially of society)",
+      "translation": "稳定性",
+      "pronunciationRef": null,
+      "reviewStatus": "approved",
+      "sourceIds": [
+        "SRC-OEWN-2024"
+      ]
+    },
+    {
+      "id": "vocab-candidate-b31ef75d8a6019e573de",
+      "word": "concede",
+      "normalizedWord": "concede",
+      "partOfSpeech": "v",
+      "definition": "admit (to a wrongdoing)",
+      "translation": "承认",
+      "pronunciationRef": null,
+      "reviewStatus": "approved",
+      "sourceIds": [
+        "SRC-WIKTIONARY-TRANS"
+      ]
+    },
+    {
+      "id": "vocab-candidate-b42a5cb0b08bd6351b3b",
+      "word": "obstacle",
+      "normalizedWord": "obstacle",
+      "partOfSpeech": "n",
+      "definition": "an obstruction that stands in the way (and must be removed or surmounted or circumvented)",
+      "translation": "障碍",
+      "pronunciationRef": null,
+      "reviewStatus": "approved",
+      "sourceIds": [
+        "SRC-OEWN-2024"
+      ]
+    },
+    {
+      "id": "vocab-candidate-b4c3858f5f1e123198e8",
+      "word": "elegant",
+      "normalizedWord": "elegant",
+      "partOfSpeech": "a",
+      "definition": "refined and tasteful in appearance or behavior or style",
+      "translation": "优雅",
+      "pronunciationRef": null,
+      "reviewStatus": "approved",
+      "sourceIds": [
+        "SRC-WIKTIONARY-TRANS"
+      ]
+    },
+    {
+      "id": "vocab-candidate-b4d5a180d618df82acd3",
+      "word": "prevent",
+      "normalizedWord": "prevent",
+      "partOfSpeech": "v",
+      "definition": "keep from happening or arising; make impossible",
+      "translation": "防止",
+      "pronunciationRef": null,
+      "reviewStatus": "approved",
+      "sourceIds": [
+        "SRC-OEWN-2024"
+      ]
+    },
+    {
+      "id": "vocab-candidate-b5c755aaab1038b3d562",
+      "word": "destination",
+      "normalizedWord": "destination",
+      "partOfSpeech": "n",
+      "definition": "the place designated as the end (as of a race or journey)",
+      "translation": "目的地",
+      "pronunciationRef": null,
+      "reviewStatus": "approved",
+      "sourceIds": [
+        "SRC-OEWN-2024"
+      ]
+    },
+    {
+      "id": "vocab-candidate-b8e1f80bd70ae0784c78",
+      "word": "event",
+      "normalizedWord": "event",
+      "partOfSpeech": "n",
+      "definition": "something that happens at a given place and time",
+      "translation": "事件",
+      "pronunciationRef": null,
+      "reviewStatus": "approved",
+      "sourceIds": [
+        "SRC-WIKTIONARY-TRANS"
+      ]
+    },
+    {
+      "id": "vocab-candidate-c12b7c138c5e2c139672",
+      "word": "statue",
+      "normalizedWord": "statue",
+      "partOfSpeech": "n",
+      "definition": "a sculpture representing a human or animal",
+      "translation": "雕像",
+      "pronunciationRef": null,
+      "reviewStatus": "approved",
+      "sourceIds": [
+        "SRC-OEWN-2024"
+      ]
+    },
+    {
+      "id": "vocab-candidate-c7ff6dcd94d7161eff5d",
+      "word": "stage",
+      "normalizedWord": "stage",
+      "partOfSpeech": "n",
+      "definition": "a large platform on which people can stand and can be seen by an audience",
+      "translation": "舞台",
+      "pronunciationRef": null,
+      "reviewStatus": "approved",
+      "sourceIds": [
+        "SRC-OEWN-2024"
+      ]
+    },
+    {
+      "id": "vocab-candidate-c836905751e74c2eeb90",
+      "word": "recession",
+      "normalizedWord": "recession",
+      "partOfSpeech": "n",
+      "definition": "the state of the economy declines; a widespread decline in the GDP and employment and trade lasting from six months to a year",
+      "translation": "衰退",
+      "pronunciationRef": null,
+      "reviewStatus": "approved",
+      "sourceIds": [
+        "SRC-OEWN-2024"
+      ]
+    },
+    {
+      "id": "vocab-candidate-c8bf82c2cbf5a469c558",
+      "word": "eventually",
+      "normalizedWord": "eventually",
+      "partOfSpeech": "adv",
+      "definition": "after an unspecified period of time or an especially long delay",
+      "translation": "终于；最终",
+      "pronunciationRef": null,
+      "reviewStatus": "approved",
+      "sourceIds": [
+        "SRC-KAIKKI-WIKT"
+      ]
+    },
+    {
+      "id": "vocab-candidate-d23be8d1141403ea5dd4",
+      "word": "profit",
+      "normalizedWord": "profit",
+      "partOfSpeech": "n",
+      "definition": "the advantageous quality of being beneficial",
+      "translation": "利润",
+      "pronunciationRef": null,
+      "reviewStatus": "approved",
+      "sourceIds": [
+        "SRC-OEWN-2024"
+      ]
+    },
+    {
+      "id": "vocab-candidate-d651dabf895bfd67ce30",
+      "word": "stance",
+      "normalizedWord": "stance",
+      "partOfSpeech": "n",
+      "definition": "a rationalized mental attitude",
+      "translation": "立场",
+      "pronunciationRef": null,
+      "reviewStatus": "approved",
+      "sourceIds": [
+        "SRC-OEWN-2024"
+      ]
+    },
+    {
+      "id": "vocab-candidate-dcb576426a17b7df1390",
+      "word": "effect",
+      "normalizedWord": "effect",
+      "partOfSpeech": "n",
+      "definition": "a phenomenon that follows and is caused by some previous phenomenon",
+      "translation": "影响",
+      "pronunciationRef": null,
+      "reviewStatus": "approved",
+      "sourceIds": [
+        "SRC-OEWN-2024"
+      ]
+    },
+    {
+      "id": "vocab-candidate-ddd36ae5e6900effb789",
+      "word": "excess",
+      "normalizedWord": "excess",
+      "partOfSpeech": "n",
+      "definition": "a quantity much larger than is needed",
+      "translation": "过剩",
+      "pronunciationRef": null,
+      "reviewStatus": "approved",
+      "sourceIds": [
+        "SRC-OEWN-2024"
+      ]
+    },
+    {
+      "id": "vocab-candidate-e62377847bbe2117fbea",
+      "word": "estate",
+      "normalizedWord": "estate",
+      "partOfSpeech": "n",
+      "definition": "everything you own; all of your assets (whether real property or personal property) and liabilities",
+      "translation": "财产",
+      "pronunciationRef": null,
+      "reviewStatus": "approved",
+      "sourceIds": [
+        "SRC-OEWN-2024"
+      ]
+    },
+    {
+      "id": "vocab-candidate-e97469619c0d7aa7bf47",
+      "word": "benefit",
+      "normalizedWord": "benefit",
+      "partOfSpeech": "n",
+      "definition": "something that aids or promotes well-being",
+      "translation": "好处",
+      "pronunciationRef": null,
+      "reviewStatus": "approved",
+      "sourceIds": [
+        "SRC-OEWN-2024"
+      ]
+    },
+    {
+      "id": "vocab-candidate-eb9a7650cd532b61ca9f",
+      "word": "constitution",
+      "normalizedWord": "constitution",
+      "partOfSpeech": "n",
+      "definition": "law determining the fundamental political principles of a government",
+      "translation": "宪法",
+      "pronunciationRef": null,
+      "reviewStatus": "approved",
+      "sourceIds": [
+        "SRC-OEWN-2024"
+      ]
+    },
+    {
+      "id": "vocab-candidate-f379ccb92b9116442dc6",
+      "word": "stable",
+      "normalizedWord": "stable",
+      "partOfSpeech": "a",
+      "definition": "resistant to change of position or condition",
+      "translation": "稳定的",
+      "pronunciationRef": null,
+      "reviewStatus": "approved",
+      "sourceIds": [
+        "SRC-OEWN-2024"
+      ]
+    },
+    {
+      "id": "vocab-candidate-fa7496e4ae840306df41",
+      "word": "collection",
+      "normalizedWord": "collection",
+      "partOfSpeech": "n",
+      "definition": "several things grouped together or considered as a whole",
+      "translation": "集合",
+      "pronunciationRef": null,
+      "reviewStatus": "approved",
+      "sourceIds": [
+        "SRC-OEWN-2024"
+      ]
+    },
+    {
+      "id": "vocab-candidate-fafe97f7def328bbd4f1",
+      "word": "perfect",
+      "normalizedWord": "perfect",
+      "partOfSpeech": "a",
+      "definition": "being complete of its kind and without defect or blemish",
+      "translation": "完美",
+      "pronunciationRef": null,
+      "reviewStatus": "approved",
+      "sourceIds": [
+        "SRC-OEWN-2024"
+      ]
+    },
+    {
+      "id": "vocab-candidate-fc2eed9acce3fcde24f3",
+      "word": "predecessor",
+      "normalizedWord": "predecessor",
+      "partOfSpeech": "n",
+      "definition": "one who precedes you in time (as in holding a position or office)",
+      "translation": "前任",
+      "pronunciationRef": null,
+      "reviewStatus": "approved",
+      "sourceIds": [
+        "SRC-OEWN-2024"
+      ]
+    }
+  ],
+  "components": [
+    {
+      "wordId": "vocab-candidate-0487c249731a7d9064b8",
+      "componentType": "root",
+      "componentId": "RC-006",
+      "role": "root",
+      "confidence": 1.0,
+      "reviewStatus": "approved",
+      "sourceIds": [
+        "SRC-WIKTIONARY"
+      ]
+    },
+    {
+      "wordId": "vocab-candidate-119792136aa24c129810",
+      "componentType": "root",
+      "componentId": "RC-006",
+      "role": "root",
+      "confidence": 1.0,
+      "reviewStatus": "approved",
+      "sourceIds": [
+        "SRC-WIKTIONARY"
+      ]
+    },
+    {
+      "wordId": "vocab-candidate-2430e09ec2ec28450fe5",
+      "componentType": "root",
+      "componentId": "RC-006",
+      "role": "root",
+      "confidence": 1.0,
+      "reviewStatus": "approved",
+      "sourceIds": [
+        "SRC-WIKTIONARY"
+      ]
+    },
+    {
+      "wordId": "vocab-candidate-6998ec8d781ca3a08ea2",
+      "componentType": "root",
+      "componentId": "RC-006",
+      "role": "root",
+      "confidence": 1.0,
+      "reviewStatus": "approved",
+      "sourceIds": [
+        "SRC-WIKTIONARY"
+      ]
+    },
+    {
+      "wordId": "vocab-candidate-a0561fd649cdb6baa784",
+      "componentType": "root",
+      "componentId": "RC-006",
+      "role": "root",
+      "confidence": 1.0,
+      "reviewStatus": "approved",
+      "sourceIds": [
+        "SRC-WIKTIONARY"
+      ]
+    },
+    {
+      "wordId": "vocab-candidate-aac6f77508eb3000f7cf",
+      "componentType": "root",
+      "componentId": "RC-006",
+      "role": "root",
+      "confidence": 1.0,
+      "reviewStatus": "approved",
+      "sourceIds": [
+        "SRC-WIKTIONARY"
+      ]
+    },
+    {
+      "wordId": "vocab-candidate-aee408847d35e44e9943",
+      "componentType": "root",
+      "componentId": "RC-006",
+      "role": "root",
+      "confidence": 1.0,
+      "reviewStatus": "approved",
+      "sourceIds": [
+        "SRC-WIKTIONARY"
+      ]
+    },
+    {
+      "wordId": "vocab-candidate-b31ef75d8a6019e573de",
+      "componentType": "root",
+      "componentId": "RC-006",
+      "role": "root",
+      "confidence": 1.0,
+      "reviewStatus": "approved",
+      "sourceIds": [
+        "SRC-WIKTIONARY"
+      ]
+    },
+    {
+      "wordId": "vocab-candidate-c836905751e74c2eeb90",
+      "componentType": "root",
+      "componentId": "RC-006",
+      "role": "root",
+      "confidence": 1.0,
+      "reviewStatus": "approved",
+      "sourceIds": [
+        "SRC-WIKTIONARY"
+      ]
+    },
+    {
+      "wordId": "vocab-candidate-ddd36ae5e6900effb789",
+      "componentType": "root",
+      "componentId": "RC-006",
+      "role": "root",
+      "confidence": 1.0,
+      "reviewStatus": "approved",
+      "sourceIds": [
+        "SRC-WIKTIONARY"
+      ]
+    },
+    {
+      "wordId": "vocab-candidate-fc2eed9acce3fcde24f3",
+      "componentType": "root",
+      "componentId": "RC-006",
+      "role": "root",
+      "confidence": 1.0,
+      "reviewStatus": "approved",
+      "sourceIds": [
+        "SRC-WIKTIONARY"
+      ]
+    },
+    {
+      "wordId": "vocab-candidate-00a6009aac697f11c40f",
+      "componentType": "root",
+      "componentId": "RC-010",
+      "role": "root",
+      "confidence": 1.0,
+      "reviewStatus": "approved",
+      "sourceIds": [
+        "SRC-WIKTIONARY"
+      ]
+    },
+    {
+      "wordId": "vocab-candidate-1e4453a98c9d741737a0",
+      "componentType": "root",
+      "componentId": "RC-010",
+      "role": "root",
+      "confidence": 1.0,
+      "reviewStatus": "approved",
+      "sourceIds": [
+        "SRC-WIKTIONARY"
+      ]
+    },
+    {
+      "wordId": "vocab-candidate-1e7dc6d6c16565406afd",
+      "componentType": "root",
+      "componentId": "RC-010",
+      "role": "root",
+      "confidence": 1.0,
+      "reviewStatus": "approved",
+      "sourceIds": [
+        "SRC-WIKTIONARY"
+      ]
+    },
+    {
+      "wordId": "vocab-candidate-2c3184ba2d30a35caa0e",
+      "componentType": "root",
+      "componentId": "RC-010",
+      "role": "root",
+      "confidence": 1.0,
+      "reviewStatus": "approved",
+      "sourceIds": [
+        "SRC-WIKTIONARY"
+      ]
+    },
+    {
+      "wordId": "vocab-candidate-3dbd9cd5e1fb3e4f7854",
+      "componentType": "root",
+      "componentId": "RC-010",
+      "role": "root",
+      "confidence": 1.0,
+      "reviewStatus": "approved",
+      "sourceIds": [
+        "SRC-WIKTIONARY"
+      ]
+    },
+    {
+      "wordId": "vocab-candidate-41a093100bbbb59e31dc",
+      "componentType": "root",
+      "componentId": "RC-010",
+      "role": "root",
+      "confidence": 1.0,
+      "reviewStatus": "approved",
+      "sourceIds": [
+        "SRC-WIKTIONARY"
+      ]
+    },
+    {
+      "wordId": "vocab-candidate-5cc3f82838ba7260203e",
+      "componentType": "root",
+      "componentId": "RC-010",
+      "role": "root",
+      "confidence": 1.0,
+      "reviewStatus": "approved",
+      "sourceIds": [
+        "SRC-WIKTIONARY"
+      ]
+    },
+    {
+      "wordId": "vocab-candidate-8528058461899c6b3e79",
+      "componentType": "root",
+      "componentId": "RC-010",
+      "role": "root",
+      "confidence": 1.0,
+      "reviewStatus": "approved",
+      "sourceIds": [
+        "SRC-WIKTIONARY"
+      ]
+    },
+    {
+      "wordId": "vocab-candidate-87c597285cce41492615",
+      "componentType": "root",
+      "componentId": "RC-010",
+      "role": "root",
+      "confidence": 1.0,
+      "reviewStatus": "approved",
+      "sourceIds": [
+        "SRC-WIKTIONARY"
+      ]
+    },
+    {
+      "wordId": "vocab-candidate-b129ae4200d2244c056b",
+      "componentType": "root",
+      "componentId": "RC-010",
+      "role": "root",
+      "confidence": 1.0,
+      "reviewStatus": "approved",
+      "sourceIds": [
+        "SRC-WIKTIONARY"
+      ]
+    },
+    {
+      "wordId": "vocab-candidate-d23be8d1141403ea5dd4",
+      "componentType": "root",
+      "componentId": "RC-010",
+      "role": "root",
+      "confidence": 1.0,
+      "reviewStatus": "approved",
+      "sourceIds": [
+        "SRC-WIKTIONARY"
+      ]
+    },
+    {
+      "wordId": "vocab-candidate-dcb576426a17b7df1390",
+      "componentType": "root",
+      "componentId": "RC-010",
+      "role": "root",
+      "confidence": 1.0,
+      "reviewStatus": "approved",
+      "sourceIds": [
+        "SRC-WIKTIONARY"
+      ]
+    },
+    {
+      "wordId": "vocab-candidate-e97469619c0d7aa7bf47",
+      "componentType": "root",
+      "componentId": "RC-010",
+      "role": "root",
+      "confidence": 1.0,
+      "reviewStatus": "approved",
+      "sourceIds": [
+        "SRC-WIKTIONARY"
+      ]
+    },
+    {
+      "wordId": "vocab-candidate-fafe97f7def328bbd4f1",
+      "componentType": "root",
+      "componentId": "RC-010",
+      "role": "root",
+      "confidence": 1.0,
+      "reviewStatus": "approved",
+      "sourceIds": [
+        "SRC-WIKTIONARY"
+      ]
+    },
+    {
+      "wordId": "vocab-candidate-4b9e99d2bd5e48d9a569",
+      "componentType": "root",
+      "componentId": "RC-017",
+      "role": "root",
+      "confidence": 1.0,
+      "reviewStatus": "approved",
+      "sourceIds": [
+        "SRC-WIKTIONARY"
+      ]
+    },
+    {
+      "wordId": "vocab-candidate-65045134064dd4d90566",
+      "componentType": "root",
+      "componentId": "RC-017",
+      "role": "root",
+      "confidence": 1.0,
+      "reviewStatus": "approved",
+      "sourceIds": [
+        "SRC-WIKTIONARY"
+      ]
+    },
+    {
+      "wordId": "vocab-candidate-6bc636ff0103a2888fb3",
+      "componentType": "root",
+      "componentId": "RC-017",
+      "role": "root",
+      "confidence": 1.0,
+      "reviewStatus": "approved",
+      "sourceIds": [
+        "SRC-WIKTIONARY"
+      ]
+    },
+    {
+      "wordId": "vocab-candidate-776af9401679287d8d33",
+      "componentType": "root",
+      "componentId": "RC-017",
+      "role": "root",
+      "confidence": 1.0,
+      "reviewStatus": "approved",
+      "sourceIds": [
+        "SRC-WIKTIONARY"
+      ]
+    },
+    {
+      "wordId": "vocab-candidate-81824c90f8a5276bc87e",
+      "componentType": "root",
+      "componentId": "RC-017",
+      "role": "root",
+      "confidence": 1.0,
+      "reviewStatus": "approved",
+      "sourceIds": [
+        "SRC-WIKTIONARY"
+      ]
+    },
+    {
+      "wordId": "vocab-candidate-84e0c3d153f90f6d5bfd",
+      "componentType": "root",
+      "componentId": "RC-017",
+      "role": "root",
+      "confidence": 1.0,
+      "reviewStatus": "approved",
+      "sourceIds": [
+        "SRC-WIKTIONARY"
+      ]
+    },
+    {
+      "wordId": "vocab-candidate-9f80a5e14017ccc05ab0",
+      "componentType": "root",
+      "componentId": "RC-017",
+      "role": "root",
+      "confidence": 1.0,
+      "reviewStatus": "approved",
+      "sourceIds": [
+        "SRC-WIKTIONARY"
+      ]
+    },
+    {
+      "wordId": "vocab-candidate-a0b92f54e6e7d356f826",
+      "componentType": "root",
+      "componentId": "RC-017",
+      "role": "root",
+      "confidence": 1.0,
+      "reviewStatus": "approved",
+      "sourceIds": [
+        "SRC-WIKTIONARY"
+      ]
+    },
+    {
+      "wordId": "vocab-candidate-b1a36d25d9633ed2ac04",
+      "componentType": "root",
+      "componentId": "RC-017",
+      "role": "root",
+      "confidence": 1.0,
+      "reviewStatus": "approved",
+      "sourceIds": [
+        "SRC-WIKTIONARY"
+      ]
+    },
+    {
+      "wordId": "vocab-candidate-b4c3858f5f1e123198e8",
+      "componentType": "root",
+      "componentId": "RC-017",
+      "role": "root",
+      "confidence": 1.0,
+      "reviewStatus": "approved",
+      "sourceIds": [
+        "SRC-WIKTIONARY"
+      ]
+    },
+    {
+      "wordId": "vocab-candidate-fa7496e4ae840306df41",
+      "componentType": "root",
+      "componentId": "RC-017",
+      "role": "root",
+      "confidence": 1.0,
+      "reviewStatus": "approved",
+      "sourceIds": [
+        "SRC-WIKTIONARY"
+      ]
+    },
+    {
+      "wordId": "vocab-candidate-125ec1a292b92eed0b53",
+      "componentType": "root",
+      "componentId": "RC-089",
+      "role": "root",
+      "confidence": 1.0,
+      "reviewStatus": "approved",
+      "sourceIds": [
+        "SRC-WIKTIONARY"
+      ]
+    },
+    {
+      "wordId": "vocab-candidate-2676e6e68a8ebfb925a7",
+      "componentType": "root",
+      "componentId": "RC-089",
+      "role": "root",
+      "confidence": 1.0,
+      "reviewStatus": "approved",
+      "sourceIds": [
+        "SRC-WIKTIONARY"
+      ]
+    },
+    {
+      "wordId": "vocab-candidate-3320956b836c53b726d1",
+      "componentType": "root",
+      "componentId": "RC-089",
+      "role": "root",
+      "confidence": 1.0,
+      "reviewStatus": "approved",
+      "sourceIds": [
+        "SRC-WIKTIONARY"
+      ]
+    },
+    {
+      "wordId": "vocab-candidate-352c00e4c6860a34dd5d",
+      "componentType": "root",
+      "componentId": "RC-089",
+      "role": "root",
+      "confidence": 1.0,
+      "reviewStatus": "approved",
+      "sourceIds": [
+        "SRC-WIKTIONARY"
+      ]
+    },
+    {
+      "wordId": "vocab-candidate-371f7e4223809d8bce3d",
+      "componentType": "root",
+      "componentId": "RC-089",
+      "role": "root",
+      "confidence": 1.0,
+      "reviewStatus": "approved",
+      "sourceIds": [
+        "SRC-WIKTIONARY"
+      ]
+    },
+    {
+      "wordId": "vocab-candidate-37806e80c15b91408f5e",
+      "componentType": "root",
+      "componentId": "RC-089",
+      "role": "root",
+      "confidence": 1.0,
+      "reviewStatus": "approved",
+      "sourceIds": [
+        "SRC-WIKTIONARY"
+      ]
+    },
+    {
+      "wordId": "vocab-candidate-47360b8c5f58c5ba04c8",
+      "componentType": "root",
+      "componentId": "RC-089",
+      "role": "root",
+      "confidence": 1.0,
+      "reviewStatus": "approved",
+      "sourceIds": [
+        "SRC-WIKTIONARY"
+      ]
+    },
+    {
+      "wordId": "vocab-candidate-5bebe4b948683362feab",
+      "componentType": "root",
+      "componentId": "RC-089",
+      "role": "root",
+      "confidence": 1.0,
+      "reviewStatus": "approved",
+      "sourceIds": [
+        "SRC-WIKTIONARY"
+      ]
+    },
+    {
+      "wordId": "vocab-candidate-77f4c0b60ee93a5cb1e5",
+      "componentType": "root",
+      "componentId": "RC-089",
+      "role": "root",
+      "confidence": 1.0,
+      "reviewStatus": "approved",
+      "sourceIds": [
+        "SRC-WIKTIONARY"
+      ]
+    },
+    {
+      "wordId": "vocab-candidate-95661f9fc2c369e58745",
+      "componentType": "root",
+      "componentId": "RC-089",
+      "role": "root",
+      "confidence": 1.0,
+      "reviewStatus": "approved",
+      "sourceIds": [
+        "SRC-WIKTIONARY"
+      ]
+    },
+    {
+      "wordId": "vocab-candidate-b11a85b296a90afc4604",
+      "componentType": "root",
+      "componentId": "RC-089",
+      "role": "root",
+      "confidence": 1.0,
+      "reviewStatus": "approved",
+      "sourceIds": [
+        "SRC-WIKTIONARY"
+      ]
+    },
+    {
+      "wordId": "vocab-candidate-b4d5a180d618df82acd3",
+      "componentType": "root",
+      "componentId": "RC-089",
+      "role": "root",
+      "confidence": 1.0,
+      "reviewStatus": "approved",
+      "sourceIds": [
+        "SRC-WIKTIONARY"
+      ]
+    },
+    {
+      "wordId": "vocab-candidate-b8e1f80bd70ae0784c78",
+      "componentType": "root",
+      "componentId": "RC-089",
+      "role": "root",
+      "confidence": 1.0,
+      "reviewStatus": "approved",
+      "sourceIds": [
+        "SRC-WIKTIONARY"
+      ]
+    },
+    {
+      "wordId": "vocab-candidate-c8bf82c2cbf5a469c558",
+      "componentType": "root",
+      "componentId": "RC-089",
+      "role": "root",
+      "confidence": 1.0,
+      "reviewStatus": "approved",
+      "sourceIds": [
+        "SRC-WIKTIONARY"
+      ]
+    },
+    {
+      "wordId": "vocab-candidate-073c1634c496cdb649d1",
+      "componentType": "root",
+      "componentId": "RC-123",
+      "role": "root",
+      "confidence": 1.0,
+      "reviewStatus": "approved",
+      "sourceIds": [
+        "SRC-WIKTIONARY"
+      ]
+    },
+    {
+      "wordId": "vocab-candidate-3426125bf109d4bb9ab5",
+      "componentType": "root",
+      "componentId": "RC-123",
+      "role": "root",
+      "confidence": 1.0,
+      "reviewStatus": "approved",
+      "sourceIds": [
+        "SRC-WIKTIONARY"
+      ]
+    },
+    {
+      "wordId": "vocab-candidate-3a19589098bc0e3a2b37",
+      "componentType": "root",
+      "componentId": "RC-123",
+      "role": "root",
+      "confidence": 1.0,
+      "reviewStatus": "approved",
+      "sourceIds": [
+        "SRC-WIKTIONARY"
+      ]
+    },
+    {
+      "wordId": "vocab-candidate-4ba69735ca53765ed6a7",
+      "componentType": "root",
+      "componentId": "RC-123",
+      "role": "root",
+      "confidence": 1.0,
+      "reviewStatus": "approved",
+      "sourceIds": [
+        "SRC-WIKTIONARY"
+      ]
+    },
+    {
+      "wordId": "vocab-candidate-5c097b19679a817e5e02",
+      "componentType": "root",
+      "componentId": "RC-123",
+      "role": "root",
+      "confidence": 1.0,
+      "reviewStatus": "approved",
+      "sourceIds": [
+        "SRC-WIKTIONARY"
+      ]
+    },
+    {
+      "wordId": "vocab-candidate-5c5777c1c66d4e25a037",
+      "componentType": "root",
+      "componentId": "RC-123",
+      "role": "root",
+      "confidence": 1.0,
+      "reviewStatus": "approved",
+      "sourceIds": [
+        "SRC-WIKTIONARY"
+      ]
+    },
+    {
+      "wordId": "vocab-candidate-5e8c03a94c7835b87dd8",
+      "componentType": "root",
+      "componentId": "RC-123",
+      "role": "root",
+      "confidence": 1.0,
+      "reviewStatus": "approved",
+      "sourceIds": [
+        "SRC-WIKTIONARY"
+      ]
+    },
+    {
+      "wordId": "vocab-candidate-618dc58379dda348eba0",
+      "componentType": "root",
+      "componentId": "RC-123",
+      "role": "root",
+      "confidence": 1.0,
+      "reviewStatus": "approved",
+      "sourceIds": [
+        "SRC-WIKTIONARY"
+      ]
+    },
+    {
+      "wordId": "vocab-candidate-63e6ce93e1bcb5122b14",
+      "componentType": "root",
+      "componentId": "RC-123",
+      "role": "root",
+      "confidence": 1.0,
+      "reviewStatus": "approved",
+      "sourceIds": [
+        "SRC-WIKTIONARY"
+      ]
+    },
+    {
+      "wordId": "vocab-candidate-75519932722f6e16485a",
+      "componentType": "root",
+      "componentId": "RC-123",
+      "role": "root",
+      "confidence": 1.0,
+      "reviewStatus": "approved",
+      "sourceIds": [
+        "SRC-WIKTIONARY"
+      ]
+    },
+    {
+      "wordId": "vocab-candidate-7f1c0fd436e9f13c99b0",
+      "componentType": "root",
+      "componentId": "RC-123",
+      "role": "root",
+      "confidence": 1.0,
+      "reviewStatus": "approved",
+      "sourceIds": [
+        "SRC-WIKTIONARY"
+      ]
+    },
+    {
+      "wordId": "vocab-candidate-96f6549c6b97a641e4d1",
+      "componentType": "root",
+      "componentId": "RC-123",
+      "role": "root",
+      "confidence": 1.0,
+      "reviewStatus": "approved",
+      "sourceIds": [
+        "SRC-WIKTIONARY"
+      ]
+    },
+    {
+      "wordId": "vocab-candidate-9f82f7b375f4aa1bd7d5",
+      "componentType": "root",
+      "componentId": "RC-123",
+      "role": "root",
+      "confidence": 1.0,
+      "reviewStatus": "approved",
+      "sourceIds": [
+        "SRC-WIKTIONARY"
+      ]
+    },
+    {
+      "wordId": "vocab-candidate-ac455671cf7f38cfe638",
+      "componentType": "root",
+      "componentId": "RC-123",
+      "role": "root",
+      "confidence": 1.0,
+      "reviewStatus": "approved",
+      "sourceIds": [
+        "SRC-WIKTIONARY"
+      ]
+    },
+    {
+      "wordId": "vocab-candidate-b1e79532d5b97c775ed6",
+      "componentType": "root",
+      "componentId": "RC-123",
+      "role": "root",
+      "confidence": 1.0,
+      "reviewStatus": "approved",
+      "sourceIds": [
+        "SRC-WIKTIONARY"
+      ]
+    },
+    {
+      "wordId": "vocab-candidate-b42a5cb0b08bd6351b3b",
+      "componentType": "root",
+      "componentId": "RC-123",
+      "role": "root",
+      "confidence": 1.0,
+      "reviewStatus": "approved",
+      "sourceIds": [
+        "SRC-WIKTIONARY"
+      ]
+    },
+    {
+      "wordId": "vocab-candidate-b5c755aaab1038b3d562",
+      "componentType": "root",
+      "componentId": "RC-123",
+      "role": "root",
+      "confidence": 1.0,
+      "reviewStatus": "approved",
+      "sourceIds": [
+        "SRC-WIKTIONARY"
+      ]
+    },
+    {
+      "wordId": "vocab-candidate-c12b7c138c5e2c139672",
+      "componentType": "root",
+      "componentId": "RC-123",
+      "role": "root",
+      "confidence": 1.0,
+      "reviewStatus": "approved",
+      "sourceIds": [
+        "SRC-WIKTIONARY"
+      ]
+    },
+    {
+      "wordId": "vocab-candidate-c7ff6dcd94d7161eff5d",
+      "componentType": "root",
+      "componentId": "RC-123",
+      "role": "root",
+      "confidence": 1.0,
+      "reviewStatus": "approved",
+      "sourceIds": [
+        "SRC-WIKTIONARY"
+      ]
+    },
+    {
+      "wordId": "vocab-candidate-d651dabf895bfd67ce30",
+      "componentType": "root",
+      "componentId": "RC-123",
+      "role": "root",
+      "confidence": 1.0,
+      "reviewStatus": "approved",
+      "sourceIds": [
+        "SRC-WIKTIONARY"
+      ]
+    },
+    {
+      "wordId": "vocab-candidate-e62377847bbe2117fbea",
+      "componentType": "root",
+      "componentId": "RC-123",
+      "role": "root",
+      "confidence": 1.0,
+      "reviewStatus": "approved",
+      "sourceIds": [
+        "SRC-WIKTIONARY"
+      ]
+    },
+    {
+      "wordId": "vocab-candidate-eb9a7650cd532b61ca9f",
+      "componentType": "root",
+      "componentId": "RC-123",
+      "role": "root",
+      "confidence": 1.0,
+      "reviewStatus": "approved",
+      "sourceIds": [
+        "SRC-WIKTIONARY"
+      ]
+    },
+    {
+      "wordId": "vocab-candidate-f379ccb92b9116442dc6",
+      "componentType": "root",
+      "componentId": "RC-123",
+      "role": "root",
+      "confidence": 1.0,
+      "reviewStatus": "approved",
+      "sourceIds": [
+        "SRC-WIKTIONARY"
+      ]
+    }
+  ],
+  "examples": []
+}
