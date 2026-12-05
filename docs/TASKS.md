@@ -62,9 +62,9 @@
 | `FE-05` | 对话 02（前端） | `feat/frontend-tab0-switch`（已合入并清理 worktree） | 依赖 Pilot 词库启动引导导入 | 已完成并集成（`9cf4cb7` 已合入，171/171 全量通过，Drift 警告 0；待真机验收） |
 | `FE-06` | 对话 02（前端） | `feat/frontend-v01-seed-test`（已合入并清理隐藏 worktree） | 依赖完整 50 词根 + 446 单词引导导入 | 已完成并集成（`1264d77` 已合入，171/171 全量通过，Drift 警告 0；v0.1 代码与词库闭环达成） |
 | `FE-07` | 对话 02（前端） | `feat/frontend-ia-cleanup`（已合入并清理隐藏 worktree） | 遵循 ADR-023、ADR-031 | 已完成并集成（`0839d22` 已合入，175/175 全量通过，Drift 警告 0；四 Tab 单一职责与设置署名页落地） |
-| `FE-08` | 对话 02（前端） | `feat/frontend-list-polish`（`/Users/lovmus/Developer/.etyra-worktrees/fe-list-polish`） | 基于最新 `feat/app-composition`；遵循 ADR-023、ADR-031；不改后端或 `lib/app/**` | 待用户手动转发任务消息（词根/单词列表去重标题、单词卡片展示中文释义、整卡可点击紧凑排版） |
-| `BE-04` | 对话 03（后端） | `feat/backend-word-sort-fsrs-eval`（`/Users/lovmus/Developer/.etyra-worktrees/be-word-sort-fsrs-eval`） | 基于最新 `feat/app-composition`；不改 `pubspec.*`、schema 或 `lib/app/**` | 待用户手动转发任务消息（单词列表改 A–Z 稳定分页排序 + 产出 v0.2 `ET-09A` FSRS 引擎与本地离线优化器选型评估报告） |
-| `PM-01` | 对话 01（项目管理） | `feat/app-composition`（主工作树） | 待 `FE-08` 与 `BE-04` 交付后集成并冻结 v0.2 FSRS 选型与 `CONTRACTS_V0_2.md` | 进行中（已生成 `FE-08` 与 `BE-04` 并行转发消息） |
+| `FE-08` | 对话 02（前端） | `feat/frontend-list-polish`（已合入并清理隐藏 worktree） | 遵循 ADR-023、ADR-031 | 已完成并集成（`ffba9d3` 已合入，183/183 全量通过，Drift 警告 0；列表去重标题、中文主释义、整卡可点击） |
+| `BE-04` | 对话 03（后端） | `feat/backend-word-sort-fsrs-eval`（已合入并清理隐藏 worktree） | 遵循 ADR-004、ADR-030 | 已完成并集成（`9b47f0e` 已合入，183/183 全量通过，Drift 警告 0；单词 A–Z 稳定分页排序 + `backend/ET09A_FSRS_EVALUATION.md` 选型报告交付） |
+| `PM-01` | 对话 01（项目管理） | `feat/app-composition`（主工作树） | v0.1 全部打磨与 183 项测试达标；ET-09A 选型报告已交付待拍板 | 进行中（待用户确认：v0.1 封板合入 `main`/真机验收，或按推荐方案冻结 v0.2 `ET-09B` 启动记忆模型开发） |
 
 ---
 
