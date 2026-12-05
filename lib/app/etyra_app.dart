@@ -49,7 +49,7 @@ class _BundledSeedBootstrapGateState
   Future<void> _bootstrap() async {
     try {
       final database = ref.read(appDatabaseProvider);
-      await ensureBundledPilotSeedImported(database);
+      await ensureBundledV01SeedsImported(database);
     } finally {
       if (mounted) {
         setState(() => _ready = true);

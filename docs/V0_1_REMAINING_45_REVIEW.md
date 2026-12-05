@@ -1,8 +1,8 @@
 # Etyra v0.1 完整词库扩充审校包（剩余 45 词根 + 373 开放许可关联词）
 
-> 状态：**待人工审校签核（`pending_review`）**；未修改 Muse 原件，未导入 SQLite。
-> 合并已签核的 Pilot Batch 1（5 词根 + 73 词）后，将形成完整的 **v0.1 正式词库包：50 个拉丁词根 + 446 个开放许可关联单词**。
-> 逐词核对表见 `docs/V0_1_REMAINING_45_WORDS.csv`（373 个待审开放许可词 + 15 个因构词定位指向剑桥词典已自动延后的词）。
+> 状态：**已人工签核（`approved`）**（签核人：`LovMus`；签核时间：`2026-12-05T10:55:17Z`；15 个剑桥词典定位词保持 `deferred_non_open_locator`）。
+> 合并 Pilot Batch 1（5 词根 + 73 词）后，形成完整的 **v0.1 正式词库包：50 个拉丁词根 + 446 个开放许可关联单词**。
+> 逐词核对表见 `docs/V0_1_REMAINING_45_WORDS.csv`；已通过 `tools/content/export_core_batch2_seed_v1.py` 导出至 `assets/seed/etyra_v0_1_core_batch2.json`。
 
 ---
 

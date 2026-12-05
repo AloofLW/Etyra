@@ -13,8 +13,11 @@
   - ADR-029 契约与 App 装配（BE-03 + 对话 01）：已实现 `CatalogOverview` / `GetCatalogOverview`、`ResumableSession` / `FindResumableSession` / `AbandonStaleSessions`（单事务幂等 + `finished_at = max(now, started_at)` 时钟回拨保护），并在 `lib/app/composition/providers.dart` 完成统一装配。
   - 真实离线浏览、学习闭环、双态首屏与跨重启恢复 UI（FE-01..FE-05）：Tab 0 已正式切换为 `CatalogHomePage`（`LearnerHomeView`），接入 `getCatalogOverviewProvider`、`abandonStaleSessionsProvider`、`findResumableSessionProvider` 与 `ResumableSessionPrompt`；`RootCatalogPage`、`WordCatalogPage`（含关联词根双向跳转）与 `StudySessionPage`（支持 `ResumableSession` 直接恢复）全线贯通；Tab 3 设置页诚实占位。
   - v0.2 记忆模型蓝图（ADR-030）：[docs/MEMORY_MODEL_SPEC.md](file:///Users/lovmus/Developer/Etyra/docs/MEMORY_MODEL_SPEC.md) 已冻结，按方案 A 排入 v0.2（ET-09）。
-  - 首批 Pilot 正式开放许可词库包（Batch 1，由 `LovMus` 签核）：`assets/seed/etyra_v0_1_pilot_batch1.json`（5 个拉丁词根 + 73 个开放许可单词 + 73 条构词关系，SHA-256 `8f5a24fdd2ae2ce18fe76e3930b787be2deb2b2d5ef4fec120dc8e822b16f2a2`），已在 `pubspec.yaml` 声明为应用资源，并通过 `lib/app/composition/seed_bootstrap.dart`、`lib/app/etyra_app.dart` 与 `lib/main.dart` 完成启动一次性幂等引导导入（默认不覆盖既有内容或用户学习进度，且不影响空库隔离测试）。
-  - 内容审校工具：`tools/content/audit_muse_xlsx.py` 与 `tools/content/export_pilot_seed_v1.py` 已落地，原件 `outputs/etyra-muse-review-20261129/Etyra_总交付_20261129.xlsx` 原样保留未修改。
+  - 完整 v0.1 正式开放许可词库包（均由 `LovMus` 签核，合计 **50 个拉丁词根 + 446 个单词 + 448 条构词关系**）：
+    - `assets/seed/etyra_v0_1_pilot_batch1.json`（5 词根 + 73 词，SHA-256 `8f5a24fdd2ae2ce18fe76e3930b787be2deb2b2d5ef4fec120dc8e822b16f2a2`）；
+    - `assets/seed/etyra_v0_1_core_batch2.json`（45 词根 + 373 词，SHA-256 `3d2bdf1ba1881c3207ba2510be92bedce5d329a1217e41d3f30837834efb45e8`）；
+    - 两者均已声明于 `pubspec.yaml` 并接入 `lib/app/composition/seed_bootstrap.dart`（`ensureBundledV01SeedsImported`）与 `lib/app/etyra_app.dart`，经真实 `SeedPackageLoader`（0 issues）与隔离 SQLite `SeedImporter` 幂等导入实测达到 `CatalogOverview(rootCount: 50, wordCount: 446)`。
+  - 内容审校工具：`tools/content/audit_muse_xlsx.py`、`tools/content/export_pilot_seed_v1.py` 与 `tools/content/export_core_batch2_seed_v1.py` 已落地，原件 `outputs/etyra-muse-review-20261129/Etyra_总交付_20261129.xlsx` 原样保留未修改。
 - **本轮已测试（2026-12-05 第四批集成后全量实测通过）**：
   - `flutter analyze --no-pub`：0 issues。
   - `flutter test --no-pub`：全部 **171 项测试通过**（118 项后端单测 + 53 项前端 Widget 测试，含 Pilot Batch 1 自动导入启动闭环测试）。
@@ -56,8 +59,9 @@
 | `BE-03` | 对话 03（后端） | `feat/backend-contracts-b2`（`/Users/lovmus/Developer/Etyra-be-contracts-b2`） | 遵循 ADR-029 与 `docs/CONTRACTS_V0_1.md` | 已完成并集成（`9e171ca` 已合入并完成 provider 装配，168/168 全量通过，Drift 警告 0） |
 | `FE-03` | 对话 02（前端） | `feat/frontend-recovery-ui`（`/Users/lovmus/Developer/Etyra-fe-recovery-ui`） | 与 `BE-03` 解耦并行 | 已完成并集成（`1b38b1f` 已合入，168/168 全量通过，Drift 警告 0；待真机验收） |
 | `FE-04` | 对话 02（前端） | `feat/frontend-recovery-wiring`（`/Users/lovmus/Developer/Etyra-fe-recovery-wiring`） | 依赖 `BE-03` 与对话 01 装配的新 provider | 已完成并集成（`7726b9e` 已合入，170/170 全量通过，Drift 警告 0；待 Tab 0 正式切换与真机验收） |
-| `FE-05` | 对话 02（前端） | `feat/frontend-tab0-switch`（已合入并清理 worktree） | 依赖 Pilot 词库启动引导导入 | 已完成并集成（`9cf4cb7` 已合入，171/171 全量通过，Drift 警告 0；待 iPhone 12 Pro 真机验收） |
-| `PM-01` | 对话 01（项目管理） | `feat/app-composition`（主工作树） | Pilot Batch 1 + Tab 0 真首屏全线贯通，已具备 iPhone 12 Pro 真机部署验收条件 | 进行中（待用户决定：立即部署 iPhone 12 Pro 真机体验，或继续滚动扩充剩余 45 词根） |
+| `FE-05` | 对话 02（前端） | `feat/frontend-tab0-switch`（已合入并清理 worktree） | 依赖 Pilot 词库启动引导导入 | 已完成并集成（`9cf4cb7` 已合入，171/171 全量通过，Drift 警告 0；待真机验收） |
+| `FE-06` | 对话 02（前端） | `feat/frontend-v01-seed-test`（`/Users/lovmus/Developer/.etyra-worktrees/fe-v01-seed-test`） | 依赖完整 50 词根 + 446 单词引导导入（已合入 `feat/app-composition`）；不改 `lib/app/**` | 待用户手动转发任务消息（同步更新 `test/widget/app_launch_test.dart` 适配 50 词根分页与会话总数断言） |
+| `PM-01` | 对话 01（项目管理） | `feat/app-composition`（主工作树） | 完整 v0.1 词库（50 词根 + 446 词）已签核导出并接入启动导入；待 `FE-06` 回归转绿后即可真机验收 | 进行中（已生成 `FE-06` 转发消息，对话 03 暂无需新任务） |
 
 ---
 
