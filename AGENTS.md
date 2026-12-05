@@ -48,4 +48,4 @@ Etyra 是 Flutter + Dart 的 iOS 词根词缀学习应用，采用离线优先�
 
 ## 当前基线
 
-Flutter iOS 工程和 Git `main` 已初始化；当前工具链为 Flutter 3.47.1 stable、Dart 3.13.1、Xcode 16.2，最低 iOS 部署版本 17.0。Riverpod/Drift 依赖已解析并记录在 `pubspec.lock`。iOS Simulator 与 iPhoneOS 架构不签名构建均通过；用户已确认 Bundle ID `com.lovmus.etyra`，签名安装/启动已在 iPhone 12 Pro（iOS 17.6.1）验证。
+Flutter iOS 工程和 Git `main` 已初始化；当前工具链为 Flutter 3.47.1 stable、Dart 3.13.1、Xcode 16.2，最低 iOS 部署版本 17.0。Riverpod/Drift 依赖已解析并记录在 `pubspec.lock`。iOS Simulator 与 iPhoneOS 架构不签名构建均通过；用户已确认 Bundle ID `com.lovmus.etyra`。测试设备为 iPhone 12 Pro（iOS 17.6.1，已验证签名安装/启动），主力实际使用设备为 **iPhone 17**（详见 ADR-010）。
