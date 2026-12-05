@@ -60,8 +60,8 @@
 | `FE-03` | 对话 02（前端） | `feat/frontend-recovery-ui`（`/Users/lovmus/Developer/Etyra-fe-recovery-ui`） | 与 `BE-03` 解耦并行 | 已完成并集成（`1b38b1f` 已合入，168/168 全量通过，Drift 警告 0；待真机验收） |
 | `FE-04` | 对话 02（前端） | `feat/frontend-recovery-wiring`（`/Users/lovmus/Developer/Etyra-fe-recovery-wiring`） | 依赖 `BE-03` 与对话 01 装配的新 provider | 已完成并集成（`7726b9e` 已合入，170/170 全量通过，Drift 警告 0；待 Tab 0 正式切换与真机验收） |
 | `FE-05` | 对话 02（前端） | `feat/frontend-tab0-switch`（已合入并清理 worktree） | 依赖 Pilot 词库启动引导导入 | 已完成并集成（`9cf4cb7` 已合入，171/171 全量通过，Drift 警告 0；待真机验收） |
-| `FE-06` | 对话 02（前端） | `feat/frontend-v01-seed-test`（`/Users/lovmus/Developer/.etyra-worktrees/fe-v01-seed-test`） | 依赖完整 50 词根 + 446 单词引导导入（已合入 `feat/app-composition`）；不改 `lib/app/**` | 待用户手动转发任务消息（同步更新 `test/widget/app_launch_test.dart` 适配 50 词根分页与会话总数断言） |
-| `PM-01` | 对话 01（项目管理） | `feat/app-composition`（主工作树） | 完整 v0.1 词库（50 词根 + 446 词）已签核导出并接入启动导入；待 `FE-06` 回归转绿后即可真机验收 | 进行中（已生成 `FE-06` 转发消息，对话 03 暂无需新任务） |
+| `FE-06` | 对话 02（前端） | `feat/frontend-v01-seed-test`（已合入并清理隐藏 worktree） | 依赖完整 50 词根 + 446 单词引导导入 | 已完成并集成（`1264d77` 已合入，171/171 全量通过，Drift 警告 0；v0.1 代码与词库闭环达成） |
+| `PM-01` | 对话 01（项目管理） | `feat/app-composition`（主工作树） | Etyra v0.1 完整里程碑（50 词根 + 446 单词 + 全离线学习与跨重启恢复闭环）代码与测试全部达标 | 进行中（待 iPhone 12 Pro / iPhone 17 真机验收，或启动 v0.2 ET-09A 记忆模型 FSRS 选型） |
 
 ---
 
