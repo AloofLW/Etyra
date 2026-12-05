@@ -146,7 +146,7 @@ void main() {
     },
   );
 
-  testWidgets('autoImportBundledSeed 导入 Pilot Batch 1 后直接呈现真实首屏与学习闭环', (
+  testWidgets('autoImportBundledSeed 导入完整 v0.1 词库后直接呈现真实首屏与学习闭环', (
     tester,
   ) async {
     final database = openWidgetTestMemoryDatabase();
@@ -159,7 +159,7 @@ void main() {
     await tester.pump();
     // Bundled asset loading uses real async I/O; pump inside runAsync until
     // the bootstrap gate mounts the main tab shell.
-    for (var i = 0; i < 50; i++) {
+    for (var i = 0; i < 150; i++) {
       if (find.text('开始词根学习').evaluate().isNotEmpty) break;
       await tester.runAsync(
         () => Future<void>.delayed(const Duration(milliseconds: 20)),
@@ -174,13 +174,13 @@ void main() {
     expect(find.text('本地词库已就绪 · 学习记录保存在本机。'), findsOneWidget);
     expect(find.text('开始学习演示'), findsNothing);
 
-    // Tab 1 shows real Pilot Batch 1 roots.
+    // Tab 1 shows first page of the 50 bundled v0.1 roots.
     await tester.tap(find.text('词根').last);
     await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(find.text('sta- / stat-'), 250);
-    expect(find.text('sta- / stat-'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('act- / ag-'), 250);
+    expect(find.text('act- / ag-'), findsOneWidget);
 
-    // Tab 2 shows real Pilot Batch 1 words.
+    // Tab 2 shows bundled v0.1 words.
     await tester.tap(find.text('单词').last);
     await tester.pumpAndSettle();
     expect(find.text('开始单词学习'), findsOneWidget);
@@ -192,12 +192,18 @@ void main() {
     await tester.tap(find.text('开始词根学习'));
     await tester.pumpAndSettle();
 
-    expect(find.text('第 1 / 5 项 · 完成 0 · 跳过 0'), findsOneWidget);
+    expect(
+      find.textContaining(RegExp(r'^第 1 / [1-9]\d* 项 · 完成 0 · 跳过 0$')),
+      findsOneWidget,
+    );
     await tester.tap(find.text('显示答案'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('知道了'));
     await tester.pumpAndSettle();
-    expect(find.text('第 1 / 5 项 · 完成 1 · 跳过 0'), findsOneWidget);
+    expect(
+      find.textContaining(RegExp(r'^第 1 / [1-9]\d* 项 · 完成 1 · 跳过 0$')),
+      findsOneWidget,
+    );
     expect(tester.takeException(), isNull);
   });
 }
