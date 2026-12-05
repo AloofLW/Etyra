@@ -122,7 +122,12 @@ void main() {
     };
     await tester.pumpWidget(app(fake, const WordCatalogPage()));
     await tester.pumpAndSettle();
-    await tap(tester, '查看测试单词 stable');
+    expect(find.text('单词'), findsOneWidget);
+    expect(find.text('测试翻译 stable'), findsOneWidget);
+    expect(find.text('名词'), findsOneWidget);
+    expect(find.text('›'), findsOneWidget);
+    expect(find.text('查看测试单词 stable'), findsNothing);
+    await tap(tester, '测试单词 stable');
     await tester.pumpAndSettle();
     expect(requested, 'stable');
     expect(find.text('名词'), findsOneWidget);
@@ -351,6 +356,43 @@ void main() {
 
     expect(find.text('词根详情'), findsOneWidget);
     expect(find.text('-spect-'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('单词列表卡片在深色与 2x 动态字体下整卡点击进入详情并支持释义回退', (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
+    addTearDown(() {
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+      tester.platformDispatcher.clearTextScaleFactorTestValue();
+      tester.platformDispatcher.clearPlatformBrightnessTestValue();
+    });
+
+    final fallbackWord = Word(
+      id: 'w-fallback',
+      word: 'fallback',
+      normalizedWord: 'fallback',
+      definition: 'english fallback definition',
+      sources: const [],
+    );
+    final fake = FakeWords();
+    fake.list = (_) async =>
+        Success(domain.Page(items: [word('1'), fallbackWord]));
+    fake.detail = (id) async => Success(detail(word(id)));
+
+    await tester.pumpWidget(app(fake, const WordCatalogPage()));
+    await tester.pumpAndSettle();
+
+    expect(find.text('测试翻译 1'), findsOneWidget);
+    expect(find.text('english fallback definition'), findsOneWidget);
+    await tap(tester, '测试单词 1');
+    await tester.pumpAndSettle();
+
+    expect(find.text('单词详情'), findsOneWidget);
+    expect(find.text('测试单词 1'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

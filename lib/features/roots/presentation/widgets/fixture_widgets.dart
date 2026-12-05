@@ -260,3 +260,63 @@ class FixtureContentNotice extends StatelessWidget {
     ),
   );
 }
+
+/// Tappable surface card with native Cupertino press feedback and trailing `›`.
+class CatalogListCard extends StatelessWidget {
+  const CatalogListCard({
+    super.key,
+    required this.semanticsLabel,
+    required this.onTap,
+    required this.child,
+  });
+
+  final String semanticsLabel;
+  final VoidCallback onTap;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final textStyle = FixtureTypography.theme(context).textTheme.textStyle;
+    return Semantics(
+      button: true,
+      label: semanticsLabel,
+      child: CupertinoButton(
+        padding: EdgeInsets.zero,
+        minimumSize: const Size(
+          FixtureTokens.touchTarget,
+          FixtureTokens.touchTarget,
+        ),
+        onPressed: onTap,
+        child: DefaultTextStyle(
+          style: textStyle,
+          child: Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(FixtureTokens.gap),
+            decoration: BoxDecoration(
+              color: FixtureTokens.surface(context),
+              borderRadius: BorderRadius.circular(FixtureTokens.radius),
+            ),
+            child: Row(
+              children: [
+                Expanded(child: child),
+                const SizedBox(width: 12),
+                ExcludeSemantics(
+                  child: Text(
+                    '›',
+                    style: CupertinoTheme.of(context)
+                        .textTheme
+                        .navTitleTextStyle
+                        .copyWith(
+                          color: FixtureTokens.secondary(context),
+                          fontWeight: FixtureTypography.headingWeight,
+                        ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

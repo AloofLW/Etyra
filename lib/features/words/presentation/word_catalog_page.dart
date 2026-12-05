@@ -109,22 +109,55 @@ class _WordCatalogPageState extends ConsumerState<WordCatalogPage> {
       return const [_WordMessage(title: '暂无单词内容', message: '本地词库目前为空。')];
     }
     return [
-      const FixtureHeading('单词'),
       for (final word in words)
-        FixturePanel(
-          children: [
-            FixtureHeading(word.word),
-            Text(word.definition),
-            FixtureAction(
-              label: '查看${word.word}',
-              onPressed: () => Navigator.of(context).push<void>(
-                FixturePageRoute<void>(
-                  context: context,
-                  builder: (_) => WordCatalogDetailPage(wordId: word.id),
-                ),
-              ),
+        CatalogListCard(
+          semanticsLabel: '查看 ${word.word}',
+          onTap: () => Navigator.of(context).push<void>(
+            FixturePageRoute<void>(
+              context: context,
+              builder: (_) => WordCatalogDetailPage(wordId: word.id),
             ),
-          ],
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: 6,
+            children: [
+              Wrap(
+                spacing: 8,
+                runSpacing: 4,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  Text(
+                    word.word,
+                    style: CupertinoTheme.of(context)
+                        .textTheme
+                        .navTitleTextStyle
+                        .copyWith(fontWeight: FontWeight.bold),
+                  ),
+                  if (_hasText(word.partOfSpeech))
+                    Text(
+                      word.partOfSpeech!,
+                      style: TextStyle(
+                        color: FixtureTokens.secondary(context),
+                        fontWeight: FixtureTypography.bodyWeight,
+                      ),
+                    ),
+                ],
+              ),
+              Text(
+                _hasText(word.translation)
+                    ? word.translation!
+                    : word.definition,
+              ),
+              if (_hasText(word.translation) && _hasText(word.definition))
+                Text(
+                  word.definition,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(color: FixtureTokens.secondary(context)),
+                ),
+            ],
+          ),
         ),
       if (_loadingMore) const _WordMessage(title: '正在加载更多', loading: true),
       if (_moreFailed) const Text('加载更多失败，请重试。'),

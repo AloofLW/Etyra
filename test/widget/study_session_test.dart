@@ -149,7 +149,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('测试词根一'), findsOneWidget);
-    await _tap(tester, '查看测试词根一');
+    await _tap(tester, '测试词根一');
 
     expect(find.text('学习进度：尚未学习'), findsOneWidget);
     await _tap(tester, '开始学习此词根');

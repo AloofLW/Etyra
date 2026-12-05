@@ -108,23 +108,31 @@ class _RootCatalogPageState extends ConsumerState<RootCatalogPage> {
       return const [_CatalogMessage(title: '暂无词根内容', message: '本地词库目前为空。')];
     }
     return [
-      const FixtureHeading('词根'),
       for (final root in roots)
-        FixturePanel(
-          children: [
-            FixtureHeading(root.displayForm),
-            Text(_meaning(root)),
-            Text(_verification(root.verificationStatus)),
-            FixtureAction(
-              label: '查看${root.displayForm}',
-              onPressed: () => Navigator.of(context).push<void>(
-                FixturePageRoute<void>(
-                  context: context,
-                  builder: (_) => RootCatalogDetailPage(rootId: root.id),
-                ),
-              ),
+        CatalogListCard(
+          semanticsLabel: '查看 ${root.displayForm}',
+          onTap: () => Navigator.of(context).push<void>(
+            FixturePageRoute<void>(
+              context: context,
+              builder: (_) => RootCatalogDetailPage(rootId: root.id),
             ),
-          ],
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: 6,
+            children: [
+              Text(
+                root.displayForm,
+                style: CupertinoTheme.of(context).textTheme.navTitleTextStyle
+                    .copyWith(fontWeight: FontWeight.bold),
+              ),
+              Text(_meaning(root)),
+              Text(
+                _verification(root.verificationStatus),
+                style: TextStyle(color: FixtureTokens.secondary(context)),
+              ),
+            ],
+          ),
         ),
       if (_loadingMore) const _CatalogMessage(title: '正在加载更多', loading: true),
       if (_moreFailed) const Text('加载更多失败，请重试。'),

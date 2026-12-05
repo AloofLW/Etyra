@@ -192,7 +192,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('开始单词学习'), findsNothing);
     expect(find.text('暂无单词内容'), findsNothing);
-    expect(find.textContaining('查看'), findsWidgets);
+    expect(find.text('›'), findsWidgets);
 
     // Tab 3 shows real v0.1 settings and attributions.
     await tester.tap(find.text('设置').last);
