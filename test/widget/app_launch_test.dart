@@ -56,10 +56,18 @@ void main() {
   testWidgets('launches the learner home without preview controls', (
     tester,
   ) async {
-    await tester.pumpWidget(const EtyraApp());
+    final database = openWidgetTestMemoryDatabase();
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [appDatabaseProvider.overrideWithValue(database)],
+        child: const EtyraApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
 
     expect(find.byType(CupertinoApp), findsOneWidget);
     expect(find.text('从词根开始，\n理解单词。'), findsOneWidget);
+    expect(find.text('本地词库尚未导入'), findsOneWidget);
     expect(find.text('开始学习演示'), findsOneWidget);
     expect(find.text('演示内容 · 尚未接入真实词库，学习记录不会保存。'), findsOneWidget);
     expect(find.text('预览工具'), findsOneWidget);
@@ -97,7 +105,14 @@ void main() {
         tester.platformDispatcher.clearPlatformBrightnessTestValue();
       });
 
-      await tester.pumpWidget(const EtyraApp());
+      final database = openWidgetTestMemoryDatabase();
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [appDatabaseProvider.overrideWithValue(database)],
+          child: const EtyraApp(),
+        ),
+      );
+      await tester.pumpAndSettle();
       await tester.ensureVisible(find.text('开始学习演示'));
       await tester.tap(find.text('开始学习演示'));
       await tester.pumpAndSettle();
@@ -130,4 +145,59 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
+
+  testWidgets('autoImportBundledSeed 导入 Pilot Batch 1 后直接呈现真实首屏与学习闭环', (
+    tester,
+  ) async {
+    final database = openWidgetTestMemoryDatabase();
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [appDatabaseProvider.overrideWithValue(database)],
+        child: const EtyraApp(autoImportBundledSeed: true),
+      ),
+    );
+    await tester.pump();
+    // Bundled asset loading uses real async I/O; pump inside runAsync until
+    // the bootstrap gate mounts the main tab shell.
+    for (var i = 0; i < 50; i++) {
+      if (find.text('开始词根学习').evaluate().isNotEmpty) break;
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 20)),
+      );
+      await tester.pump();
+    }
+    await tester.pumpAndSettle();
+
+    // Tab 0 switches automatically to real catalog ready view.
+    expect(find.text('开始词根学习'), findsOneWidget);
+    expect(find.text('开始单词学习'), findsOneWidget);
+    expect(find.text('本地词库已就绪 · 学习记录保存在本机。'), findsOneWidget);
+    expect(find.text('开始学习演示'), findsNothing);
+
+    // Tab 1 shows real Pilot Batch 1 roots.
+    await tester.tap(find.text('词根').last);
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('sta- / stat-'), 250);
+    expect(find.text('sta- / stat-'), findsOneWidget);
+
+    // Tab 2 shows real Pilot Batch 1 words.
+    await tester.tap(find.text('单词').last);
+    await tester.pumpAndSettle();
+    expect(find.text('开始单词学习'), findsOneWidget);
+    expect(find.text('暂无单词内容'), findsNothing);
+
+    // Return to Tab 0 and start a real root study session.
+    await tester.tap(find.text('学习').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('开始词根学习'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('第 1 / 5 项 · 完成 0 · 跳过 0'), findsOneWidget);
+    await tester.tap(find.text('显示答案'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('知道了'));
+    await tester.pumpAndSettle();
+    expect(find.text('第 1 / 5 项 · 完成 1 · 跳过 0'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 }

@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart';
 
 import '../../words/presentation/word_catalog_page.dart';
 import 'fixtures/root_learning_fixture.dart';
+import 'learner_home_view.dart';
 import 'root_catalog_page.dart';
 import 'root_learning_pages.dart';
 import 'widgets/fixture_widgets.dart';
@@ -42,7 +43,14 @@ class RootLearningFixturePreview extends StatelessWidget {
           ],
         ),
         tabBuilder: (context, index) => switch (index) {
-          0 => const _LearnerHome(),
+          0 => CatalogHomePage(
+            onOpenPreviewTools: () => Navigator.of(context).push<void>(
+              FixturePageRoute<void>(
+                context: context,
+                builder: (_) => const _PreviewToolsPage(),
+              ),
+            ),
+          ),
           1 => const RootCatalogPage(),
           2 => const WordCatalogPage(),
           _ => const _UnavailablePage(title: '设置', message: '设置功能尚未接入。'),
@@ -163,98 +171,6 @@ class _UnavailablePage extends StatelessWidget {
       ),
     ],
   );
-}
-
-class _LearnerHome extends StatelessWidget {
-  const _LearnerHome();
-
-  @override
-  Widget build(BuildContext context) {
-    final text = CupertinoTheme.of(context).textTheme;
-    return CupertinoPageScaffold(
-      backgroundColor: FixtureTokens.background(context),
-      navigationBar: CupertinoNavigationBar(
-        border: null,
-        backgroundColor: FixtureTokens.background(context),
-        automaticallyImplyLeading: false,
-        middle: const Text('Etyra'),
-        trailing: CupertinoButton(
-          padding: EdgeInsets.zero,
-          onPressed: () => Navigator.of(context).push<void>(
-            FixturePageRoute<void>(
-              context: context,
-              builder: (_) => const _PreviewToolsPage(),
-            ),
-          ),
-          child: Text(
-            '预览工具',
-            style: TextStyle(color: FixtureTokens.accent(context)),
-          ),
-        ),
-      ),
-      child: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(24, 20, 24, 24),
-          children: [
-            Semantics(
-              header: true,
-              child: Text(
-                '从词根开始，\n理解单词。',
-                style: text.navLargeTitleTextStyle.copyWith(
-                  fontWeight: FontWeight.bold,
-                  height: 1.25,
-                ),
-              ),
-            ),
-            const SizedBox(height: 24),
-            CupertinoButton(
-              color: FixtureTokens.warmAction.resolveFrom(context),
-              onPressed: () => Navigator.of(context).push<void>(
-                FixturePageRoute<void>(
-                  context: context,
-                  builder: (_) => RootFixtureDetailPage(
-                    root: RootLearningFixture.samples.first,
-                  ),
-                ),
-              ),
-              child: const Text(
-                '开始学习演示',
-                style: TextStyle(
-                  color: CupertinoColors.white,
-                  fontWeight: FixtureTypography.bodyWeight,
-                ),
-              ),
-            ),
-            const SizedBox(height: 16),
-            Text(
-              '演示内容 · 尚未接入真实词库，学习记录不会保存。',
-              style: text.textStyle.copyWith(
-                color: FixtureTokens.secondary(context),
-                height: 1.4,
-              ),
-            ),
-            const SizedBox(height: 12),
-            Align(
-              alignment: Alignment.centerLeft,
-              child: CupertinoButton(
-                padding: EdgeInsets.zero,
-                onPressed: () => Navigator.of(context).push<void>(
-                  FixturePageRoute<void>(
-                    context: context,
-                    builder: (_) => const RootFixtureListPage(),
-                  ),
-                ),
-                child: Text(
-                  '浏览演示词根  ›',
-                  style: TextStyle(color: FixtureTokens.accent(context)),
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
 }
 
 class _PreviewToolsPage extends StatefulWidget {
