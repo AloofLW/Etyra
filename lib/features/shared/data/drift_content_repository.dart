@@ -52,22 +52,7 @@ final class DriftContentRepository
     String? query,
     String? cursor,
     int limit = 30,
-  }) => _list('roots', query, cursor, limit, _mapper.root);
-
-  @override
-  Future<Result<Page<Word>>> listWords({
-    String? query,
-    String? cursor,
-    int limit = 30,
-  }) => _list('words', query, cursor, limit, _mapper.word);
-
-  Future<Result<Page<T>>> _list<T>(
-    String table,
-    String? query,
-    String? cursor,
-    int limit,
-    T Function(Map<String, dynamic>) map,
-  ) async {
+  }) async {
     if (limit <= 0) {
       return const Failure(
         DomainFailure(FailureKind.validation, 'pagination.invalid_limit'),
@@ -76,21 +61,18 @@ final class DriftContentRepository
     final q = (query ?? '').trim().toLowerCase();
     String? after;
     try {
-      after = _codec.decode(cursor, table, q);
+      after = _codec.decode(cursor, 'roots', q);
     } on FormatException {
       return const Failure(
         DomainFailure(FailureKind.validation, 'pagination.invalid_cursor'),
       );
     }
-    // Table and expression are internal constants, never user-supplied SQL.
-    final search = table == 'roots'
-        ? "lemma || ' ' || display_form || ' ' || meaning"
-        : "word || ' ' || normalized_word || ' ' || definition";
+    const search = "lemma || ' ' || display_form || ' ' || meaning";
     return _read(() async {
       final rows = await database
           .customSelect(
-            'SELECT * FROM $table WHERE instr(lower($search), ?) > 0 '
-            '${after == null ? '' : 'AND id > ? '}ORDER BY id LIMIT ?',
+            'SELECT * FROM roots WHERE instr(lower($search), ?) > 0 '
+            '${after == null ? '' : 'AND id > ? '}ORDER BY id ASC LIMIT ?',
             variables: [
               Variable<String>(q),
               if (after != null) Variable<String>(after),
@@ -98,11 +80,64 @@ final class DriftContentRepository
             ],
           )
           .get();
-      final items = rows.take(limit).map((r) => map(r.data));
+      final items = rows.take(limit).map((r) => _mapper.root(r.data));
       return Page(
         items: items,
         nextCursor: rows.length > limit
-            ? _codec.encode(table, q, rows[limit - 1].read<String>('id'))
+            ? _codec.encode('roots', q, rows[limit - 1].read<String>('id'))
+            : null,
+      );
+    });
+  }
+
+  @override
+  Future<Result<Page<Word>>> listWords({
+    String? query,
+    String? cursor,
+    int limit = 30,
+  }) async {
+    if (limit <= 0) {
+      return const Failure(
+        DomainFailure(FailureKind.validation, 'pagination.invalid_limit'),
+      );
+    }
+    final q = (query ?? '').trim().toLowerCase();
+    (String, String)? after;
+    try {
+      after = _codec.decodeComposite(cursor, 'words', q);
+    } on FormatException {
+      return const Failure(
+        DomainFailure(FailureKind.validation, 'pagination.invalid_cursor'),
+      );
+    }
+    const search = "word || ' ' || normalized_word || ' ' || definition";
+    return _read(() async {
+      final rows = await database
+          .customSelect(
+            'SELECT * FROM words WHERE instr(lower($search), ?) > 0 '
+            '${after == null ? '' : 'AND (normalized_word > ? OR (normalized_word = ? AND id > ?)) '}'
+            'ORDER BY normalized_word ASC, id ASC LIMIT ?',
+            variables: [
+              Variable<String>(q),
+              if (after != null) ...[
+                Variable<String>(after.$1),
+                Variable<String>(after.$1),
+                Variable<String>(after.$2),
+              ],
+              Variable<int>(limit + 1),
+            ],
+          )
+          .get();
+      final items = rows.take(limit).map((r) => _mapper.word(r.data));
+      return Page(
+        items: items,
+        nextCursor: rows.length > limit
+            ? _codec.encodeComposite(
+                'words',
+                q,
+                rows[limit - 1].read<String>('normalized_word'),
+                rows[limit - 1].read<String>('id'),
+              )
             : null,
       );
     });

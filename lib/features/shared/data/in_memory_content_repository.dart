@@ -62,18 +62,51 @@ final class InMemoryContentRepository
     String? cursor,
     int limit = 30,
   }) async {
+    if (limit <= 0) {
+      return const Failure(
+        DomainFailure(FailureKind.validation, 'pagination.invalid_limit'),
+      );
+    }
     final q = (query ?? '').trim().toLowerCase();
-    return _page(
-      words.where(
-        (w) => '${w.word} ${w.normalizedWord} ${w.definition}'
-            .toLowerCase()
-            .contains(q),
+    final (String, String)? after;
+    try {
+      after = _codec.decodeComposite(cursor, 'words', q);
+    } on FormatException {
+      return const Failure(
+        DomainFailure(FailureKind.validation, 'pagination.invalid_cursor'),
+      );
+    }
+    final items =
+        words
+            .where(
+              (w) => '${w.word} ${w.normalizedWord} ${w.definition}'
+                  .toLowerCase()
+                  .contains(q),
+            )
+            .where((w) {
+              if (after == null) return true;
+              final byWord = w.normalizedWord.compareTo(after.$1);
+              return byWord > 0 ||
+                  (byWord == 0 && w.id.compareTo(after.$2) > 0);
+            })
+            .toList()
+          ..sort((a, b) {
+            final byWord = a.normalizedWord.compareTo(b.normalizedWord);
+            return byWord != 0 ? byWord : a.id.compareTo(b.id);
+          });
+    final page = items.take(limit).toList();
+    return Success(
+      Page(
+        items: page,
+        nextCursor: items.length > limit
+            ? _codec.encodeComposite(
+                'words',
+                q,
+                page.last.normalizedWord,
+                page.last.id,
+              )
+            : null,
       ),
-      (w) => w.id,
-      'words',
-      q,
-      cursor,
-      limit,
     );
   }
 
