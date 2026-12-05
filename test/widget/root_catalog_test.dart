@@ -95,7 +95,10 @@ void main() {
     };
     await tester.pumpWidget(app(fake, const RootCatalogPage()));
     await tester.pumpAndSettle();
-    await tap(tester, '查看词根 r-42');
+    expect(find.text('词根'), findsOneWidget);
+    expect(find.text('查看词根 r-42'), findsNothing);
+    expect(find.text('›'), findsOneWidget);
+    await tap(tester, '词根 r-42');
     await tester.pumpAndSettle();
     expect(requested, 'r-42');
     expect(find.text('释义待核验：测试释义 r-42'), findsOneWidget);
