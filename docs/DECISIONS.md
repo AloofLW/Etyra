@@ -157,6 +157,16 @@
 - **Tab 2（单词）**：专注离线词典查阅。**移除单词列表页顶部的全局「开始单词学习」按钮**；保留搜索/浏览、单词详情中英释义/构词拆解/反向跳词根、学习状态展示与精准「开始学习此单词」。
 - **Tab 3（设置）**：移除“设置功能尚未接入”空壳占位，实装诚实的 v0.1 设置与信息页：展示本地已导入词库规模（消费 `getCatalogOverviewProvider`）、数据离线保存说明，以及开放许可与来源署名信息（English Wiktionary CC BY-SA 4.0、Open English WordNet CC BY 4.0，落实 ADR-025 署名义务），为 v0.2 记忆模型偏好、离线参数微调与进度备份预留清晰结构。
 
+## ADR-032：v0.2 记忆模型 FSRS-6 引擎选型、依赖锁定与迁移裁定（ET-09A）
+
+状态：接受（用户确认，2026-12-05）。依据 `backend/ET09A_FSRS_EVALUATION.md` 与 `docs/MEMORY_MODEL_SPEC.md` 作出以下裁定：
+
+- **两阶段引擎路线**：
+  - **ET-09B / ET-09C**：选用官方组织维护的纯 Dart 包 **`fsrs: ^2.0.1`**（已解析锁定为 `2.0.1`，MIT 许可，FSRS-6 21 权重，sha256 `b50dbee450a424dbac4fb0f49cae25ff2e4e6d01844caa1ec0c26de5baba8071`）实现 `FsrsEngineAdapter`，零原生构建门槛；`LocalFsrsOptimizerAdapter` 先注入诚实的 `UnavailableFsrsOptimizerAdapter`。
+  - **ET-09D**：引入官方 Rust **`open-spaced-repetition/fsrs-rs`**（BSD-3-Clause）薄 C-FFI + 后台 Isolate 实现本地离线参数优化器（门槛 ≥ 400 条有效跨天复习，附跨引擎测试向量一致性校验）。
+- **模型与数据策略**：v0.2 锁定 **FSRS-6（21 权重）**；保留 v1 `study_logs` 审计不变，v0.2 FSRS 复习统一写入只追加不可变 `review_logs`；本地优化生成更优参数后默认仅作用于后续新复习（不改写历史 `review_logs`，允许后续提供可选的只读重算未来 `due_at` 入口）。
+- **契约与迁移授权**：冻结 `docs/CONTRACTS_V0_2.md`，正式授权对话 03 在 `ET-09B` 中执行 Drift schema `v1 → v2` 增量迁移与 `dart run build_runner build` 代码生成（须通过全量 v1→v2 迁移、回滚与 183+ 全仓回归测试）。
+
 ## 待决问题
 
 - 初始词库具体采用的数据集/页面版本、逐条审核清单及词源复核人。
