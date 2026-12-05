@@ -49,7 +49,11 @@ Repository 是 domain 定义的抽象，返回领域模型或不可变结果，�
   - 会话结束/放弃（`submitAnswer` 末卡、`skipItem` 末卡、`abandonSession`、`abandonStaleSessions`）统一写入 `finished_at = max(now, started_at)`，避免设备时钟回拨导致约束失败。
 - **BE-04（单词 A–Z 稳定分页排序）**：
   - `DriftContentRepository.listWords` 与 `InMemoryContentRepository.listWords` 统一按 `(normalized_word ASC, id ASC)` 稳定升序排序，并通过 `CursorCodec.encodeComposite/decodeComposite`（v2 复合 keyset 令牌）确保相同或相邻 `normalized_word` 及带 `query` 过滤跨页均不漏项、不重复。
-  - v0.2（ET-09A）FSRS 选型评估与契约/迁移草案见 `backend/ET09A_FSRS_EVALUATION.md`（待对话 01 冻结 `docs/CONTRACTS_V0_2.md`）。
+  - v0.2（ET-09A）FSRS 选型评估与契约/迁移草案见 `backend/ET09A_FSRS_EVALUATION.md`（已由 ADR-032 采纳）。
+- **BE-05 / ET-09B（v0.2 记忆模型后端核心，遵循 `docs/CONTRACTS_V0_2.md`）**：
+  - `features/review/domain/`：不可变领域模型与抽象边界（`ReviewRatingMode`、`FsrsRating`、`FsrsMemoryState`、`PlannedCardReason`、`FsrsEngineInfo`、`FsrsParameters`、`FsrsCardState`、`FsrsScheduleOutcome`、`StudyPreferences`、`PlannedStudyItem`、`DailyStudyPlan`、`FsrsEngineAdapter`、`LocalFsrsOptimizerAdapter`、`DailyQueuePlanner`、`DefaultDailyQueuePlanner`、`ReviewRepository`、`StudyPreferencesRepository`），严格零 `package:fsrs` 依赖。
+  - `features/review/data/`：`DartFsrsEngineAdapter`（隔离封装 `package:fsrs` 2.0.1 FSRS-6 21 权重）、`UnavailableFsrsOptimizerAdapter`（`isAvailable = false`, `minimumReviewCount = 400`）、`DriftReviewRepository`（单事务写 `review_logs` + 更新 `learning_states` + Leech 判定/解除 + 同族词错峰 + 默认档案初始化 + 未知版本 fail-closed）、`DriftStudyPreferencesRepository`（白名单读写与范围校验）。
+  - `features/review/application/review_use_cases.dart`：`GetDailyStudyPlan`、`SubmitReviewRating`、`GetReviewCardState`、`GetActiveFsrsProfile`、`GetValidReviewLogCount`、`GetStudyPreferences`、`UpdateStudyPreferences`。
 - 本轮未开放任意 `upsertState`、设置、备份、FSRS 调度和到期列表接口；这些不属于冻结的 v0.1 前端命令。
 
 ## 后续离线导入导出契约规划（未冻结 Dart 签名）
