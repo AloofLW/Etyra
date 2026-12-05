@@ -47,6 +47,9 @@ Repository 是 domain 定义的抽象，返回领域模型或不可变结果，�
   - `features/study/domain/study_models.dart`：`ResumableSession(session, currentCard, completedCount, skippedCount, totalCount)`。
   - `features/study/domain/study_repository.dart`：新增独立接口 `StudySessionRecoveryRepository`（`findResumableSession()`、`abandonStaleSessions({Duration olderThan = const Duration(hours: 24)})`），由 `DriftStudyRepository` 与 `InMemoryStudyRepository` 实现（拆分为独立接口以保持既有 `StudyRepository` 测试装饰器源码兼容）；application 用例为 `features/study/application/study_commands.dart` 中的 `FindResumableSession` 与 `AbandonStaleSessions`。
   - 会话结束/放弃（`submitAnswer` 末卡、`skipItem` 末卡、`abandonSession`、`abandonStaleSessions`）统一写入 `finished_at = max(now, started_at)`，避免设备时钟回拨导致约束失败。
+- **BE-04（单词 A–Z 稳定分页排序）**：
+  - `DriftContentRepository.listWords` 与 `InMemoryContentRepository.listWords` 统一按 `(normalized_word ASC, id ASC)` 稳定升序排序，并通过 `CursorCodec.encodeComposite/decodeComposite`（v2 复合 keyset 令牌）确保相同或相邻 `normalized_word` 及带 `query` 过滤跨页均不漏项、不重复。
+  - v0.2（ET-09A）FSRS 选型评估与契约/迁移草案见 `backend/ET09A_FSRS_EVALUATION.md`（待对话 01 冻结 `docs/CONTRACTS_V0_2.md`）。
 - 本轮未开放任意 `upsertState`、设置、备份、FSRS 调度和到期列表接口；这些不属于冻结的 v0.1 前端命令。
 
 ## 后续离线导入导出契约规划（未冻结 Dart 签名）
