@@ -61,8 +61,8 @@
 | `FE-04` | 对话 02（前端） | `feat/frontend-recovery-wiring`（`/Users/lovmus/Developer/Etyra-fe-recovery-wiring`） | 依赖 `BE-03` 与对话 01 装配的新 provider | 已完成并集成（`7726b9e` 已合入，170/170 全量通过，Drift 警告 0；待 Tab 0 正式切换与真机验收） |
 | `FE-05` | 对话 02（前端） | `feat/frontend-tab0-switch`（已合入并清理 worktree） | 依赖 Pilot 词库启动引导导入 | 已完成并集成（`9cf4cb7` 已合入，171/171 全量通过，Drift 警告 0；待真机验收） |
 | `FE-06` | 对话 02（前端） | `feat/frontend-v01-seed-test`（已合入并清理隐藏 worktree） | 依赖完整 50 词根 + 446 单词引导导入 | 已完成并集成（`1264d77` 已合入，171/171 全量通过，Drift 警告 0；v0.1 代码与词库闭环达成） |
-| `FE-07` | 对话 02（前端） | `feat/frontend-ia-cleanup`（`/Users/lovmus/Developer/.etyra-worktrees/fe-ia-cleanup`） | 遵循 ADR-023、ADR-031；仅消费已有 `getCatalogOverviewProvider`，不改 `lib/app/**` 或后端 | 待用户手动转发任务消息（落地四 Tab 单一职责重构：去掉首页预览工具与重复浏览链接、去掉词根/单词列表页全局学习按钮、实装 v0.1 设置与署名页） |
-| `PM-01` | 对话 01（项目管理） | `feat/app-composition`（主工作树） | 已于 iPhone 16 Pro（iOS 18.3）模拟器完成预览并冻结 ADR-031；待 `FE-07` 合入后再做复测与真机验收 | 进行中（已生成 `FE-07` 转发消息，对话 03 暂无需新任务） |
+| `FE-07` | 对话 02（前端） | `feat/frontend-ia-cleanup`（已合入并清理隐藏 worktree） | 遵循 ADR-023、ADR-031 | 已完成并集成（`0839d22` 已合入，175/175 全量通过，Drift 警告 0；四 Tab 单一职责与设置署名页落地） |
+| `PM-01` | 对话 01（项目管理） | `feat/app-composition`（主工作树） | ADR-031 四 Tab 重构已合入并重新部署至 iPhone 16 Pro 模拟器复测 | 进行中（待用户确认模拟器体验后，推进真机验收与合入 `main` 或启动 v0.2 ET-09A） |
 
 ---
 
