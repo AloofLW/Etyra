@@ -72,7 +72,8 @@ abstract final class FixtureTypography {
           fontWeight: bodyWeight,
         ),
         tabLabelTextStyle: text.tabLabelTextStyle.copyWith(
-          fontWeight: bodyWeight,
+          fontSize: 13,
+          fontWeight: headingWeight,
         ),
       ),
     );
@@ -104,12 +105,18 @@ class FixtureScaffold extends StatelessWidget {
         leading:
             leading ??
             (Navigator.of(context).canPop()
-                ? CupertinoButton(
-                    padding: EdgeInsets.zero,
-                    onPressed: () => Navigator.of(context).pop(),
-                    child: Text(
-                      '返回',
-                      style: TextStyle(color: FixtureTokens.accent(context)),
+                ? Semantics(
+                    button: true,
+                    label: '返回',
+                    child: CupertinoButton(
+                      padding: EdgeInsets.zero,
+                      onPressed: () => Navigator.of(context).pop(),
+                      child: ExcludeSemantics(
+                        child: Text(
+                          '返回',
+                          style: TextStyle(color: FixtureTokens.accent(context)),
+                        ),
+                      ),
                     ),
                   )
                 : null),
@@ -177,11 +184,17 @@ class FixtureAction extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final enabled = onPressed != null;
+    final foreground = primary
+        ? CupertinoColors.white
+        : (enabled
+              ? FixtureTokens.accent(context)
+              : FixtureTokens.secondary(context));
     final child = Text(
       label,
       textAlign: TextAlign.center,
       style: TextStyle(
-        color: primary ? CupertinoColors.white : FixtureTokens.accent(context),
+        color: foreground,
         fontWeight: FixtureTypography.bodyWeight,
       ),
     );
@@ -190,6 +203,7 @@ class FixtureAction extends StatelessWidget {
       child: primary
           ? CupertinoButton(
               color: FixtureTokens.warmAction.resolveFrom(context),
+              disabledColor: CupertinoColors.systemGrey3.resolveFrom(context),
               onPressed: onPressed,
               child: child,
             )
@@ -245,4 +259,64 @@ class FixtureContentNotice extends StatelessWidget {
       fontWeight: FixtureTypography.bodyWeight,
     ),
   );
+}
+
+/// Tappable surface card with native Cupertino press feedback and trailing `›`.
+class CatalogListCard extends StatelessWidget {
+  const CatalogListCard({
+    super.key,
+    required this.semanticsLabel,
+    required this.onTap,
+    required this.child,
+  });
+
+  final String semanticsLabel;
+  final VoidCallback onTap;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final textStyle = FixtureTypography.theme(context).textTheme.textStyle;
+    return Semantics(
+      button: true,
+      label: semanticsLabel,
+      child: CupertinoButton(
+        padding: EdgeInsets.zero,
+        minimumSize: const Size(
+          FixtureTokens.touchTarget,
+          FixtureTokens.touchTarget,
+        ),
+        onPressed: onTap,
+        child: DefaultTextStyle(
+          style: textStyle,
+          child: Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(FixtureTokens.gap),
+            decoration: BoxDecoration(
+              color: FixtureTokens.surface(context),
+              borderRadius: BorderRadius.circular(FixtureTokens.radius),
+            ),
+            child: Row(
+              children: [
+                Expanded(child: child),
+                const SizedBox(width: 12),
+                ExcludeSemantics(
+                  child: Text(
+                    '›',
+                    style: CupertinoTheme.of(context)
+                        .textTheme
+                        .navTitleTextStyle
+                        .copyWith(
+                          color: FixtureTokens.secondary(context),
+                          fontWeight: FixtureTypography.headingWeight,
+                        ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }

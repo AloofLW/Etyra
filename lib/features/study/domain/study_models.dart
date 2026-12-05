@@ -137,3 +137,20 @@ final class SessionSummary {
   final DateTime startedAt;
   final DateTime finishedAt;
 }
+
+/// Read-only snapshot of the most recently active unfinished study session.
+final class ResumableSession {
+  const ResumableSession({
+    required this.session,
+    required this.currentCard,
+    required this.completedCount,
+    required this.skippedCount,
+    required this.totalCount,
+  });
+
+  final StudySession session;
+  final StudyCard currentCard;
+  final int completedCount;
+  final int skippedCount;
+  final int totalCount;
+}

@@ -1,7 +1,9 @@
 import '../../roots/domain/root.dart';
 import '../../roots/domain/root_repository.dart';
 import '../../words/domain/word.dart';
+import '../../words/domain/word_detail.dart';
 import '../../words/domain/word_repository.dart';
+import '../domain/catalog_overview.dart';
 import '../domain/content_types.dart';
 import '../domain/page.dart';
 import '../domain/result.dart';
@@ -9,7 +11,7 @@ import 'cursor_codec.dart';
 
 /// Explicitly ephemeral fake for presentation development. No built-in content.
 final class InMemoryContentRepository
-    implements RootRepository, WordRepository {
+    implements RootRepository, WordRepository, CatalogOverviewRepository {
   InMemoryContentRepository({
     Iterable<Root> roots = const [],
     Iterable<Affix> affixes = const [],
@@ -27,6 +29,11 @@ final class InMemoryContentRepository
   final List<WordComponent> components;
   final List<ExampleSentence> examples;
   static const _codec = CursorCodec();
+
+  @override
+  Future<Result<CatalogOverview>> getCatalogOverview() async => Success(
+    CatalogOverview(rootCount: roots.length, wordCount: words.length),
+  );
 
   @override
   Future<Result<Page<Root>>> listRoots({
@@ -55,18 +62,51 @@ final class InMemoryContentRepository
     String? cursor,
     int limit = 30,
   }) async {
+    if (limit <= 0) {
+      return const Failure(
+        DomainFailure(FailureKind.validation, 'pagination.invalid_limit'),
+      );
+    }
     final q = (query ?? '').trim().toLowerCase();
-    return _page(
-      words.where(
-        (w) => '${w.word} ${w.normalizedWord} ${w.definition}'
-            .toLowerCase()
-            .contains(q),
+    final (String, String)? after;
+    try {
+      after = _codec.decodeComposite(cursor, 'words', q);
+    } on FormatException {
+      return const Failure(
+        DomainFailure(FailureKind.validation, 'pagination.invalid_cursor'),
+      );
+    }
+    final items =
+        words
+            .where(
+              (w) => '${w.word} ${w.normalizedWord} ${w.definition}'
+                  .toLowerCase()
+                  .contains(q),
+            )
+            .where((w) {
+              if (after == null) return true;
+              final byWord = w.normalizedWord.compareTo(after.$1);
+              return byWord > 0 ||
+                  (byWord == 0 && w.id.compareTo(after.$2) > 0);
+            })
+            .toList()
+          ..sort((a, b) {
+            final byWord = a.normalizedWord.compareTo(b.normalizedWord);
+            return byWord != 0 ? byWord : a.id.compareTo(b.id);
+          });
+    final page = items.take(limit).toList();
+    return Success(
+      Page(
+        items: page,
+        nextCursor: items.length > limit
+            ? _codec.encodeComposite(
+                'words',
+                q,
+                page.last.normalizedWord,
+                page.last.id,
+              )
+            : null,
       ),
-      (w) => w.id,
-      'words',
-      q,
-      cursor,
-      limit,
     );
   }
 
@@ -145,6 +185,52 @@ final class InMemoryContentRepository
     return matches.isEmpty
         ? const Failure(DomainFailure(FailureKind.notFound, 'word.not_found'))
         : Success(matches.first);
+  }
+
+  @override
+  Future<Result<WordDetail>> getWordDetail(String id) async {
+    final matches = words.where((word) => word.id == id);
+    if (matches.isEmpty) {
+      return const Failure(
+        DomainFailure(FailureKind.notFound, 'word.not_found'),
+      );
+    }
+    final related =
+        components.where((component) => component.wordId == id).toList()
+          ..sort((a, b) {
+            final type = a.componentType.name.compareTo(b.componentType.name);
+            if (type != 0) return type;
+            final component = a.componentId.compareTo(b.componentId);
+            return component != 0
+                ? component
+                : a.role.name.compareTo(b.role.name);
+          });
+    final rootIds = related
+        .where((c) => c.componentType == ComponentType.root)
+        .map((c) => c.componentId)
+        .toSet();
+    final affixIds = related
+        .where((c) => c.componentType == ComponentType.affix)
+        .map((c) => c.componentId)
+        .toSet();
+    final relatedRoots =
+        roots.where((root) => rootIds.contains(root.id)).toList()
+          ..sort((a, b) => a.id.compareTo(b.id));
+    final relatedAffixes =
+        affixes.where((affix) => affixIds.contains(affix.id)).toList()
+          ..sort((a, b) => a.id.compareTo(b.id));
+    final relatedExamples =
+        examples.where((example) => example.wordId == id).toList()
+          ..sort((a, b) => a.id.compareTo(b.id));
+    return Success(
+      WordDetail(
+        word: matches.first,
+        roots: relatedRoots,
+        affixes: relatedAffixes,
+        components: related,
+        examples: relatedExamples,
+      ),
+    );
   }
 
   @override

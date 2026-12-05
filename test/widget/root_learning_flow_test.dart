@@ -1,10 +1,16 @@
 import 'package:etyra/app/etyra_app.dart';
+import 'package:etyra/app/composition/providers.dart';
 import 'package:etyra/features/roots/presentation/fixtures/root_learning_fixture.dart';
 import 'package:etyra/features/roots/presentation/root_learning_pages.dart';
 import 'package:etyra/features/roots/presentation/widgets/fixture_widgets.dart';
 import 'package:etyra/features/study/presentation/fixture_study_page.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../support/fake_roots.dart';
+import '../support/fake_words.dart';
+import 'support/drift_widget_test_support.dart';
 
 Future<void> tapText(WidgetTester tester, String text) async {
   final target = find.text(text);
@@ -31,7 +37,14 @@ void main() {
   });
 
   testWidgets('应用入口可进入词根列表、详情和学习', (tester) async {
-    await tester.pumpWidget(const EtyraApp());
+    final database = openWidgetTestMemoryDatabase();
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [appDatabaseProvider.overrideWithValue(database)],
+        child: const EtyraApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
     expect(find.text('从词根开始，\n理解单词。'), findsOneWidget);
     await tapText(tester, '浏览演示词根  ›');
     await tester.pumpAndSettle();
@@ -46,8 +59,16 @@ void main() {
     expect(find.text('回忆提示占位 1'), findsOneWidget);
   });
 
-  testWidgets('主要动作进入演示详情，预览工具独立可用', (tester) async {
-    await tester.pumpWidget(const EtyraApp());
+  testWidgets('主要动作进入演示详情，正式首屏不暴露预览工具', (tester) async {
+    final database = openWidgetTestMemoryDatabase();
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [appDatabaseProvider.overrideWithValue(database)],
+        child: const EtyraApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('预览工具'), findsNothing);
     await tapText(tester, '开始学习演示');
     await tester.pumpAndSettle();
     expect(find.text('词根示例 A'), findsOneWidget);
@@ -55,31 +76,47 @@ void main() {
     expect(find.byType(CupertinoNavigationBarBackButton), findsNothing);
     await tapText(tester, '返回');
     await tester.pumpAndSettle();
-    await tapText(tester, '预览工具');
-    await tester.pumpAndSettle();
-    expect(find.text('模拟首次提交失败'), findsOneWidget);
-    expect(find.text('查看列表'), findsWidgets);
+    expect(find.text('开始学习演示'), findsOneWidget);
   });
 
   testWidgets('四个底部入口可访问，未接入页面明确提示', (tester) async {
-    await tester.pumpWidget(const EtyraApp());
+    final database = openWidgetTestMemoryDatabase();
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          appDatabaseProvider.overrideWithValue(database),
+          rootRepositoryProvider.overrideWithValue(FakeRoots()),
+          wordRepositoryProvider.overrideWithValue(FakeWords()),
+        ],
+        child: const EtyraApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
     expect(find.byType(CupertinoTabBar), findsOneWidget);
-    for (final (label, message) in [('单词', '单词浏览尚未接入。'), ('设置', '设置功能尚未接入。')]) {
-      await tester.tap(find.text(label).last);
-      await tester.pumpAndSettle();
-      expect(find.text(message), findsOneWidget);
-      expect(find.text('演示内容 · 未接入真实词库，学习记录不会保存。'), findsOneWidget);
-    }
+    await tester.tap(find.text('单词').last);
+    await tester.pumpAndSettle();
+    expect(find.text('暂无单词内容'), findsOneWidget);
+    await tester.tap(find.text('设置').last);
+    await tester.pumpAndSettle();
+    expect(find.text('本地词库尚未导入。'), findsOneWidget);
+    expect(find.text('所有词库与学习记录仅保存在本机，无需联网或账号。'), findsOneWidget);
     await tester.tap(find.text('词根').last);
     await tester.pumpAndSettle();
-    expect(find.text('查看词根示例 A'), findsOneWidget);
+    expect(find.text('暂无词根内容'), findsOneWidget);
     await tester.tap(find.text('学习').last);
     await tester.pumpAndSettle();
     expect(find.text('开始学习演示'), findsOneWidget);
   });
 
   testWidgets('词根详情使用暖色按钮和文字返回', (tester) async {
-    await tester.pumpWidget(const EtyraApp());
+    final database = openWidgetTestMemoryDatabase();
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [appDatabaseProvider.overrideWithValue(database)],
+        child: const EtyraApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
     await tapText(tester, '开始学习演示');
     await tester.pumpAndSettle();
     expect(find.text('返回'), findsOneWidget);
@@ -241,7 +278,14 @@ void main() {
   });
 
   testWidgets('总结页提供文字返回并回到词根详情', (tester) async {
-    await tester.pumpWidget(const EtyraApp());
+    final database = openWidgetTestMemoryDatabase();
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [appDatabaseProvider.overrideWithValue(database)],
+        child: const EtyraApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
     await tapText(tester, '开始学习演示');
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(find.text('开始词根学习'), 300);

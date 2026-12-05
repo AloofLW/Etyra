@@ -61,6 +61,19 @@ ExampleSentence {
   List<SourceRef> sources
 }
 
+WordDetail {
+  Word word
+  List<Root> roots
+  List<Affix> affixes
+  List<WordComponent> components
+  List<ExampleSentence> examples
+}
+
+CatalogOverview {
+  int rootCount
+  int wordCount
+}
+
 SourceRef {
   String id
   String title
@@ -91,6 +104,8 @@ SourceRef {
 持久化枚举使用稳定字符串值；遇到未来未知值时映射为 `unknown` 或安全降级，不能导致数据库读取失败。未经验证或有争议的词源不能在 UI 中显示为确定事实。
 
 `SourceRef` 保存可追溯出处和许可/署名信息。词条没有来源时必须保持 `unverified`；导入审核需能判断来源是否允许复制内容、改编或再分发。
+
+`WordDetail` 是只读聚合：单词存在但没有构词关系或例句时，相关集合为空；单词 ID 不存在时，`getWordDetail` 返回 `NotFound`。`components` 保留构词关系的类型、角色、置信度和来源，`roots`/`affixes` 提供关联实体。前端不得仅凭词形相似推断构词关系或词源。
 
 ## 学习模型
 
@@ -156,6 +171,14 @@ SessionSummary {
   DateTime startedAt
   DateTime finishedAt
 }
+
+ResumableSession {
+  StudySession session
+  StudyCard currentCard
+  int completedCount
+  int skippedCount
+  int totalCount
+}
 ```
 
 v0.1 的 `AnswerRating` 只表达本次学习反馈，不声称是 FSRS 调度结果。FSRS 相关状态由后端预留，不进入前端模型。
@@ -171,14 +194,24 @@ Session 在最后一张卡片被答题或跳过时自动完成。`finishSession`
 ```text
 listRoots(query, cursor, limit) -> Page<Root>
 getRootDetail(rootId) -> RootDetail
+getWordDetail(wordId) -> WordDetail
+getCatalogOverview() -> CatalogOverview
 startStudySession(mode, contentIds?) -> StudySessionStart
 submitAnswer(input) -> AnswerResult
 skipItem(sessionId, itemId) -> AnswerResult
 finishSession(sessionId) -> SessionSummary
 abandonSession(sessionId) -> SessionSummary
+findResumableSession() -> ResumableSession?
+abandonStaleSessions(olderThan = 24h) -> int
 ```
 
+`CatalogOverview` 为只读词库计数聚合（`rootCount`、`wordCount` 均 ≥ 0），用于首屏探测本地词库状态而不依赖分页查询。
+
+`ResumableSession` 表示最近一次活动最新的未完成 `active` 会话及其当前卡片快照；无未完成会话时 `findResumableSession()` 返回 `Success(null)`。`abandonStaleSessions(olderThan)` 在单事务内将超过 `olderThan`（默认 24 小时，按最近答题时间或 `startedAt` 计算）的 `active` 会话幂等标记为 `abandoned`，保留已写入事件与学习状态，返回本次放弃的会话数。为防止设备时钟回拨导致无法完成或放弃会话，结束/放弃时刻取 `max(now, startedAt)`。详见 ADR-029。
+
 `RootDetail` 包含一个 `Root`、关联的 `Affix`、`Word`、`WordComponent` 和 `ExampleSentence` 只读集合。筛选后没有学习项时，`StudySessionStart.session` 与 `firstCard` 均为 null，`totalCount` 为 0；不创建可提交的 session。
+
+`WordDetail` 包含一个 `Word`、关联的 `Root`/`Affix`、`WordComponent` 和 `ExampleSentence` 只读集合；构词关系与例句可为空。v0.1 不提供发音播放能力；`pronunciationRef` 仅为预留引用。
 
 ## 状态语义
 

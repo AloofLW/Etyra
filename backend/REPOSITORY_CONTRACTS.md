@@ -5,7 +5,7 @@ Repository 是 domain 定义的抽象，返回领域模型或不可变结果，�
 ## 最小接口意图
 
 - `RootRepository`: `listRoots(query, cursor)`、`getRoot(id)`、`getRelatedWords(rootId)`。
-- `WordRepository`: `getWord(id)`、`listWords(filter, cursor)`、`getExamples(wordId)`。
+- `WordRepository`: `getWord(id)`、`getWordDetail(id)`、`listWords(filter, cursor)`、`getExamples(wordId)`。
 - `StudyRepository`: `createSession(mode)`、`nextItem(sessionId)`、`recordAnswer(input)`、`skipItem(sessionId, itemId)`、`finishSession(sessionId)`、`abandonSession(sessionId)`。
 - `LearningStateRepository`: `getState(contentId)`、`upsertState(state)`、`listDueStates(asOf)`。
 - `SettingsRepository`: `read(key)`、`write(key, value)`、`exportData()`、`importData(payload)`。
@@ -33,13 +33,32 @@ Repository 是 domain 定义的抽象，返回领域模型或不可变结果，�
 以上“最小接口意图”为早期规划；本轮以 `docs/CONTRACTS_V0_1.md` 的命令命名为准，不为旧命名增加重复接口。
 
 - `features/roots/domain/root_repository.dart`：`listRoots({query, cursor, limit = 30})`、`getRootDetail(rootId)`。
-- `features/words/domain/word_repository.dart`：`getWord(id)`、`listWords({query, cursor, limit = 30})`、`getExamples(wordId)`。
+- `features/words/domain/word_repository.dart`：`getWord(id)`、`getWordDetail(id)`、`listWords({query, cursor, limit = 30})`、`getExamples(wordId)`；详情返回 `WordDetail(word, roots, affixes, components, examples)`。
 - `features/study/domain/study_repository.dart`：`startStudySession(mode, {contentIds})`、`submitAnswer(input)`、`skipItem(sessionId, itemId)`、`finishSession(sessionId)`、`abandonSession(sessionId)`；只读 `LearningStateRepository.getState(contentType, contentId)` 使用复合身份避免 root/word ID 冲突。
 - 所有异步返回 `Future<Result<T>>`。`Success<T>.value` 表示成功；`Failure<T>.error` 包含 `FailureKind` 和稳定 `messageKey`，不包含 SQL 文本或原始异常。错误类别采用 Dart lowerCamelCase：`notFound/validation/storage/conflict/unsupported`。
 - `features/shared/domain/page.dart`：`items` 防御性复制并不可修改，`nextCursor` 不透明；`isFromCache` 在本地事实来源和 fake 中均为 false。
-- `application/` 提供 `ListRoots`、`GetRootDetail`、`GetWord`、`ListWords`、`GetExamples`、`StartStudySession`、`SubmitAnswer`、`SkipItem`、`FinishSession`、`AbandonSession`、`GetLearningState`，通过 `call` 调用。
+- `application/` 提供 `ListRoots`、`GetRootDetail`、`GetWord`、`GetWordDetail`、`ListWords`、`GetExamples`、`StartStudySession`、`SubmitAnswer`、`SkipItem`、`FinishSession`、`AbandonSession`、`GetLearningState`，通过 `call` 调用。
 - 前端开发可注入 `InMemoryContentRepository` 和 `InMemoryStudyRepository`。它们不含默认词条，数据重启即丢失；不得当作真实持久化。fake 对不存在的显式 ID 返回 NotFound，对重复/非当前卡片提交返回 Conflict；跳过不增加 studyCount。
 - fake 在最后一次处理卡片时结束 session；`finishSession` 可重复读取已完成总结，未完成时返回 Conflict；重复 abandon 保留首次结束时间，已完成 session 不能再 abandon。此行为已由 ADR-015 接受。
 - `DriftContentRepository` 提供读取实现；`DriftLearningStateRepository` 提供只读状态映射。`DriftStudyRepository` 使用现有 v1 Schema：开始会话在事务中持久化有序卡片快照；答题或跳过在同一事务内写日志、计数和结束状态，非跳过答题同步学习状态。重复/乱序提交返回 Conflict；SQLite 暂时锁定时有限重试整个事务，超过重试上限返回 Storage。
-- 学习阶段按 ADR-014，完成/放弃按 ADR-015；未知已存学习阶段或会话/内容枚举返回 Unsupported 并保留原值。v0.1 写入不触及 FSRS 字段或到期时间。现有消费契约没有按 session ID 恢复当前卡片的查询方法；重启后已有会话与卡片快照保留，但跨重启恢复 UI 需要单独确定契约。
+- 学习阶段按 ADR-014，完成/放弃按 ADR-015；未知已存学习阶段或会话/内容枚举返回 Unsupported 并保留原值。v0.1 写入不触及 FSRS 字段或到期时间。
+- **BE-03（ADR-029 落地）**：
+  - `features/shared/domain/catalog_overview.dart`：`CatalogOverview(rootCount, wordCount)` 与独立只读接口 `CatalogOverviewRepository.getCatalogOverview()`，由 `DriftContentRepository`（单条 SQL `COUNT(*)` 聚合）与 `InMemoryContentRepository` 实现；application 用例为 `features/shared/application/get_catalog_overview.dart` 中的 `GetCatalogOverview`。
+  - `features/study/domain/study_models.dart`：`ResumableSession(session, currentCard, completedCount, skippedCount, totalCount)`。
+  - `features/study/domain/study_repository.dart`：新增独立接口 `StudySessionRecoveryRepository`（`findResumableSession()`、`abandonStaleSessions({Duration olderThan = const Duration(hours: 24)})`），由 `DriftStudyRepository` 与 `InMemoryStudyRepository` 实现（拆分为独立接口以保持既有 `StudyRepository` 测试装饰器源码兼容）；application 用例为 `features/study/application/study_commands.dart` 中的 `FindResumableSession` 与 `AbandonStaleSessions`。
+  - 会话结束/放弃（`submitAnswer` 末卡、`skipItem` 末卡、`abandonSession`、`abandonStaleSessions`）统一写入 `finished_at = max(now, started_at)`，避免设备时钟回拨导致约束失败。
+- **BE-04（单词 A–Z 稳定分页排序）**：
+  - `DriftContentRepository.listWords` 与 `InMemoryContentRepository.listWords` 统一按 `(normalized_word ASC, id ASC)` 稳定升序排序，并通过 `CursorCodec.encodeComposite/decodeComposite`（v2 复合 keyset 令牌）确保相同或相邻 `normalized_word` 及带 `query` 过滤跨页均不漏项、不重复。
+  - v0.2（ET-09A）FSRS 选型评估与契约/迁移草案见 `backend/ET09A_FSRS_EVALUATION.md`（待对话 01 冻结 `docs/CONTRACTS_V0_2.md`）。
 - 本轮未开放任意 `upsertState`、设置、备份、FSRS 调度和到期列表接口；这些不属于冻结的 v0.1 前端命令。
+
+## 后续离线导入导出契约规划（未冻结 Dart 签名）
+
+具体类型在 v0.2/v1.0 开工前分别补入共享消费契约；以下只冻结职责边界和语义：
+
+- v0.2 `ProgressBackupService`：`exportProgress(destination)` 生成用户显式保存的版本化备份；`inspectProgressBackup(source)` 只读解析并返回兼容性、日期、记录数、缺失内容和冲突摘要；`importProgressBackup(source, previewToken)` 仅应用已预检的同一文件，并返回 inserted/skipped/restored counts。
+- v0.2 导入默认为幂等合并，不开放全量替换。preview token 必须绑定文件摘要，避免确认另一份文件；摘要失效或文件变化须重新预检。前端消费 `BackupPreview` 和 `ImportSummary`，不读取 payload DTO。
+- v1.0 `VocabularyPackageService`：`inspectPackage(source)` 返回 manifest、来源/许可状态、兼容性及新增/修改/退役计数；`applyPackage(source, previewToken)` 在确认后原子应用并返回导入结果。内容 Repository 仍提供只读查询；导入写入专用 application 命令，不开放任意 UI upsert。
+- 文件解析/编码、摘要算法和 package DTO 属 data 层；事务/导入收据属 database/data；状态和展示模型属 domain/application；文件选择器、预览和确认 UI 属 presentation。
+- `unsupported`、`validation`、`conflict`、`storage` 错误通过现有 Result 错误边界映射；损坏文件/格式错误不得泄露底层解析异常或 SQL。
+- 不执行部分导入。词库导入只能更改内容包拥有的内容记录；进度备份导入只能更改用户数据范围。

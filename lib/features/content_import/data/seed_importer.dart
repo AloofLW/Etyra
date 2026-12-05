@@ -7,6 +7,7 @@ import '../../shared/domain/content_types.dart';
 import '../../shared/domain/result.dart';
 import '../../shared/domain/source_ref.dart';
 import 'seed_package.dart';
+import 'seed_package_loader.dart';
 
 /// Additive-only v1 importer. Changed content under an existing stable ID is
 /// rejected until an audited content-upgrade policy is agreed. Never REPLACE,
@@ -170,24 +171,29 @@ final class SeedImporter {
       return invalid('seed.invalid_or_duplicate_id');
     }
     final sourcesById = <String, String>{};
-    bool validSources(List<SourceRef> sources) {
-      if (sources.isEmpty) return false;
+    DomainFailure? validateSources(List<SourceRef> sources) {
+      if (sources.isEmpty) return invalid('seed.source_or_license_missing');
       for (final source in sources) {
+        final licenseName = (source.licenseName ?? '').trim();
         if (source.id.trim().isEmpty ||
             source.title.trim().isEmpty ||
             ((source.url ?? '').trim().isEmpty &&
                 (source.locator ?? '').trim().isEmpty) ||
-            (source.licenseName ?? '').trim().isEmpty) {
-          return false;
+            licenseName.isEmpty) {
+          return invalid('seed.source_or_license_missing');
+        }
+        if (SeedPackageLoader.requiresAttribution(licenseName) &&
+            (source.attributionText ?? '').trim().isEmpty) {
+          return invalid('seed.attribution_required');
         }
         final serialized = jsonEncode(_mapper.sourceToJson(source));
         if (sourcesById.containsKey(source.id) &&
             sourcesById[source.id] != serialized) {
-          return false;
+          return invalid('seed.source_or_license_missing');
         }
         sourcesById[source.id] = serialized;
       }
-      return true;
+      return null;
     }
 
     for (final sources in [
@@ -197,8 +203,9 @@ final class SeedImporter {
       ...package.components.map((c) => c.sources),
       ...package.examples.map((e) => e.sources),
     ]) {
-      if (!validSources(sources)) {
-        return invalid('seed.source_or_license_missing');
+      final failure = validateSources(sources);
+      if (failure != null) {
+        return failure;
       }
     }
     if (package.roots.any(
