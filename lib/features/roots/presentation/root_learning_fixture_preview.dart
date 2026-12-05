@@ -1,13 +1,12 @@
 import 'package:flutter/cupertino.dart';
 
+import '../../settings/presentation/settings_page.dart';
 import '../../words/presentation/word_catalog_page.dart';
-import 'fixtures/root_learning_fixture.dart';
 import 'learner_home_view.dart';
 import 'root_catalog_page.dart';
-import 'root_learning_pages.dart';
 import 'widgets/fixture_widgets.dart';
 
-/// Learner-facing entry point; the preview tools remain available separately.
+/// Learner-facing entry point with four single-responsibility tabs (ADR-031).
 class RootLearningFixturePreview extends StatelessWidget {
   const RootLearningFixturePreview({super.key});
 
@@ -43,17 +42,10 @@ class RootLearningFixturePreview extends StatelessWidget {
           ],
         ),
         tabBuilder: (context, index) => switch (index) {
-          0 => CatalogHomePage(
-            onOpenPreviewTools: () => Navigator.of(context).push<void>(
-              FixturePageRoute<void>(
-                context: context,
-                builder: (_) => const _PreviewToolsPage(),
-              ),
-            ),
-          ),
+          0 => const CatalogHomePage(),
           1 => const RootCatalogPage(),
           2 => const WordCatalogPage(),
-          _ => const _UnavailablePage(title: '设置', message: '设置功能尚未接入。'),
+          _ => const SettingsPage(),
         },
       ),
     );
@@ -148,114 +140,4 @@ class _TabIconPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant _TabIconPainter oldDelegate) =>
       oldDelegate.symbol != symbol || oldDelegate.color != color;
-}
-
-class _UnavailablePage extends StatelessWidget {
-  const _UnavailablePage({required this.title, required this.message});
-  final String title;
-  final String message;
-
-  @override
-  Widget build(BuildContext context) => FixtureScaffold(
-    title: title,
-    children: [
-      FixturePanel(
-        children: [
-          FixtureHeading(title),
-          Text(message),
-          Text(
-            '词根、单词与学习记录均保存在本地设备。',
-            style: TextStyle(color: FixtureTokens.secondary(context)),
-          ),
-        ],
-      ),
-    ],
-  );
-}
-
-class _PreviewToolsPage extends StatefulWidget {
-  const _PreviewToolsPage();
-
-  @override
-  State<_PreviewToolsPage> createState() => _PreviewToolsPageState();
-}
-
-class _PreviewToolsPageState extends State<_PreviewToolsPage> {
-  bool failNextWrite = false;
-
-  @override
-  Widget build(BuildContext context) => FixtureScaffold(
-    title: '预览工具',
-    children: [
-      const Text('演示不同页面状态；重新加载后显示演示内容。'),
-      CupertinoListSection.insetGrouped(
-        margin: EdgeInsets.zero,
-        children: [
-          CupertinoListTile(
-            title: const Text('模拟首次提交失败'),
-            trailing: Semantics(
-              label: '模拟首次提交失败',
-              child: CupertinoSwitch(
-                value: failNextWrite,
-                activeTrackColor: FixtureTokens.warmAction.resolveFrom(context),
-                onChanged: (value) => setState(() => failNextWrite = value),
-              ),
-            ),
-          ),
-        ],
-      ),
-      for (final phase in FixturePhase.values)
-        FixturePanel(
-          children: [
-            FixtureHeading(_phaseLabel(phase)),
-            Wrap(
-              spacing: 12,
-              children: [
-                CupertinoButton(
-                  padding: EdgeInsets.zero,
-                  onPressed: () => Navigator.of(context).push<void>(
-                    FixturePageRoute<void>(
-                      context: context,
-                      builder: (_) => RootFixtureListPage(
-                        initialPhase: phase,
-                        failNextWrite: failNextWrite,
-                      ),
-                    ),
-                  ),
-                  child: Text(
-                    '查看列表',
-                    style: TextStyle(color: FixtureTokens.accent(context)),
-                  ),
-                ),
-                CupertinoButton(
-                  padding: EdgeInsets.zero,
-                  onPressed: () => Navigator.of(context).push<void>(
-                    FixturePageRoute<void>(
-                      context: context,
-                      builder: (_) => RootFixtureDetailPage(
-                        root: RootLearningFixture.samples.first,
-                        initialPhase: phase,
-                        failNextWrite: failNextWrite,
-                      ),
-                    ),
-                  ),
-                  child: Text(
-                    '查看详情',
-                    style: TextStyle(color: FixtureTokens.accent(context)),
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ),
-    ],
-  );
-
-  String _phaseLabel(FixturePhase phase) => switch (phase) {
-    FixturePhase.initial => '尚未加载',
-    FixturePhase.loading => '加载中',
-    FixturePhase.data => '正常内容',
-    FixturePhase.empty => '暂无内容',
-    FixturePhase.error => '加载失败',
-  };
 }

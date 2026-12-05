@@ -7,9 +7,7 @@ import '../../shared/domain/result.dart';
 import '../../study/domain/study_models.dart';
 import '../../study/presentation/resumable_session_prompt.dart';
 import '../../study/presentation/study_session_page.dart';
-import '../../words/presentation/word_catalog_page.dart';
 import 'fixtures/root_learning_fixture.dart';
-import 'root_catalog_page.dart';
 import 'root_learning_pages.dart';
 import 'widgets/fixture_widgets.dart';
 
@@ -27,10 +25,13 @@ final class HomeCatalogEmpty extends HomeCatalogState {
 }
 
 final class HomeCatalogReady extends HomeCatalogState {
-  const HomeCatalogReady({required this.hasRoots, required this.hasWords});
+  const HomeCatalogReady({required this.rootCount, required this.wordCount});
 
-  final bool hasRoots;
-  final bool hasWords;
+  final int rootCount;
+  final int wordCount;
+
+  bool get hasRoots => rootCount > 0;
+  bool get hasWords => wordCount > 0;
 }
 
 final class HomeCatalogError extends HomeCatalogState {
@@ -50,9 +51,6 @@ class LearnerHomeView extends StatelessWidget {
     this.onResumeSession,
     this.onAbandonAndRestartSession,
     this.onStudyReturned,
-    this.onBrowseRoots,
-    this.onBrowseWords,
-    this.onOpenPreviewTools,
   });
 
   final HomeCatalogState state;
@@ -63,9 +61,6 @@ class LearnerHomeView extends StatelessWidget {
   final VoidCallback? onResumeSession;
   final VoidCallback? onAbandonAndRestartSession;
   final VoidCallback? onStudyReturned;
-  final VoidCallback? onBrowseRoots;
-  final VoidCallback? onBrowseWords;
-  final VoidCallback? onOpenPreviewTools;
 
   @override
   Widget build(BuildContext context) {
@@ -79,16 +74,6 @@ class LearnerHomeView extends StatelessWidget {
           backgroundColor: FixtureTokens.background(context),
           automaticallyImplyLeading: false,
           middle: const Text('Etyra'),
-          trailing: onOpenPreviewTools != null
-              ? CupertinoButton(
-                  padding: EdgeInsets.zero,
-                  onPressed: onOpenPreviewTools,
-                  child: Text(
-                    '预览工具',
-                    style: TextStyle(color: FixtureTokens.accent(context)),
-                  ),
-                )
-              : null,
         ),
         child: SafeArea(
           child: ListView(
@@ -201,7 +186,7 @@ class LearnerHomeView extends StatelessWidget {
         ),
       ),
     ],
-    HomeCatalogReady(:final hasRoots, :final hasWords) => [
+    HomeCatalogReady(:final rootCount, :final wordCount) => [
       if (resumableSession != null) ...[
         ResumableSessionPrompt(
           mode: resumableSession!.session.mode,
@@ -218,7 +203,7 @@ class LearnerHomeView extends StatelessWidget {
         ),
         const SizedBox(height: 20),
       ],
-      if (hasRoots)
+      if (rootCount > 0)
         FixtureAction(
           label: '开始词根学习',
           primary: true,
@@ -236,11 +221,11 @@ class LearnerHomeView extends StatelessWidget {
             onStudyReturned?.call();
           },
         ),
-      if (hasRoots && hasWords) const SizedBox(height: 12),
-      if (hasWords)
+      if (rootCount > 0 && wordCount > 0) const SizedBox(height: 12),
+      if (wordCount > 0)
         FixtureAction(
           label: '开始单词学习',
-          primary: !hasRoots,
+          primary: rootCount == 0,
           onPressed: () async {
             await Navigator.of(context).push<bool>(
               FixturePageRoute<bool>(
@@ -257,50 +242,11 @@ class LearnerHomeView extends StatelessWidget {
         ),
       const SizedBox(height: 16),
       Text(
-        '本地词库已就绪 · 学习记录保存在本机。',
+        '本地词库已就绪 · $rootCount 个词根 · $wordCount 个单词 · 学习记录保存在本机。',
         style: text.textStyle.copyWith(
           color: FixtureTokens.secondary(context),
           height: 1.4,
         ),
-      ),
-      const SizedBox(height: 12),
-      Wrap(
-        spacing: 20,
-        runSpacing: 8,
-        children: [
-          if (hasRoots)
-            CupertinoButton(
-              padding: EdgeInsets.zero,
-              onPressed:
-                  onBrowseRoots ??
-                  () => Navigator.of(context).push<void>(
-                    FixturePageRoute<void>(
-                      context: context,
-                      builder: (_) => const RootCatalogPage(),
-                    ),
-                  ),
-              child: Text(
-                '浏览词根  ›',
-                style: TextStyle(color: FixtureTokens.accent(context)),
-              ),
-            ),
-          if (hasWords)
-            CupertinoButton(
-              padding: EdgeInsets.zero,
-              onPressed:
-                  onBrowseWords ??
-                  () => Navigator.of(context).push<void>(
-                    FixturePageRoute<void>(
-                      context: context,
-                      builder: (_) => const WordCatalogPage(),
-                    ),
-                  ),
-              child: Text(
-                '浏览单词  ›',
-                style: TextStyle(color: FixtureTokens.accent(context)),
-              ),
-            ),
-        ],
       ),
     ],
   };
@@ -310,16 +256,7 @@ class LearnerHomeView extends StatelessWidget {
 /// `abandonStaleSessionsProvider`, `getCatalogOverviewProvider`, and
 /// `findResumableSessionProvider`.
 class CatalogHomePage extends ConsumerStatefulWidget {
-  const CatalogHomePage({
-    super.key,
-    this.onBrowseRoots,
-    this.onBrowseWords,
-    this.onOpenPreviewTools,
-  });
-
-  final VoidCallback? onBrowseRoots;
-  final VoidCallback? onBrowseWords;
-  final VoidCallback? onOpenPreviewTools;
+  const CatalogHomePage({super.key});
 
   @override
   ConsumerState<CatalogHomePage> createState() => _CatalogHomePageState();
@@ -375,8 +312,8 @@ class _CatalogHomePageState extends ConsumerState<CatalogHomePage> {
           setState(() {
             _state = hasContent
                 ? HomeCatalogReady(
-                    hasRoots: value.rootCount > 0,
-                    hasWords: value.wordCount > 0,
+                    rootCount: value.rootCount,
+                    wordCount: value.wordCount,
                   )
                 : const HomeCatalogEmpty();
             _resumableSession = switch (resumableResult) {
@@ -471,8 +408,5 @@ class _CatalogHomePageState extends ConsumerState<CatalogHomePage> {
     onResumeSession: _resumeSession,
     onAbandonAndRestartSession: _abandonAndRestartSession,
     onStudyReturned: _loadHomeState,
-    onBrowseRoots: widget.onBrowseRoots,
-    onBrowseWords: widget.onBrowseWords,
-    onOpenPreviewTools: widget.onOpenPreviewTools,
   );
 }

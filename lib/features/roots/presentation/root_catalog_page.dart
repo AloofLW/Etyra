@@ -109,20 +109,6 @@ class _RootCatalogPageState extends ConsumerState<RootCatalogPage> {
     }
     return [
       const FixtureHeading('词根'),
-      FixtureAction(
-        label: '开始词根学习',
-        primary: true,
-        onPressed: () => Navigator.of(context).push<void>(
-          FixturePageRoute<void>(
-            context: context,
-            builder: (_) => const StudySessionPage(
-              mode: StudyMode.roots,
-              title: '词根学习',
-              contextLabel: '全部词根',
-            ),
-          ),
-        ),
-      ),
       for (final root in roots)
         FixturePanel(
           children: [
