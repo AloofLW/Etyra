@@ -110,20 +110,6 @@ class _WordCatalogPageState extends ConsumerState<WordCatalogPage> {
     }
     return [
       const FixtureHeading('单词'),
-      FixtureAction(
-        label: '开始单词学习',
-        primary: true,
-        onPressed: () => Navigator.of(context).push<void>(
-          FixturePageRoute<void>(
-            context: context,
-            builder: (_) => const StudySessionPage(
-              mode: StudyMode.words,
-              title: '单词学习',
-              contextLabel: '全部单词',
-            ),
-          ),
-        ),
-      ),
       for (final word in words)
         FixturePanel(
           children: [

@@ -344,8 +344,14 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.bySemanticsLabel('从词根开始，\n理解单词。'), findsOneWidget);
-    await tester.scrollUntilVisible(find.text('浏览单词  ›'), 200);
-    expect(find.text('浏览单词  ›'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('本地词库已就绪 · 2 个词根 · 1 个单词 · 学习记录保存在本机。'),
+      200,
+    );
+    expect(
+      find.text('本地词库已就绪 · 2 个词根 · 1 个单词 · 学习记录保存在本机。'),
+      findsOneWidget,
+    );
     expect(tester.takeException(), isNull);
     semantics.dispose();
   });

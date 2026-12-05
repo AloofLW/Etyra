@@ -59,7 +59,7 @@ void main() {
     expect(find.text('回忆提示占位 1'), findsOneWidget);
   });
 
-  testWidgets('主要动作进入演示详情，预览工具独立可用', (tester) async {
+  testWidgets('主要动作进入演示详情，正式首屏不暴露预览工具', (tester) async {
     final database = openWidgetTestMemoryDatabase();
     await tester.pumpWidget(
       ProviderScope(
@@ -68,6 +68,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    expect(find.text('预览工具'), findsNothing);
     await tapText(tester, '开始学习演示');
     await tester.pumpAndSettle();
     expect(find.text('词根示例 A'), findsOneWidget);
@@ -75,10 +76,7 @@ void main() {
     expect(find.byType(CupertinoNavigationBarBackButton), findsNothing);
     await tapText(tester, '返回');
     await tester.pumpAndSettle();
-    await tapText(tester, '预览工具');
-    await tester.pumpAndSettle();
-    expect(find.text('模拟首次提交失败'), findsOneWidget);
-    expect(find.text('查看列表'), findsWidgets);
+    expect(find.text('开始学习演示'), findsOneWidget);
   });
 
   testWidgets('四个底部入口可访问，未接入页面明确提示', (tester) async {
@@ -100,8 +98,8 @@ void main() {
     expect(find.text('暂无单词内容'), findsOneWidget);
     await tester.tap(find.text('设置').last);
     await tester.pumpAndSettle();
-    expect(find.text('设置功能尚未接入。'), findsOneWidget);
-    expect(find.text('词根、单词与学习记录均保存在本地设备。'), findsOneWidget);
+    expect(find.text('本地词库尚未导入。'), findsOneWidget);
+    expect(find.text('所有词库与学习记录仅保存在本机，无需联网或账号。'), findsOneWidget);
     await tester.tap(find.text('词根').last);
     await tester.pumpAndSettle();
     expect(find.text('暂无词根内容'), findsOneWidget);

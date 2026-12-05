@@ -70,7 +70,7 @@ void main() {
     expect(find.text('本地词库尚未导入'), findsOneWidget);
     expect(find.text('开始学习演示'), findsOneWidget);
     expect(find.text('演示内容 · 尚未接入真实词库，学习记录不会保存。'), findsOneWidget);
-    expect(find.text('预览工具'), findsOneWidget);
+    expect(find.text('预览工具'), findsNothing);
     expect(find.text('认识构词成分，探索它与单词的联系。'), findsNothing);
     expect(find.text('从一个词根出发，看看学习过程。'), findsNothing);
     expect(find.text('模拟首次提交失败'), findsNothing);
@@ -171,20 +171,34 @@ void main() {
     // Tab 0 switches automatically to real catalog ready view.
     expect(find.text('开始词根学习'), findsOneWidget);
     expect(find.text('开始单词学习'), findsOneWidget);
-    expect(find.text('本地词库已就绪 · 学习记录保存在本机。'), findsOneWidget);
+    expect(
+      find.text('本地词库已就绪 · 50 个词根 · 446 个单词 · 学习记录保存在本机。'),
+      findsOneWidget,
+    );
     expect(find.text('开始学习演示'), findsNothing);
+    expect(find.text('预览工具'), findsNothing);
+    expect(find.textContaining('浏览词根'), findsNothing);
+    expect(find.textContaining('浏览单词'), findsNothing);
 
-    // Tab 1 shows first page of the 50 bundled v0.1 roots.
+    // Tab 1 shows first page of the 50 bundled v0.1 roots without global CTA.
     await tester.tap(find.text('词根').last);
     await tester.pumpAndSettle();
+    expect(find.text('开始词根学习'), findsNothing);
     await tester.scrollUntilVisible(find.text('act- / ag-'), 250);
     expect(find.text('act- / ag-'), findsOneWidget);
 
-    // Tab 2 shows bundled v0.1 words.
+    // Tab 2 shows bundled v0.1 words without global CTA.
     await tester.tap(find.text('单词').last);
     await tester.pumpAndSettle();
-    expect(find.text('开始单词学习'), findsOneWidget);
+    expect(find.text('开始单词学习'), findsNothing);
     expect(find.text('暂无单词内容'), findsNothing);
+    expect(find.textContaining('查看'), findsWidgets);
+
+    // Tab 3 shows real v0.1 settings and attributions.
+    await tester.tap(find.text('设置').last);
+    await tester.pumpAndSettle();
+    expect(find.text('已导入 50 个词根 · 446 个单词'), findsOneWidget);
+    expect(find.text('English Wiktionary'), findsOneWidget);
 
     // Return to Tab 0 and start a real root study session.
     await tester.tap(find.text('学习').last);
