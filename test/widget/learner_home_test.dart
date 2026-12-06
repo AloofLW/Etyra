@@ -3,6 +3,8 @@ import 'package:etyra/app/composition/providers.dart';
 import 'package:etyra/database/app_database.dart';
 import 'package:etyra/features/content_import/data/seed_importer.dart';
 import 'package:etyra/features/content_import/data/seed_package.dart';
+import 'package:etyra/features/review/domain/review_models.dart';
+import 'package:etyra/features/review/domain/review_repository.dart';
 import 'package:etyra/features/roots/domain/root.dart';
 import 'package:etyra/features/roots/presentation/learner_home_view.dart';
 import 'package:etyra/features/shared/domain/catalog_overview.dart';
@@ -173,11 +175,13 @@ void main() {
   });
 
   testWidgets('读取词库概览失败时提供重试且不泄露内部错误', (tester) async {
+    final db = openWidgetTestMemoryDatabase();
     final overviewRepo = _FailOnceCatalogOverviewRepository();
 
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          appDatabaseProvider.overrideWithValue(db),
           catalogOverviewRepositoryProvider.overrideWithValue(overviewRepo),
           studySessionRecoveryRepositoryProvider.overrideWithValue(
             const _NullRecoveryRepository(),
@@ -235,7 +239,7 @@ void main() {
 
     // Prompt disappears once session is completed.
     expect(find.text('继续上次学习'), findsNothing);
-    expect(find.text('开始词根学习'), findsOneWidget);
+    expect(find.text('开始今日学习'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -310,7 +314,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('继续上次学习'), findsNothing);
-    expect(find.text('开始词根学习'), findsOneWidget);
+    expect(find.text('开始今日学习'), findsOneWidget);
 
     final sessionRow = await (db.select(
       db.studySessions,
@@ -355,4 +359,76 @@ void main() {
     expect(tester.takeException(), isNull);
     semantics.dispose();
   });
+
+  testWidgets('积压到期项较多时展示温和断学防崩盘提示并支持暂停今日新词', (tester) async {
+    final db = openWidgetTestMemoryDatabase();
+    await SeedImporter(db).importPackage(_homeTestSeedPackage());
+    final backlogRepo = _BacklogPlanReviewRepository();
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          appDatabaseProvider.overrideWithValue(db),
+          reviewRepositoryProvider.overrideWithValue(backlogRepo),
+        ],
+        child: const CupertinoApp(home: CatalogHomePage()),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('今日计划'), findsOneWidget);
+    expect(find.text('待复习 12 · 新学 3'), findsOneWidget);
+    expect(find.text('到期项较多，建议先完成核心复习。'), findsOneWidget);
+    expect(find.text('今日仅复习，暂停新词'), findsOneWidget);
+
+    await tester.tap(find.text('今日仅复习，暂停新词'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('待复习 12 · 新学 0'), findsOneWidget);
+    expect(find.text('恢复今日新词'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+}
+
+final class _BacklogPlanReviewRepository implements ReviewRepository {
+  @override
+  Future<Result<DailyStudyPlan>> buildDailyStudyPlan({
+    DateTime? asOfUtc,
+    Duration? localUtcOffset,
+    bool pauseNewWordsForCatchUp = false,
+  }) async => Success(
+    DailyStudyPlan(
+      learningDay: '2026-12-06',
+      items: const [
+        PlannedStudyItem(
+          contentType: ContentType.root,
+          contentId: 'home-root-1',
+          reason: PlannedCardReason.dueReview,
+        ),
+      ],
+      totalDueCount: 120,
+      plannedReviewCount: 12,
+      plannedNewCount: pauseNewWordsForCatchUp ? 0 : 3,
+      buriedSiblingCount: 1,
+      backlogRecoveryRecommended: true,
+    ),
+  );
+
+  @override
+  Future<Result<ReviewSubmissionResult>> submitReview(
+    ReviewSubmissionInput input,
+  ) => throw UnimplementedError();
+
+  @override
+  Future<Result<FsrsCardState>> getCardState(
+    ContentType contentType,
+    String contentId,
+  ) => throw UnimplementedError();
+
+  @override
+  Future<Result<FsrsParameters>> getActiveProfile() =>
+      throw UnimplementedError();
+
+  @override
+  Future<Result<int>> getValidReviewLogCount() => throw UnimplementedError();
 }

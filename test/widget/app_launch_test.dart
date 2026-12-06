@@ -160,7 +160,7 @@ void main() {
     // Bundled asset loading uses real async I/O; pump inside runAsync until
     // the bootstrap gate mounts the main tab shell.
     for (var i = 0; i < 150; i++) {
-      if (find.text('开始词根学习').evaluate().isNotEmpty) break;
+      if (find.text('开始今日学习').evaluate().isNotEmpty) break;
       await tester.runAsync(
         () => Future<void>.delayed(const Duration(milliseconds: 20)),
       );
@@ -168,9 +168,9 @@ void main() {
     }
     await tester.pumpAndSettle();
 
-    // Tab 0 switches automatically to real catalog ready view.
-    expect(find.text('开始词根学习'), findsOneWidget);
-    expect(find.text('开始单词学习'), findsOneWidget);
+    // Tab 0 switches automatically to real v0.2 daily plan ready view.
+    expect(find.text('今日计划'), findsOneWidget);
+    expect(find.text('开始今日学习'), findsOneWidget);
     expect(
       find.text('本地词库已就绪 · 50 个词根 · 446 个单词 · 学习记录保存在本机。'),
       findsOneWidget,
@@ -194,30 +194,31 @@ void main() {
     expect(find.text('暂无单词内容'), findsNothing);
     expect(find.text('›'), findsWidgets);
 
-    // Tab 3 shows real v0.1 settings and attributions.
+    // Tab 3 shows real v0.2 settings, FSRS status, and attributions.
     await tester.tap(find.text('设置').last);
     await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.textContaining('FSRS-6 官方默认参数'),
+      250,
+    );
+    expect(find.textContaining('FSRS-6 官方默认参数'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('已导入 50 个词根 · 446 个单词'), 250);
     expect(find.text('已导入 50 个词根 · 446 个单词'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('English Wiktionary'), 250);
     expect(find.text('English Wiktionary'), findsOneWidget);
 
-    // Return to Tab 0 and start a real root study session.
+    // Return to Tab 0 and start today's v0.2 daily review session.
     await tester.tap(find.text('学习').last);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('开始词根学习'));
+    await tester.tap(find.text('开始今日学习'));
     await tester.pumpAndSettle();
 
-    expect(
-      find.textContaining(RegExp(r'^第 1 / [1-9]\d* 项 · 完成 0 · 跳过 0$')),
-      findsOneWidget,
-    );
+    expect(find.textContaining('已完成 0 项 · 剩余'), findsOneWidget);
     await tester.tap(find.text('显示答案'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('知道了'));
-    await tester.pumpAndSettle();
-    expect(
-      find.textContaining(RegExp(r'^第 1 / [1-9]\d* 项 · 完成 1 · 跳过 0$')),
-      findsOneWidget,
-    );
+    expect(find.text('记得'), findsOneWidget);
+    expect(find.text('模糊'), findsOneWidget);
+    expect(find.text('忘了'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

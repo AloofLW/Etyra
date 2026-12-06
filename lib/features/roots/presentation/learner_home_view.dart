@@ -2,6 +2,8 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/composition/providers.dart';
+import '../../review/domain/review_models.dart';
+import '../../review/presentation/daily_review_page.dart';
 import '../../shared/domain/catalog_overview.dart';
 import '../../shared/domain/result.dart';
 import '../../study/domain/study_models.dart';
@@ -25,10 +27,19 @@ final class HomeCatalogEmpty extends HomeCatalogState {
 }
 
 final class HomeCatalogReady extends HomeCatalogState {
-  const HomeCatalogReady({required this.rootCount, required this.wordCount});
+  const HomeCatalogReady({
+    required this.rootCount,
+    required this.wordCount,
+    this.dailyPlan,
+    this.preferences = StudyPreferences.defaults,
+    this.pauseNewWordsForCatchUp = false,
+  });
 
   final int rootCount;
   final int wordCount;
+  final DailyStudyPlan? dailyPlan;
+  final StudyPreferences preferences;
+  final bool pauseNewWordsForCatchUp;
 
   bool get hasRoots => rootCount > 0;
   bool get hasWords => wordCount > 0;
@@ -38,8 +49,9 @@ final class HomeCatalogError extends HomeCatalogState {
   const HomeCatalogError();
 }
 
-/// Dual-state learner home body prepared for switching Tab 0 from fixture demo
-/// to real local catalog without fabricating progress, streaks, or FSRS data.
+/// Dual-state learner home body:
+/// - Empty local catalog: honest empty notice + clearly marked demo flow.
+/// - Ready local catalog: gentle v0.2 daily study plan + recovery prompt + free practice.
 class LearnerHomeView extends StatelessWidget {
   const LearnerHomeView({
     super.key,
@@ -50,6 +62,7 @@ class LearnerHomeView extends StatelessWidget {
     this.onRetry,
     this.onResumeSession,
     this.onAbandonAndRestartSession,
+    this.onTogglePauseNewWords,
     this.onStudyReturned,
   });
 
@@ -60,6 +73,7 @@ class LearnerHomeView extends StatelessWidget {
   final VoidCallback? onRetry;
   final VoidCallback? onResumeSession;
   final VoidCallback? onAbandonAndRestartSession;
+  final ValueChanged<bool>? onTogglePauseNewWords;
   final VoidCallback? onStudyReturned;
 
   @override
@@ -186,75 +200,212 @@ class LearnerHomeView extends StatelessWidget {
         ),
       ),
     ],
-    HomeCatalogReady(:final rootCount, :final wordCount) => [
-      if (resumableSession != null) ...[
-        ResumableSessionPrompt(
-          mode: resumableSession!.session.mode,
-          completedCount: resumableSession!.completedCount,
-          skippedCount: resumableSession!.skippedCount,
-          totalCount: resumableSession!.totalCount,
-          contextLabel: resumableSession!.session.mode == StudyMode.roots
-              ? '全部词根'
-              : '全部单词',
-          busy: recoveryBusy,
-          errorMessage: recoveryError,
-          onResume: onResumeSession,
-          onAbandonAndRestart: onAbandonAndRestartSession,
+    HomeCatalogReady(
+      :final rootCount,
+      :final wordCount,
+      :final dailyPlan,
+      :final preferences,
+      :final pauseNewWordsForCatchUp,
+    ) =>
+      [
+        if (resumableSession != null) ...[
+          ResumableSessionPrompt(
+            mode: resumableSession!.session.mode,
+            completedCount: resumableSession!.completedCount,
+            skippedCount: resumableSession!.skippedCount,
+            totalCount: resumableSession!.totalCount,
+            contextLabel: resumableSession!.session.mode == StudyMode.roots
+                ? '全部词根'
+                : '全部单词',
+            busy: recoveryBusy,
+            errorMessage: recoveryError,
+            onResume: onResumeSession,
+            onAbandonAndRestart: onAbandonAndRestartSession,
+          ),
+          const SizedBox(height: 20),
+        ],
+        if (dailyPlan != null) ...[
+          _buildDailyPlanCard(
+            context,
+            dailyPlan,
+            pauseNewWordsForCatchUp,
+          ),
+          const SizedBox(height: 16),
+          if (dailyPlan.items.isNotEmpty) ...[
+            FixtureAction(
+              label: '开始今日学习',
+              primary: true,
+              onPressed: () async {
+                await Navigator.of(context).push<bool>(
+                  FixturePageRoute<bool>(
+                    context: context,
+                    builder: (_) => DailyReviewPage(
+                      initialItems: dailyPlan.items,
+                      ratingMode: preferences.ratingMode,
+                    ),
+                  ),
+                );
+                onStudyReturned?.call();
+              },
+            ),
+            const SizedBox(height: 12),
+            _buildFreePracticeRow(
+              context,
+              rootCount: rootCount,
+              wordCount: wordCount,
+              compactLabel: true,
+            ),
+          ] else
+            _buildFreePracticeButtons(
+              context,
+              rootCount: rootCount,
+              wordCount: wordCount,
+            ),
+        ] else
+          _buildFreePracticeButtons(
+            context,
+            rootCount: rootCount,
+            wordCount: wordCount,
+          ),
+        const SizedBox(height: 16),
+        Text(
+          '本地词库已就绪 · $rootCount 个词根 · $wordCount 个单词 · 学习记录保存在本机。',
+          style: text.textStyle.copyWith(
+            color: FixtureTokens.secondary(context),
+            height: 1.4,
+          ),
         ),
-        const SizedBox(height: 20),
       ],
-      if (rootCount > 0)
-        FixtureAction(
-          label: '开始词根学习',
-          primary: true,
-          onPressed: () async {
-            await Navigator.of(context).push<bool>(
-              FixturePageRoute<bool>(
-                context: context,
-                builder: (_) => const StudySessionPage(
-                  mode: StudyMode.roots,
-                  title: '词根学习',
-                  contextLabel: '全部词根',
+  };
+
+  Widget _buildDailyPlanCard(
+    BuildContext context,
+    DailyStudyPlan plan,
+    bool pauseNewWordsForCatchUp,
+  ) {
+    final secondary = FixtureTokens.secondary(context);
+    if (plan.items.isEmpty) {
+      return FixturePanel(
+        children: [
+          Semantics(
+            liveRegion: true,
+            child: const FixtureHeading('今日计划已完成'),
+          ),
+          Text(
+            '已完成今日安排的复习与新学，可在下方进行自由练习。',
+            style: TextStyle(color: secondary),
+          ),
+        ],
+      );
+    }
+
+    return FixturePanel(
+      children: [
+        const FixtureHeading('今日计划'),
+        Text(
+          '待复习 ${plan.plannedReviewCount} · 新学 ${plan.plannedNewCount}',
+          style: const TextStyle(fontWeight: FixtureTypography.bodyWeight),
+        ),
+        if (plan.buriedSiblingCount > 0)
+          Text(
+            '已为同族词错峰 ${plan.buriedSiblingCount} 项',
+            style: TextStyle(color: secondary),
+          ),
+        if (plan.backlogRecoveryRecommended) ...[
+          Text(
+            '到期项较多，建议先完成核心复习。',
+            style: TextStyle(
+              color: FixtureTokens.accent(context),
+              fontWeight: FixtureTypography.bodyWeight,
+            ),
+          ),
+          if (onTogglePauseNewWords != null)
+            Align(
+              alignment: Alignment.centerLeft,
+              child: CupertinoButton(
+                padding: EdgeInsets.zero,
+                onPressed: () =>
+                    onTogglePauseNewWords!(!pauseNewWordsForCatchUp),
+                child: Text(
+                  pauseNewWordsForCatchUp ? '恢复今日新词' : '今日仅复习，暂停新词',
+                  style: TextStyle(color: FixtureTokens.accent(context)),
                 ),
               ),
-            );
-            onStudyReturned?.call();
-          },
+            ),
+        ],
+      ],
+    );
+  }
+
+  Widget _buildFreePracticeRow(
+    BuildContext context, {
+    required int rootCount,
+    required int wordCount,
+    required bool compactLabel,
+  }) => Wrap(
+    spacing: 20,
+    runSpacing: 8,
+    children: [
+      if (rootCount > 0)
+        CupertinoButton(
+          padding: EdgeInsets.zero,
+          onPressed: () => _openFreeSession(context, StudyMode.roots),
+          child: Text(
+            compactLabel ? '按词根自由练习' : '开始词根学习',
+            style: TextStyle(color: FixtureTokens.accent(context)),
+          ),
+        ),
+      if (wordCount > 0)
+        CupertinoButton(
+          padding: EdgeInsets.zero,
+          onPressed: () => _openFreeSession(context, StudyMode.words),
+          child: Text(
+            compactLabel ? '按单词自由练习' : '开始单词学习',
+            style: TextStyle(color: FixtureTokens.accent(context)),
+          ),
+        ),
+    ],
+  );
+
+  Widget _buildFreePracticeButtons(
+    BuildContext context, {
+    required int rootCount,
+    required int wordCount,
+  }) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      if (rootCount > 0)
+        FixtureAction(
+          label: '按词根自由练习',
+          primary: true,
+          onPressed: () => _openFreeSession(context, StudyMode.roots),
         ),
       if (rootCount > 0 && wordCount > 0) const SizedBox(height: 12),
       if (wordCount > 0)
         FixtureAction(
-          label: '开始单词学习',
+          label: '按单词自由练习',
           primary: rootCount == 0,
-          onPressed: () async {
-            await Navigator.of(context).push<bool>(
-              FixturePageRoute<bool>(
-                context: context,
-                builder: (_) => const StudySessionPage(
-                  mode: StudyMode.words,
-                  title: '单词学习',
-                  contextLabel: '全部单词',
-                ),
-              ),
-            );
-            onStudyReturned?.call();
-          },
+          onPressed: () => _openFreeSession(context, StudyMode.words),
         ),
-      const SizedBox(height: 16),
-      Text(
-        '本地词库已就绪 · $rootCount 个词根 · $wordCount 个单词 · 学习记录保存在本机。',
-        style: text.textStyle.copyWith(
-          color: FixtureTokens.secondary(context),
-          height: 1.4,
+    ],
+  );
+
+  Future<void> _openFreeSession(BuildContext context, StudyMode mode) async {
+    await Navigator.of(context).push<bool>(
+      FixturePageRoute<bool>(
+        context: context,
+        builder: (_) => StudySessionPage(
+          mode: mode,
+          title: mode == StudyMode.roots ? '词根学习' : '单词学习',
+          contextLabel: mode == StudyMode.roots ? '全部词根' : '全部单词',
         ),
       ),
-    ],
-  };
+    );
+    onStudyReturned?.call();
+  }
 }
 
-/// Real-catalog-aware home page wired to ADR-029 providers:
-/// `abandonStaleSessionsProvider`, `getCatalogOverviewProvider`, and
-/// `findResumableSessionProvider`.
+/// Real-catalog-aware home page wired to v0.2 daily plan and ADR-029 providers.
 class CatalogHomePage extends ConsumerStatefulWidget {
   const CatalogHomePage({super.key});
 
@@ -267,6 +418,7 @@ class _CatalogHomePageState extends ConsumerState<CatalogHomePage> {
   ResumableSession? _resumableSession;
   bool _recoveryBusy = false;
   String? _recoveryError;
+  bool _pauseNewWordsForCatchUp = false;
   int _generation = 0;
 
   @override
@@ -282,8 +434,6 @@ class _CatalogHomePageState extends ConsumerState<CatalogHomePage> {
       _recoveryError = null;
     });
 
-    // Clean up stale orphan sessions (>24h) idempotently; failure does not
-    // block read-only overview or recovery checks.
     try {
       await ref.read(abandonStaleSessionsProvider)();
     } catch (_) {
@@ -294,11 +444,17 @@ class _CatalogHomePageState extends ConsumerState<CatalogHomePage> {
       final results = await Future.wait<Object>([
         ref.read(getCatalogOverviewProvider)(),
         ref.read(findResumableSessionProvider)(),
+        ref.read(getStudyPreferencesProvider)(),
+        ref.read(getDailyStudyPlanProvider)(
+          pauseNewWordsForCatchUp: _pauseNewWordsForCatchUp,
+        ),
       ]);
       if (!mounted || generation != _generation) return;
 
       final overviewResult = results[0] as Result<CatalogOverview>;
       final resumableResult = results[1] as Result<ResumableSession?>;
+      final prefsResult = results[2] as Result<StudyPreferences>;
+      final planResult = results[3] as Result<DailyStudyPlan>;
 
       switch (overviewResult) {
         case Failure<CatalogOverview>():
@@ -309,11 +465,22 @@ class _CatalogHomePageState extends ConsumerState<CatalogHomePage> {
           return;
         case Success<CatalogOverview>(:final value):
           final hasContent = value.rootCount > 0 || value.wordCount > 0;
+          final preferences = switch (prefsResult) {
+            Success<StudyPreferences>(:final value) => value,
+            Failure<StudyPreferences>() => StudyPreferences.defaults,
+          };
+          final dailyPlan = switch (planResult) {
+            Success<DailyStudyPlan>(:final value) => value,
+            Failure<DailyStudyPlan>() => null,
+          };
           setState(() {
             _state = hasContent
                 ? HomeCatalogReady(
                     rootCount: value.rootCount,
                     wordCount: value.wordCount,
+                    dailyPlan: dailyPlan,
+                    preferences: preferences,
+                    pauseNewWordsForCatchUp: _pauseNewWordsForCatchUp,
                   )
                 : const HomeCatalogEmpty();
             _resumableSession = switch (resumableResult) {
@@ -329,6 +496,11 @@ class _CatalogHomePageState extends ConsumerState<CatalogHomePage> {
         _resumableSession = null;
       });
     }
+  }
+
+  Future<void> _togglePauseNewWords(bool pause) async {
+    _pauseNewWordsForCatchUp = pause;
+    await _loadHomeState();
   }
 
   Future<void> _resumeSession() async {
@@ -407,6 +579,7 @@ class _CatalogHomePageState extends ConsumerState<CatalogHomePage> {
     onRetry: _loadHomeState,
     onResumeSession: _resumeSession,
     onAbandonAndRestartSession: _abandonAndRestartSession,
+    onTogglePauseNewWords: _togglePauseNewWords,
     onStudyReturned: _loadHomeState,
   );
 }
