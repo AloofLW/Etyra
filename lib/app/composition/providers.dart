@@ -4,6 +4,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:drift_flutter/drift_flutter.dart';
 
 import '../../database/app_database.dart';
+import '../../features/backup/application/study_backup_use_cases.dart';
+import '../../features/backup/data/drift_study_backup_repository.dart';
+import '../../features/backup/domain/study_backup_repository.dart';
 import '../../features/review/application/review_use_cases.dart';
 import '../../features/review/data/dart_fsrs_engine_adapter.dart';
 import '../../features/review/data/drift_review_repository.dart';
@@ -12,6 +15,7 @@ import '../../features/review/domain/daily_queue_planner.dart';
 import '../../features/review/domain/fsrs_adapter.dart';
 import '../../features/review/domain/review_repository.dart';
 import '../../features/roots/application/root_queries.dart';
+import 'backup_file_gateway.dart';
 import '../../features/roots/domain/root_repository.dart';
 import '../../features/shared/application/get_catalog_overview.dart';
 import '../../features/shared/data/drift_content_repository.dart';
@@ -193,4 +197,26 @@ final getStudyPreferencesProvider = Provider<GetStudyPreferences>(
 final updateStudyPreferencesProvider = Provider<UpdateStudyPreferences>(
   (ref) =>
       UpdateStudyPreferences(ref.watch(studyPreferencesRepositoryProvider)),
+);
+
+// --- v0.2 (ET-09D-1) Offline Study Progress Backup & Merge Restore ---
+
+final studyBackupRepositoryProvider = Provider<StudyBackupRepository>(
+  (ref) => DriftStudyBackupRepository(ref.watch(appDatabaseProvider)),
+);
+
+final exportStudyBackupProvider = Provider<ExportStudyBackup>(
+  (ref) => ExportStudyBackup(ref.watch(studyBackupRepositoryProvider)),
+);
+
+final inspectStudyBackupProvider = Provider<InspectStudyBackup>(
+  (ref) => InspectStudyBackup(ref.watch(studyBackupRepositoryProvider)),
+);
+
+final importStudyBackupProvider = Provider<ImportStudyBackup>(
+  (ref) => ImportStudyBackup(ref.watch(studyBackupRepositoryProvider)),
+);
+
+final backupFileGatewayProvider = Provider<BackupFileGateway>(
+  (ref) => const MethodChannelBackupFileGateway(),
 );
