@@ -36,6 +36,12 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
   bool _backupBusy = false;
   String? _backupNotice;
   StudyBackupResultView? _backupResult;
+  int? _lastOwnRevision;
+
+  void _bumpStudyDataRevision() {
+    _lastOwnRevision = ref.read(studyDataRevisionProvider) + 1;
+    ref.read(studyDataRevisionProvider.notifier).bump();
+  }
 
   @override
   void initState() {
@@ -125,6 +131,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
         switch (result) {
           case Success<StudyPreferences>(:final value):
             _preferences = value;
+            _bumpStudyDataRevision();
           case Failure<StudyPreferences>():
             _preferences = previous;
             _preferencesError = '学习偏好未成功保存，请重试。';
@@ -281,6 +288,9 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                   alreadyApplied: receipt.alreadyApplied,
                 );
               });
+              if (!receipt.alreadyApplied || receipt.applied.totalChanges > 0) {
+                _bumpStudyDataRevision();
+              }
               await _loadAll();
           }
       }
@@ -298,6 +308,10 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
 
   @override
   Widget build(BuildContext context) {
+    ref.listen<int>(studyDataRevisionProvider, (_, next) {
+      if (next == _lastOwnRevision) return;
+      _loadMemoryStatus();
+    });
     final secondary = FixtureTokens.secondary(context);
     final optimizer = ref.watch(localFsrsOptimizerAdapterProvider);
     final selectedRetention = _nearestRetention(_preferences.desiredRetention);

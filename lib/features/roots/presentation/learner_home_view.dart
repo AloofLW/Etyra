@@ -420,6 +420,17 @@ class _CatalogHomePageState extends ConsumerState<CatalogHomePage> {
   String? _recoveryError;
   bool _pauseNewWordsForCatchUp = false;
   int _generation = 0;
+  int? _lastOwnRevision;
+
+  void _bumpStudyDataRevision() {
+    _lastOwnRevision = ref.read(studyDataRevisionProvider) + 1;
+    ref.read(studyDataRevisionProvider.notifier).bump();
+  }
+
+  Future<void> _onStudyReturned() async {
+    _bumpStudyDataRevision();
+    await _loadHomeState();
+  }
 
   @override
   void initState() {
@@ -519,7 +530,7 @@ class _CatalogHomePageState extends ConsumerState<CatalogHomePage> {
       ),
     );
     if (!mounted) return;
-    await _loadHomeState();
+    await _onStudyReturned();
   }
 
   Future<void> _abandonAndRestartSession() async {
@@ -559,7 +570,7 @@ class _CatalogHomePageState extends ConsumerState<CatalogHomePage> {
             ),
           );
           if (!mounted) return;
-          await _loadHomeState();
+          await _onStudyReturned();
       }
     } catch (_) {
       if (!mounted) return;
@@ -571,15 +582,21 @@ class _CatalogHomePageState extends ConsumerState<CatalogHomePage> {
   }
 
   @override
-  Widget build(BuildContext context) => LearnerHomeView(
-    state: _state,
-    resumableSession: _resumableSession,
-    recoveryBusy: _recoveryBusy,
-    recoveryError: _recoveryError,
-    onRetry: _loadHomeState,
-    onResumeSession: _resumeSession,
-    onAbandonAndRestartSession: _abandonAndRestartSession,
-    onTogglePauseNewWords: _togglePauseNewWords,
-    onStudyReturned: _loadHomeState,
-  );
+  Widget build(BuildContext context) {
+    ref.listen<int>(studyDataRevisionProvider, (_, next) {
+      if (next == _lastOwnRevision) return;
+      _loadHomeState();
+    });
+    return LearnerHomeView(
+      state: _state,
+      resumableSession: _resumableSession,
+      recoveryBusy: _recoveryBusy,
+      recoveryError: _recoveryError,
+      onRetry: _loadHomeState,
+      onResumeSession: _resumeSession,
+      onAbandonAndRestartSession: _abandonAndRestartSession,
+      onTogglePauseNewWords: _togglePauseNewWords,
+      onStudyReturned: _onStudyReturned,
+    );
+  }
 }
