@@ -220,3 +220,18 @@ final importStudyBackupProvider = Provider<ImportStudyBackup>(
 final backupFileGatewayProvider = Provider<BackupFileGateway>(
   (ref) => const MethodChannelBackupFileGateway(),
 );
+
+/// Monotonic in-memory revision signal bumped whenever study progress, review
+/// logs, preferences, or backup imports mutate local learning data so mounted
+/// tabs (Tab 0 / Tab 3) refresh cleanly without recreating routes.
+final class StudyDataRevisionNotifier extends Notifier<int> {
+  @override
+  int build() => 0;
+
+  void bump() => state++;
+}
+
+final studyDataRevisionProvider =
+    NotifierProvider<StudyDataRevisionNotifier, int>(
+      StudyDataRevisionNotifier.new,
+    );
