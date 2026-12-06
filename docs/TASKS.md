@@ -71,8 +71,8 @@
 | `BE-07` | 对话 03（后端） | `feat/backend-et09d-backup`（已合入并清理隐藏 worktree） | 遵循 `docs/CONTRACTS_V0_2.md` 第 7 节与 ADR-033 | 已完成并集成（`cb2c0fe` 已合入并完成备份 provider 与原生 iOS Files 桥接装配，241/241 全量通过，Drift 警告 0） |
 | `FE-11` | 对话 02（前端） | `feat/frontend-et09d-backup-ui`（已合入并清理隐藏 worktree） | 遵循 ADR-022/023/033 | 已完成并集成（`133d93e` 已合入，241/241 全量通过，Drift 警告 0） |
 | `FE-12` | 对话 02（前端） | `feat/frontend-et09d-backup-wiring`（已合入并清理隐藏 worktree） | 依赖 `BE-07`、对话 01 装配的备份 provider 与 `backupFileGatewayProvider` | 已完成并集成（`991ff79` 已合入，246/246 全量通过，Drift 警告 0；ET-09D-1 离线导出/预检/只合并恢复全链路在设置页贯通，模拟器人工体验通过） |
-| `FE-13` | 对话 02（前端） | `feat/frontend-cross-tab-refresh`（`/Users/lovmus/Developer/.etyra-worktrees/fe-cross-tab-refresh`） | 依赖对话 01 在 `providers.dart` 新增的 `studyDataRevisionProvider`；不改 `lib/app/**` 或后端 | 待用户手动转发任务消息（接入跨 Tab 学习数据刷新信号，使设置页修改偏好/导入备份后 Tab 0 秒刷、完成学习/复习后 Tab 0/Tab 3 同步更新，并补跨 Tab 集成测试） |
-| `PM-01` | 对话 01（项目管理） | `feat/app-composition`（主工作树） | 模拟器体验已通过；已装配 `studyDataRevisionProvider` 并生成 `FE-13` 转发消息 | 进行中（待 `FE-13` 合入验收后即可将完整 v0.2 封版合入 `main`；ET-09D-2 `fsrs-rs` 视后续是否授权安装 Rust 排期） |
+| `FE-13` | 对话 02（前端） | `feat/frontend-cross-tab-refresh`（已合入并清理隐藏 worktree） | 依赖对话 01 在 `providers.dart` 新增的 `studyDataRevisionProvider` | 已完成并集成（`287bd18` 已合入，248/248 全量通过，Drift 警告 0；Tab 0 ↔ Tab 1/2/3 学习与备份变更即时同步） |
+| `PM-01` | 对话 01（项目管理） | `feat/app-composition` / `main`（主工作树） | `BE-05..07` + `FE-09..13` + 原生 iOS Files 桥接全部合入并通过 248/248 全量测试与模拟器验证 | v0.2 核心基线已封版合入 `main`（含 FSRS-6 记忆模型、单词右侧 A–Z 字母索引、离线 JSON 备份与只合并恢复、跨 Tab 实时刷新；后续按需推进 `ET-09D-2` `fsrs-rs` 或 `ET-10D` 词库扩充） |
 
 ---
 
