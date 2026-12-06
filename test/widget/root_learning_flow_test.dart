@@ -98,6 +98,7 @@ void main() {
     expect(find.text('暂无单词内容'), findsOneWidget);
     await tester.tap(find.text('设置').last);
     await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('本地词库尚未导入。'), 250);
     expect(find.text('本地词库尚未导入。'), findsOneWidget);
     expect(find.text('所有词库与学习记录仅保存在本机，无需联网或账号。'), findsOneWidget);
     await tester.tap(find.text('词根').last);
