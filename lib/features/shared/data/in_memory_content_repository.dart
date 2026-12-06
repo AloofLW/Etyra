@@ -11,7 +11,11 @@ import 'cursor_codec.dart';
 
 /// Explicitly ephemeral fake for presentation development. No built-in content.
 final class InMemoryContentRepository
-    implements RootRepository, WordRepository, CatalogOverviewRepository {
+    implements
+        RootRepository,
+        WordRepository,
+        CatalogOverviewRepository,
+        WordIndexRepository {
   InMemoryContentRepository({
     Iterable<Root> roots = const [],
     Iterable<Affix> affixes = const [],
@@ -61,46 +65,69 @@ final class InMemoryContentRepository
     String? query,
     String? cursor,
     int limit = 30,
+  }) => listWordsByInitial(query: query, cursor: cursor, limit: limit);
+
+  @override
+  Future<Result<Page<Word>>> listWordsByInitial({
+    String? query,
+    String? startsWith,
+    String? cursor,
+    int limit = 30,
   }) async {
     if (limit <= 0) {
       return const Failure(
         DomainFailure(FailureKind.validation, 'pagination.invalid_limit'),
       );
     }
+    String? prefix;
+    if (startsWith != null) {
+      prefix = normalizeWordInitial(startsWith);
+      if (prefix == null) {
+        return const Failure(
+          DomainFailure(FailureKind.validation, 'word.invalid_initial'),
+        );
+      }
+    }
     final q = (query ?? '').trim().toLowerCase();
+    final scope = prefix == null ? 'words' : 'words:$prefix';
     final (String, String)? after;
     try {
-      after = _codec.decodeComposite(cursor, 'words', q);
+      after = _codec.decodeComposite(cursor, scope, q);
     } on FormatException {
       return const Failure(
         DomainFailure(FailureKind.validation, 'pagination.invalid_cursor'),
       );
     }
+    final upperBound = prefix == null
+        ? null
+        : String.fromCharCode(prefix.codeUnitAt(0) + 1);
     final items =
-        words
-            .where(
-              (w) => '${w.word} ${w.normalizedWord} ${w.definition}'
-                  .toLowerCase()
-                  .contains(q),
-            )
-            .where((w) {
-              if (after == null) return true;
-              final byWord = w.normalizedWord.compareTo(after.$1);
-              return byWord > 0 ||
-                  (byWord == 0 && w.id.compareTo(after.$2) > 0);
-            })
-            .toList()
-          ..sort((a, b) {
-            final byWord = a.normalizedWord.compareTo(b.normalizedWord);
-            return byWord != 0 ? byWord : a.id.compareTo(b.id);
-          });
+        words.where((w) {
+          if (prefix != null) {
+            if (w.normalizedWord.compareTo(prefix) < 0 ||
+                w.normalizedWord.compareTo(upperBound!) >= 0) {
+              return false;
+            }
+          }
+          if (q.isNotEmpty) {
+            final text = '${w.word} ${w.normalizedWord} ${w.definition}'
+                .toLowerCase();
+            if (!text.contains(q)) return false;
+          }
+          if (after == null) return true;
+          final byWord = w.normalizedWord.compareTo(after.$1);
+          return byWord > 0 || (byWord == 0 && w.id.compareTo(after.$2) > 0);
+        }).toList()..sort((a, b) {
+          final byWord = a.normalizedWord.compareTo(b.normalizedWord);
+          return byWord != 0 ? byWord : a.id.compareTo(b.id);
+        });
     final page = items.take(limit).toList();
     return Success(
       Page(
         items: page,
         nextCursor: items.length > limit
             ? _codec.encodeComposite(
-                'words',
+                scope,
                 q,
                 page.last.normalizedWord,
                 page.last.id,
@@ -108,6 +135,20 @@ final class InMemoryContentRepository
             : null,
       ),
     );
+  }
+
+  @override
+  Future<Result<List<String>>> listWordInitialLetters() async {
+    final letters = <String>{};
+    for (final w in words) {
+      if (w.normalizedWord.isEmpty) continue;
+      final code = w.normalizedWord.codeUnitAt(0);
+      if (code >= 0x61 && code <= 0x7A) {
+        letters.add(String.fromCharCode(code - 0x20));
+      }
+    }
+    final sorted = letters.toList()..sort();
+    return Success(List.unmodifiable(sorted));
   }
 
   Result<Page<T>> _page<T>(

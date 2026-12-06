@@ -13,7 +13,11 @@ import 'cursor_codec.dart';
 
 /// SQLite types and row maps stay entirely inside data.
 final class DriftContentRepository
-    implements RootRepository, WordRepository, CatalogOverviewRepository {
+    implements
+        RootRepository,
+        WordRepository,
+        CatalogOverviewRepository,
+        WordIndexRepository {
   const DriftContentRepository(this.database);
   // Accept the Drift query boundary so this data adapter can be analyzed before
   // code generation. Composition supplies the schema-owning AppDatabase.
@@ -95,37 +99,67 @@ final class DriftContentRepository
     String? query,
     String? cursor,
     int limit = 30,
+  }) => listWordsByInitial(query: query, cursor: cursor, limit: limit);
+
+  @override
+  Future<Result<Page<Word>>> listWordsByInitial({
+    String? query,
+    String? startsWith,
+    String? cursor,
+    int limit = 30,
   }) async {
     if (limit <= 0) {
       return const Failure(
         DomainFailure(FailureKind.validation, 'pagination.invalid_limit'),
       );
     }
+    String? prefix;
+    if (startsWith != null) {
+      prefix = normalizeWordInitial(startsWith);
+      if (prefix == null) {
+        return const Failure(
+          DomainFailure(FailureKind.validation, 'word.invalid_initial'),
+        );
+      }
+    }
     final q = (query ?? '').trim().toLowerCase();
+    final scope = prefix == null ? 'words' : 'words:$prefix';
     (String, String)? after;
     try {
-      after = _codec.decodeComposite(cursor, 'words', q);
+      after = _codec.decodeComposite(cursor, scope, q);
     } on FormatException {
       return const Failure(
         DomainFailure(FailureKind.validation, 'pagination.invalid_cursor'),
       );
     }
     const search = "word || ' ' || normalized_word || ' ' || definition";
+    final clauses = <String>[];
+    final variables = <Variable>[];
+    if (prefix != null) {
+      final upperBound = String.fromCharCode(prefix.codeUnitAt(0) + 1);
+      clauses.add('normalized_word >= ? AND normalized_word < ?');
+      variables.add(Variable<String>(prefix));
+      variables.add(Variable<String>(upperBound));
+    }
+    if (q.isNotEmpty) {
+      clauses.add('instr(lower($search), ?) > 0');
+      variables.add(Variable<String>(q));
+    }
+    if (after != null) {
+      clauses.add('(normalized_word > ? OR (normalized_word = ? AND id > ?))');
+      variables.add(Variable<String>(after.$1));
+      variables.add(Variable<String>(after.$1));
+      variables.add(Variable<String>(after.$2));
+    }
+    final whereSql = clauses.isEmpty ? '' : 'WHERE ${clauses.join(' AND ')} ';
+    variables.add(Variable<int>(limit + 1));
+
     return _read(() async {
       final rows = await database
           .customSelect(
-            'SELECT * FROM words WHERE instr(lower($search), ?) > 0 '
-            '${after == null ? '' : 'AND (normalized_word > ? OR (normalized_word = ? AND id > ?)) '}'
+            'SELECT * FROM words $whereSql'
             'ORDER BY normalized_word ASC, id ASC LIMIT ?',
-            variables: [
-              Variable<String>(q),
-              if (after != null) ...[
-                Variable<String>(after.$1),
-                Variable<String>(after.$1),
-                Variable<String>(after.$2),
-              ],
-              Variable<int>(limit + 1),
-            ],
+            variables: variables,
           )
           .get();
       final items = rows.take(limit).map((r) => _mapper.word(r.data));
@@ -133,7 +167,7 @@ final class DriftContentRepository
         items: items,
         nextCursor: rows.length > limit
             ? _codec.encodeComposite(
-                'words',
+                scope,
                 q,
                 rows[limit - 1].read<String>('normalized_word'),
                 rows[limit - 1].read<String>('id'),
@@ -142,6 +176,19 @@ final class DriftContentRepository
       );
     });
   }
+
+  @override
+  Future<Result<List<String>>> listWordInitialLetters() => _read(() async {
+    final rows = await database
+        .customSelect(
+          "SELECT DISTINCT upper(substr(normalized_word, 1, 1)) AS initial "
+          "FROM words "
+          "WHERE normalized_word >= 'a' AND normalized_word < '{' "
+          'ORDER BY initial ASC',
+        )
+        .get();
+    return List.unmodifiable(rows.map((r) => r.read<String>('initial')));
+  });
 
   @override
   Future<Result<RootDetail>> getRootDetail(String rootId) async {

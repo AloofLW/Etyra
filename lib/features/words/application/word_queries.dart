@@ -17,10 +17,13 @@ final class GetWordDetail {
 }
 
 final class ListWords {
-  const ListWords(this.repository);
+  const ListWords(this.repository, {this.indexRepository});
   final WordRepository repository;
+  final WordIndexRepository? indexRepository;
+
   Future<Result<Page<Word>>> call({
     String? query,
+    String? startsWith,
     String? cursor,
     int limit = 30,
   }) {
@@ -31,8 +34,79 @@ final class ListWords {
         ),
       );
     }
-    return repository.listWords(query: query, cursor: cursor, limit: limit);
+    if (startsWith == null) {
+      return repository.listWords(query: query, cursor: cursor, limit: limit);
+    }
+    final normalized = normalizeWordInitial(startsWith);
+    if (normalized == null) {
+      return Future.value(
+        const Failure(
+          DomainFailure(FailureKind.validation, 'word.invalid_initial'),
+        ),
+      );
+    }
+    final index =
+        indexRepository ??
+        (repository is WordIndexRepository
+            ? repository as WordIndexRepository
+            : null);
+    if (index == null) {
+      return Future.value(
+        const Failure(
+          DomainFailure(
+            FailureKind.unsupported,
+            'word.initial_index_unsupported',
+          ),
+        ),
+      );
+    }
+    return index.listWordsByInitial(
+      query: query,
+      startsWith: normalized,
+      cursor: cursor,
+      limit: limit,
+    );
   }
+}
+
+final class ListWordsByInitial {
+  const ListWordsByInitial(this.repository);
+  final WordIndexRepository repository;
+
+  Future<Result<Page<Word>>> call({
+    String? query,
+    String? startsWith,
+    String? cursor,
+    int limit = 30,
+  }) {
+    if (limit <= 0) {
+      return Future.value(
+        const Failure(
+          DomainFailure(FailureKind.validation, 'pagination.invalid_limit'),
+        ),
+      );
+    }
+    if (startsWith != null && normalizeWordInitial(startsWith) == null) {
+      return Future.value(
+        const Failure(
+          DomainFailure(FailureKind.validation, 'word.invalid_initial'),
+        ),
+      );
+    }
+    return repository.listWordsByInitial(
+      query: query,
+      startsWith: startsWith,
+      cursor: cursor,
+      limit: limit,
+    );
+  }
+}
+
+final class ListWordInitialLetters {
+  const ListWordInitialLetters(this.repository);
+  final WordIndexRepository repository;
+
+  Future<Result<List<String>>> call() => repository.listWordInitialLetters();
 }
 
 final class GetExamples {
