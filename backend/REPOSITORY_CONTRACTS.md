@@ -54,6 +54,10 @@ Repository 是 domain 定义的抽象，返回领域模型或不可变结果，�
   - `features/review/domain/`：不可变领域模型与抽象边界（`ReviewRatingMode`、`FsrsRating`、`FsrsMemoryState`、`PlannedCardReason`、`FsrsEngineInfo`、`FsrsParameters`、`FsrsCardState`、`FsrsScheduleOutcome`、`StudyPreferences`、`PlannedStudyItem`、`DailyStudyPlan`、`FsrsEngineAdapter`、`LocalFsrsOptimizerAdapter`、`DailyQueuePlanner`、`DefaultDailyQueuePlanner`、`ReviewRepository`、`StudyPreferencesRepository`），严格零 `package:fsrs` 依赖。
   - `features/review/data/`：`DartFsrsEngineAdapter`（隔离封装 `package:fsrs` 2.0.1 FSRS-6 21 权重）、`UnavailableFsrsOptimizerAdapter`（`isAvailable = false`, `minimumReviewCount = 400`）、`DriftReviewRepository`（单事务写 `review_logs` + 更新 `learning_states` + Leech 判定/解除 + 同族词错峰 + 默认档案初始化 + 未知版本 fail-closed）、`DriftStudyPreferencesRepository`（白名单读写与范围校验）。
   - `features/review/application/review_use_cases.dart`：`GetDailyStudyPlan`、`SubmitReviewRating`、`GetReviewCardState`、`GetActiveFsrsProfile`、`GetValidReviewLogCount`、`GetStudyPreferences`、`UpdateStudyPreferences`。
+- **BE-06（单词首字母前缀索引与首字母列表，遵循 `docs/CONTRACTS_V0_2.md` §6）**：
+  - `features/words/domain/word_repository.dart`：新增 `normalizeWordInitial(String)` 与独立接口 `WordIndexRepository`（`listWordsByInitial({query, startsWith, cursor, limit = 30})`、`listWordInitialLetters()`），由 `DriftContentRepository` 与 `InMemoryContentRepository` 实现（保持既有 `WordRepository` 测试桩源码兼容）。
+  - `DriftContentRepository` 使用 `normalized_word >= ? AND normalized_word < ?`（`'z'` 上界为 `'{'`）命中 v2 索引 `idx_words_normalized_id` 做前缀范围扫描，并将 `startsWith` 编入复合 cursor scope（`words:<letter>`）防止跨字母/无前缀 cursor 混用；`listWordInitialLetters()` 仅扫描 `normalized_word` 索引返回已排序大写 ASCII 列表 `['A', ...]`。
+  - `features/words/application/word_queries.dart`：`ListWords` 兼容支持可选 `startsWith` 参数，并新增独立用例 `ListWordsByInitial` 与 `ListWordInitialLetters`。
 - 本轮未开放任意 `upsertState`、设置、备份、FSRS 调度和到期列表接口；这些不属于冻结的 v0.1 前端命令。
 
 ## 后续离线导入导出契约规划（未冻结 Dart 签名）
