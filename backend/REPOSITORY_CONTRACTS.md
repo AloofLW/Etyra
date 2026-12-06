@@ -58,6 +58,10 @@ Repository 是 domain 定义的抽象，返回领域模型或不可变结果，�
   - `features/words/domain/word_repository.dart`：新增 `normalizeWordInitial(String)` 与独立接口 `WordIndexRepository`（`listWordsByInitial({query, startsWith, cursor, limit = 30})`、`listWordInitialLetters()`），由 `DriftContentRepository` 与 `InMemoryContentRepository` 实现（保持既有 `WordRepository` 测试桩源码兼容）。
   - `DriftContentRepository` 使用 `normalized_word >= ? AND normalized_word < ?`（`'z'` 上界为 `'{'`）命中 v2 索引 `idx_words_normalized_id` 做前缀范围扫描，并将 `startsWith` 编入复合 cursor scope（`words:<letter>`）防止跨字母/无前缀 cursor 混用；`listWordInitialLetters()` 仅扫描 `normalized_word` 索引返回已排序大写 ASCII 列表 `['A', ...]`。
   - `features/words/application/word_queries.dart`：`ListWords` 兼容支持可选 `startsWith` 参数，并新增独立用例 `ListWordsByInitial` 与 `ListWordInitialLetters`。
+- **BE-07 / ET-09D-1（离线学习进度备份与幂等合并恢复，遵循 `docs/CONTRACTS_V0_2.md` §7 与 ADR-033）**：
+  - `features/backup/domain/study_backup_models.dart` & `study_backup_repository.dart`：不可变模型 `StudyBackupCounts`、`StudyBackupIssue`、`StudyBackupMergePreview`、`StudyBackupExportResult`、`StudyBackupInspection`、`StudyBackupImportReceipt` 与纯字符串接口 `StudyBackupRepository`（`exportBackup()`、`inspectBackup(json)`、`importBackup(json)`）。
+  - `features/backup/data/drift_study_backup_repository.dart`：仅导出 7 张用户表 + `seed_imports(package_id, version)` 轻量引用，严禁携带任何词库正文；以 `package:crypto` 计算规范载荷 SHA-256；`inspectBackup` 全程只读零写入；`importBackup` 在单 SQLite 事务内执行只合并恢复（不可变记录幂等跳过/冲突拒绝、`learning_states` 单调进展合入/分叉拒绝/未知调度 fail-closed、`study_preferences` 白名单按较新 `updated_at` 合入、缺失词条保留进度并统计 `missingContentCount`）。
+  - `features/backup/application/study_backup_use_cases.dart`：`ExportStudyBackup`、`InspectStudyBackup`、`ImportStudyBackup`。
 - 本轮未开放任意 `upsertState`、设置、备份、FSRS 调度和到期列表接口；这些不属于冻结的 v0.1 前端命令。
 
 ## 后续离线导入导出契约规划（未冻结 Dart 签名）
