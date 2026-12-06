@@ -173,3 +173,24 @@ DailyQueuePlanner {
 - `learning_states`：增量 `ALTER TABLE ADD COLUMN` 扩展版本化 FSRS 列（`scheduler_engine`、`params_profile_id`、`fsrs_state`、`stability`、`difficulty`、`reps`、`lapses`、`scheduled_days`、`consecutive_lapses`、`consecutive_good_after_leech`、`is_leech`、`buried_until_day`）及索引 `idx_learning_states_due`。
 - 新增 3 张用户表：`review_logs`、`fsrs_parameter_profiles`、`study_preferences`。
 - 保留 `study_logs` 供 v1 历史审计；任何导入/更新词库操作不得修改上述用户记忆表。
+
+---
+
+## 6. 单词表右侧 A–Z 字母表快速定位契约（2026-12-06 补充）
+
+为支持 446 词及未来 5,000+ 词库下的零卡顿 A–Z 快速定位（利用 v2 索引 `idx_words_normalized_id` 做前缀范围扫描，不把全表拉入内存）：
+
+```text
+WordRepository.listWords({
+  String? query,
+  String? startsWith, // 可选单个 ASCII 字母 'a'..'z'（大小写不敏感，非法值返回 Validation）
+  String? cursor,
+  int limit = 30,
+}) -> Result<Page<Word>>
+
+WordRepository.listWordInitialLetters() -> Result<List<String>>
+// 返回本地词库中实际存在的已排序大写首字母列表，如 ['A', 'B', 'C', ...]；空库返回空列表。
+```
+
+- `startsWith` 参与 cursor keyset 校验（不同 `startsWith` 的 cursor 互拒），与 `query` 可单独或联合使用。
+- Application 层同步暴露 `ListWords(..., startsWith: ...)` 与 `ListWordInitialLetters` 用例。

@@ -66,7 +66,9 @@
 | `BE-04` | 对话 03（后端） | `feat/backend-word-sort-fsrs-eval`（已合入并清理隐藏 worktree） | 遵循 ADR-004、ADR-030 | 已完成并集成（`9b47f0e` 已合入，183/183 全量通过，Drift 警告 0；单词 A–Z 稳定分页排序 + `backend/ET09A_FSRS_EVALUATION.md` 选型报告交付） |
 | `BE-05` | 对话 03（后端） | `feat/backend-et09b-fsrs-core`（已合入并清理隐藏 worktree） | 遵循 ADR-030/032 与 `docs/CONTRACTS_V0_2.md` | 已完成并集成（`087f17f` 已合入并完成 12 个 v0.2 provider 装配，207/207 全量通过，Drift 警告 0；v1→v2 迁移待真机覆盖升级实测） |
 | `FE-09` | 对话 02（前端） | `feat/frontend-et09c-review-ui`（已合入并清理隐藏 worktree） | 依赖 `BE-05` 与对话 01 装配的 12 个 v0.2 provider | 已完成并集成（`2791759` 已合入，212/212 全量通过，Drift 警告 0；v0.2 FSRS-6 极简记忆闭环与设置偏好全线贯通，待模拟器/真机验收） |
-| `PM-01` | 对话 01（项目管理） | `feat/app-composition`（主工作树） | v0.2 ET-09B + ET-09C 已全线合入并通过 212/212 门禁测试 | 进行中（待用户选择：真机/模拟器体验新版 v0.2 FSRS-6 记忆模型，或推进 ET-09D 离线学习进度导出/合并恢复与 `fsrs-rs` 离线参数微调） |
+| `BE-06` | 对话 03（后端） | `feat/backend-word-alpha-index`（`/Users/lovmus/Developer/.etyra-worktrees/be-word-alpha-index`） | 遵循 `docs/CONTRACTS_V0_2.md` 第 6 节；不改 schema、`pubspec.*` 或 `lib/app/**` | 待用户手动转发任务消息（为 `listWords` 增加 `startsWith` 前缀索引过滤，并新增 `listWordInitialLetters` 支撑右侧 A–Z 字母表快速查找） |
+| `FE-10` | 对话 02（前端） | `feat/frontend-word-alpha-bar`（`/Users/lovmus/Developer/.etyra-worktrees/fe-word-alpha-bar`） | 依赖 `BE-06` 合入与对话 01 装配 `listWordInitialLettersProvider` | 等待前置依赖（`BE-06` 完成后派发：在「单词」Tab 右侧实现原生 iOS 风格 A–Z 字母索引条、滑动快选、触感反馈与大字号/VoiceOver 适配） |
+| `PM-01` | 对话 01（项目管理） | `feat/app-composition`（主工作树） | 已冻结单词 A–Z 索引契约；待 `BE-06` 合入装配后派发 `FE-10` | 进行中（已生成 `BE-06` 转发消息，对话 02 待前置完成后派发） |
 
 ---
 
