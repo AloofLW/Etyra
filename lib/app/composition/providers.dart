@@ -44,6 +44,10 @@ final wordRepositoryProvider = Provider<WordRepository>(
   (ref) => ref.watch(driftContentRepositoryProvider),
 );
 
+final wordIndexRepositoryProvider = Provider<WordIndexRepository>(
+  (ref) => ref.watch(driftContentRepositoryProvider),
+);
+
 final catalogOverviewRepositoryProvider = Provider<CatalogOverviewRepository>(
   (ref) => ref.watch(driftContentRepositoryProvider),
 );
@@ -88,6 +92,14 @@ final getWordDetailProvider = Provider<GetWordDetail>(
 
 final listWordsProvider = Provider<ListWords>(
   (ref) => ListWords(ref.watch(wordRepositoryProvider)),
+);
+
+final listWordsByInitialProvider = Provider<ListWordsByInitial>(
+  (ref) => ListWordsByInitial(ref.watch(wordIndexRepositoryProvider)),
+);
+
+final listWordInitialLettersProvider = Provider<ListWordInitialLetters>(
+  (ref) => ListWordInitialLetters(ref.watch(wordIndexRepositoryProvider)),
 );
 
 final getExamplesProvider = Provider<GetExamples>(
