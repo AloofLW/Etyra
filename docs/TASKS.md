@@ -72,7 +72,9 @@
 | `FE-11` | 对话 02（前端） | `feat/frontend-et09d-backup-ui`（已合入并清理隐藏 worktree） | 遵循 ADR-022/023/033 | 已完成并集成（`133d93e` 已合入，241/241 全量通过，Drift 警告 0） |
 | `FE-12` | 对话 02（前端） | `feat/frontend-et09d-backup-wiring`（已合入并清理隐藏 worktree） | 依赖 `BE-07`、对话 01 装配的备份 provider 与 `backupFileGatewayProvider` | 已完成并集成（`991ff79` 已合入，246/246 全量通过，Drift 警告 0；ET-09D-1 离线导出/预检/只合并恢复全链路在设置页贯通，模拟器人工体验通过） |
 | `FE-13` | 对话 02（前端） | `feat/frontend-cross-tab-refresh`（已合入并清理隐藏 worktree） | 依赖对话 01 在 `providers.dart` 新增的 `studyDataRevisionProvider` | 已完成并集成（`287bd18` 已合入，248/248 全量通过，Drift 警告 0；Tab 0 ↔ Tab 1/2/3 学习与备份变更即时同步） |
-| `PM-01` | 对话 01（项目管理） | `feat/app-composition` / `main`（主工作树） | `BE-05..07` + `FE-09..13` + 原生 iOS Files 桥接全部合入并通过 248/248 全量测试与模拟器验证 | v0.2 核心基线已封版合入 `main`（含 FSRS-6 记忆模型、单词右侧 A–Z 字母索引、离线 JSON 备份与只合并恢复、跨 Tab 实时刷新；后续按需推进 `ET-09D-2` `fsrs-rs` 或 `ET-10D` 词库扩充） |
+| `BE-08` | 对话 03（后端） | `feat/backend-et09d2-fsrs-optimizer`（`/Users/lovmus/Developer/.etyra-worktrees/be-et09d2-fsrs-optimizer`） | 依赖对话 01 已落地的 `native/etyra_fsrs_ffi`、ADR-034 与 `docs/CONTRACTS_V0_2.md` §8 | 待用户手动转发任务消息（实现 `FfiLocalFsrsOptimizerAdapter`、`DriftFsrsOptimizationRepository`、3 个优化/激活/回退用例及跨引擎一致性单测） |
+| `FE-14` | 对话 02（前端） | `feat/frontend-et09d2-optimizer-ui`（待 `BE-08` 合入与 provider 装配后启动） | 依赖 `BE-08` 与对话 01 在 `providers.dart` 装配的新 provider | 待前置完成（设置页 FSRS 离线微调交互、评估对比确认、一键恢复默认参数与 `fsrs-rs` BSD-3-Clause 开源署名） |
+| `PM-01` | 对话 01（项目管理） | `feat/app-composition` / `main`（主工作树） | v0.2 已封版至 `main`（`4deaa24`）；已安装 Rust `1.100.1` + iOS targets，完成 `native/etyra_fsrs_ffi` + `EtyraFsrsFfi.xcframework` + Xcode 双架构实测验证，冻结 ADR-034 与 `CONTRACTS_V0_2.md` §8 | 进行中（已生成 `BE-08` 转发消息，待对话 03 交付后装配 provider 并派发 `FE-14`） |
 
 ---
 

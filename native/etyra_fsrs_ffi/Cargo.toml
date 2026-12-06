@@ -1,0 +1,22 @@
+[package]
+name = "etyra_fsrs_ffi"
+version = "0.1.0"
+edition = "2024"
+license = "BSD-3-Clause"
+description = "Thin C-FFI wrapper around official open-spaced-repetition/fsrs-rs (FSRS-6) for Etyra offline optimization and evaluation."
+
+[lib]
+name = "etyra_fsrs_ffi"
+crate-type = ["staticlib", "cdylib"]
+
+[dependencies]
+fsrs = "=6.6.2"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = "debuginfo"

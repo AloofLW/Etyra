@@ -46,3 +46,7 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# Native Rust FSRS FFI build artifacts (reproducible via tools/native/build_fsrs_ffi.sh)
+/native/etyra_fsrs_ffi/target/
+/ios/Frameworks/EtyraFsrsFfi.xcframework/

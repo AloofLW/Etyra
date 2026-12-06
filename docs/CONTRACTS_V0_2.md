@@ -308,3 +308,54 @@ Application 层对应提供：`ExportStudyBackup`、`InspectStudyBackup`、`Impo
    - `study_preferences`（白名单 key）：仅接受白名单 key，完全一致跳过，较新 `updated_at` 覆盖旧值。
 5. **缺失词库内容容错**：备份中引用了本机尚未安装的 `content_id` 时，仍完整保留学习进度与复习记录，绝不丢弃，并在 `missingContentCount` 中诚实统计提示。
 6. **单事务原子性与重复导入幂等**：`importBackup` 在单个 SQLite 事务内完成全部写入；任何中途故障完整回滚至导入前状态；重复导入同一备份文件不重复计数、不产生重复日志（返回 `alreadyApplied: true`）。
+
+---
+
+## 8. 本地离线 FSRS-6 参数微调与回退契约（ET-09D-2，ADR-034）
+
+### 8.1 原生 C-FFI 边界（已由对话 01 落地）
+- 原生 crate：`native/etyra_fsrs_ffi/`（锁定 `fsrs = "=6.6.2"`，BSD-3-Clause，FSRS-6 21 权重）
+- 头文件：`native/etyra_fsrs_ffi/include/etyra_fsrs_ffi.h`
+- 导出符号（所有返回 `char*` 必须调用 `etyra_fsrs_free_string` 释放）：
+  - `etyra_fsrs_version_json() -> char*`
+  - `etyra_fsrs_evaluate_json(const char* request_json) -> char*`
+  - `etyra_fsrs_optimize_json(const char* request_json) -> char*`
+  - `etyra_fsrs_next_states_json(const char* request_json) -> char*`（供跨引擎一致性单测校验 `dart-fsrs 2.0.1` vs `fsrs-rs 6.6.2`）
+  - `etyra_fsrs_free_string(char* ptr) -> void`
+  - `etyra_fsrs_keep_symbols() -> uintptr_t`（由 `ios/Runner/AppDelegate.swift` 调用防止死代码裁剪）
+- 加载策略：iOS 运行时通过 `DynamicLibrary.process()`；macOS 宿主单测优先读取环境变量 `ETYRA_FSRS_FFI_LIB`，回退至相对路径 `native/etyra_fsrs_ffi/target/release/libetyra_fsrs_ffi.dylib`。若当前宿主库不可用，适配器须诚实返回 `isAvailable == false` 而非崩溃。
+
+### 8.2 Domain Repository 与 Application 用例（独立接口，不破坏既有 `ReviewRepository`）
+
+```text
+abstract interface class FsrsOptimizationRepository {
+  /// 从有效 review_logs（excluded_from_training == 0 且 rating in 1..4）按卡片时间序构造训练样本。
+  Future<Result<List<FsrsTrainingItem>>> loadTrainingItems();
+
+  /// 只读运行后台 Isolate 离线优化并返回基线 vs 优化后评估对比；不写库。
+  /// 有效复习条数低于 adapter.minimumReviewCount（默认 400）时返回
+  /// Failure(validation, 'fsrs.not_enough_data')。
+  Future<Result<FsrsOptimizationResult>> previewOptimization();
+
+  /// 单事务持久化并激活新的个性化 FSRS-6 参数档（将原激活档置为非激活；
+  /// 不改写历史 review_logs 或既有 learning_states）。
+  Future<Result<FsrsParameters>> activateOptimizedParameters(
+    FsrsOptimizationResult optimization,
+  );
+
+  /// 单事务回退并激活官方 FSRS-6 默认参数档（保留历史自定义档记录，不改写 review_logs）。
+  /// 若当前已是默认档则幂等返回默认参数。
+  Future<Result<FsrsParameters>> rollbackToDefaultParameters();
+}
+```
+
+Application 层提供 3 个用例（`lib/features/review/application/fsrs_optimization_use_cases.dart`）：
+- `PreviewFsrsOptimization`
+- `ActivateFsrsOptimization`
+- `RollbackFsrsParameters`
+
+### 8.3 强制约束（必测）
+1. **后台线程隔离**：`FfiLocalFsrsOptimizerAdapter` 必须在 `Isolate.run` 内打开原生库并执行优化/评估，严禁在主 UI Isolate 直接运行计算；任何异常路径均须在 `finally` 中释放原生返回的 C 字符串。
+2. **400 条官方门槛**：默认 `minimumReviewCount = 400`；有效日志不足时拒绝优化并返回 `Failure(validation, 'fsrs.not_enough_data')`，零写库。
+3. **只读预览 → 显式激活 → 一键回退**：`previewOptimization()` 绝不写入 `fsrs_parameter_profiles`；`activateOptimizedParameters()` 与 `rollbackToDefaultParameters()` 均在单事务内保证至多一条 `is_active = 1`，且永不篡改 `review_logs`。
+4. **跨引擎一致性验证**：后端单测须对照 `DartFsrsEngineAdapter`（`dart-fsrs 2.0.1`）与原生 `fsrs-rs 6.6.2`（`etyra_fsrs_next_states_json`）验证 FSRS-6 默认权重与核心状态转移一致性。
