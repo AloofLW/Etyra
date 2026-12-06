@@ -67,8 +67,8 @@
 | `BE-05` | 对话 03（后端） | `feat/backend-et09b-fsrs-core`（已合入并清理隐藏 worktree） | 遵循 ADR-030/032 与 `docs/CONTRACTS_V0_2.md` | 已完成并集成（`087f17f` 已合入并完成 12 个 v0.2 provider 装配，207/207 全量通过，Drift 警告 0；v1→v2 迁移待真机覆盖升级实测） |
 | `FE-09` | 对话 02（前端） | `feat/frontend-et09c-review-ui`（已合入并清理隐藏 worktree） | 依赖 `BE-05` 与对话 01 装配的 12 个 v0.2 provider | 已完成并集成（`2791759` 已合入，212/212 全量通过，Drift 警告 0；v0.2 FSRS-6 极简记忆闭环与设置偏好全线贯通，待模拟器/真机验收） |
 | `BE-06` | 对话 03（后端） | `feat/backend-word-alpha-index`（已合入并清理隐藏 worktree） | 遵循 `docs/CONTRACTS_V0_2.md` 第 6 节 | 已完成并集成（`dda6aec` 已合入并完成 `wordIndexRepositoryProvider` / `listWordsByInitialProvider` / `listWordInitialLettersProvider` 装配，226/226 全量通过，Drift 警告 0） |
-| `FE-10` | 对话 02（前端） | `feat/frontend-word-alpha-bar`（`/Users/lovmus/Developer/.etyra-worktrees/fe-word-alpha-bar`） | 依赖 `BE-06` 与对话 01 装配的新 provider（均已就绪）；不改 `lib/app/**` 或后端 | 待用户手动转发任务消息（在「单词」Tab 右侧实现原生 iOS 风格 A–Z 字母索引条、点击/滑动快选、触感反馈与大字号/VoiceOver 适配） |
-| `PM-01` | 对话 01（项目管理） | `feat/app-composition`（主工作树） | `BE-06` 已合并装配；已生成 `FE-10` 转发消息 | 进行中（对话 03 本批无新任务，待 `FE-10` 交付后合入并复测模拟器/真机） |
+| `FE-10` | 对话 02（前端） | `feat/frontend-word-alpha-bar`（已合入并清理隐藏 worktree） | 依赖 `BE-06` 与对话 01 装配的新 provider | 已完成并集成（`4ce17a4` 已合入，228/228 全量通过，Drift 警告 0；单词 Tab 右侧原生 A–Z 字母索引条、滑动快选、触感反馈与大字号/VoiceOver 适配落地） |
+| `PM-01` | 对话 01（项目管理） | `feat/app-composition`（主工作树） | v0.2 FSRS-6 核心闭环 + 单词 A–Z 索引条均已合入并通过 228/228 门禁测试 | 进行中（待用户选择：开模拟器/装真机体验新版，或推进 ET-09D 离线学习进度导出/合并恢复与 `fsrs-rs` 离线参数微调） |
 
 ---
 
