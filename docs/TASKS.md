@@ -65,8 +65,8 @@
 | `FE-08` | 对话 02（前端） | `feat/frontend-list-polish`（已合入并清理隐藏 worktree） | 遵循 ADR-023、ADR-031 | 已完成并集成（`ffba9d3` 已合入，183/183 全量通过，Drift 警告 0；列表去重标题、中文主释义、整卡可点击） |
 | `BE-04` | 对话 03（后端） | `feat/backend-word-sort-fsrs-eval`（已合入并清理隐藏 worktree） | 遵循 ADR-004、ADR-030 | 已完成并集成（`9b47f0e` 已合入，183/183 全量通过，Drift 警告 0；单词 A–Z 稳定分页排序 + `backend/ET09A_FSRS_EVALUATION.md` 选型报告交付） |
 | `BE-05` | 对话 03（后端） | `feat/backend-et09b-fsrs-core`（已合入并清理隐藏 worktree） | 遵循 ADR-030/032 与 `docs/CONTRACTS_V0_2.md` | 已完成并集成（`087f17f` 已合入并完成 12 个 v0.2 provider 装配，207/207 全量通过，Drift 警告 0；v1→v2 迁移待真机覆盖升级实测） |
-| `FE-09` | 对话 02（前端） | `feat/frontend-et09c-review-ui`（`/Users/lovmus/Developer/.etyra-worktrees/fe-et09c-review-ui`） | 依赖 `BE-05` 与对话 01 装配的 12 个 v0.2 provider（均已就绪）；遵循 ADR-023、ADR-030、ADR-031；不改 `lib/app/**` 或后端 | 待用户手动转发任务消息（落地 ET-09C：Tab 0 今日温和复习计划与智能复习入口、极简 3 键/2 键主动回忆与会话内短期巩固 + 难点词词根锚点提示、Tab 3 记忆模型偏好与离线优化状态实装） |
-| `PM-01` | 对话 01（项目管理） | `feat/app-composition`（主工作树） | `BE-05` 已合并装配；待 `FE-09` 合入后完成 v0.2 ET-09B/C 模拟器与真机验收，再推进 ET-09D | 进行中（已生成 `FE-09` 转发消息，对话 03 暂无需新任务） |
+| `FE-09` | 对话 02（前端） | `feat/frontend-et09c-review-ui`（已合入并清理隐藏 worktree） | 依赖 `BE-05` 与对话 01 装配的 12 个 v0.2 provider | 已完成并集成（`2791759` 已合入，212/212 全量通过，Drift 警告 0；v0.2 FSRS-6 极简记忆闭环与设置偏好全线贯通，待模拟器/真机验收） |
+| `PM-01` | 对话 01（项目管理） | `feat/app-composition`（主工作树） | v0.2 ET-09B + ET-09C 已全线合入并通过 212/212 门禁测试 | 进行中（待用户选择：真机/模拟器体验新版 v0.2 FSRS-6 记忆模型，或推进 ET-09D 离线学习进度导出/合并恢复与 `fsrs-rs` 离线参数微调） |
 
 ---
 
