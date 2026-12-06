@@ -7,11 +7,26 @@ class LearningStates extends Table {
   TextColumn get stage => text()();
   IntColumn get lastStudiedAt => integer().nullable()();
   IntColumn get studyCount => integer().withDefault(const Constant(0))();
-  // Nullable compatibility slots only. v0.1 never writes scheduling results.
+  // Nullable compatibility slots reserved in v1; v0.1 never writes them.
   IntColumn get dueAt => integer().nullable()();
   TextColumn get fsrsStateJson => text().nullable()();
   IntColumn get fsrsDueAt => integer().nullable()();
   TextColumn get fsrsVersion => text().nullable()();
+  // v2 incremental FSRS-6 & Leech/Sibling columns (all nullable or defaulted
+  // so v1 rows migrate losslessly without fabricating scheduling history).
+  TextColumn get schedulerEngine => text().nullable()();
+  TextColumn get paramsProfileId => text().nullable()();
+  TextColumn get fsrsState => text().nullable()();
+  RealColumn get stability => real().nullable()();
+  RealColumn get difficulty => real().nullable()();
+  IntColumn get reps => integer().withDefault(const Constant(0))();
+  IntColumn get lapses => integer().withDefault(const Constant(0))();
+  IntColumn get scheduledDays => integer().nullable()();
+  IntColumn get consecutiveLapses => integer().withDefault(const Constant(0))();
+  IntColumn get consecutiveGoodAfterLeech =>
+      integer().withDefault(const Constant(0))();
+  BoolColumn get isLeech => boolean().withDefault(const Constant(false))();
+  TextColumn get buriedUntilDay => text().nullable()();
   @override
   Set<Column> get primaryKey => {contentType, contentId};
   @override

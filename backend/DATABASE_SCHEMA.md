@@ -43,3 +43,11 @@
 - 导入包必须自包含，校验稳定 ID、重复记录、来源/许可、人工再分发审核依据、关系目标、confidence 范围；不提供词库资产或默认词条。失败返回领域错误并回滚，失败尝试的持久审计尚未实现。
 
 迁移依据：[Drift migrations](https://drift.simonbinder.eu/migrations/)、[migrator API](https://drift.simonbinder.eu/migrations/api/)。2026-11-01 已生成 `app_database.g.dart`，并以内存 SQLite 验证 v1 空库建表和外键开启；这不覆盖持久库 reopen、迁移升级、迁移失败恢复、种子事务回滚或持久学习写入，v1 尚未完整验收。
+
+## ET-09B v2 增量迁移落地（2026-12-05，ADR-032）
+
+- `currentSchemaVersion = 2`（[schema_migrations.dart](file:///Users/lovmus/Developer/Etyra/lib/database/migrations/schema_migrations.dart)），`app_database.g.dart` 已重新生成。
+- 6 张内容表结构与数据 0 变动；新增 2 个只读查询索引：`idx_words_normalized_id`、`idx_word_components_target`。
+- `learning_states` 保留主键 `(content_type, content_id)` 与全部 v1 列，通过 `ALTER TABLE ADD COLUMN` 增量扩展 12 个 FSRS-6 / Leech / Sibling 列（`scheduler_engine`、`params_profile_id`、`fsrs_state`、`stability`、`difficulty`、`reps`、`lapses`、`scheduled_days`、`consecutive_lapses`、`consecutive_good_after_leech`、`is_leech`、`buried_until_day`）及索引 `idx_learning_states_due`；v1 存量行原样无损保留，不伪造历史稳定性。
+- 新增 3 张用户表（`lib/database/tables/review_tables.dart`）：`review_logs`（只追加不可变，附 3 个索引）、`fsrs_parameter_profiles`、`study_preferences`；保留 v1 `study_logs` 供历史审计。
+- 迁移测试见 `test/unit/backend/schema_migration_v2_test.dart`（空库新建 v2 13 张表、真实 v1 文件库升 v2 逐字段无损保留、升级中途故障回滚、重复重开幂等、未知 `scheduler_version`/`engine`/`fsrs_state` fail-closed 不覆写）。

@@ -3025,6 +3025,142 @@ class $LearningStatesTable extends LearningStates
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _schedulerEngineMeta = const VerificationMeta(
+    'schedulerEngine',
+  );
+  @override
+  late final GeneratedColumn<String> schedulerEngine = GeneratedColumn<String>(
+    'scheduler_engine',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _paramsProfileIdMeta = const VerificationMeta(
+    'paramsProfileId',
+  );
+  @override
+  late final GeneratedColumn<String> paramsProfileId = GeneratedColumn<String>(
+    'params_profile_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _fsrsStateMeta = const VerificationMeta(
+    'fsrsState',
+  );
+  @override
+  late final GeneratedColumn<String> fsrsState = GeneratedColumn<String>(
+    'fsrs_state',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _stabilityMeta = const VerificationMeta(
+    'stability',
+  );
+  @override
+  late final GeneratedColumn<double> stability = GeneratedColumn<double>(
+    'stability',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _difficultyMeta = const VerificationMeta(
+    'difficulty',
+  );
+  @override
+  late final GeneratedColumn<double> difficulty = GeneratedColumn<double>(
+    'difficulty',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _repsMeta = const VerificationMeta('reps');
+  @override
+  late final GeneratedColumn<int> reps = GeneratedColumn<int>(
+    'reps',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _lapsesMeta = const VerificationMeta('lapses');
+  @override
+  late final GeneratedColumn<int> lapses = GeneratedColumn<int>(
+    'lapses',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _scheduledDaysMeta = const VerificationMeta(
+    'scheduledDays',
+  );
+  @override
+  late final GeneratedColumn<int> scheduledDays = GeneratedColumn<int>(
+    'scheduled_days',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _consecutiveLapsesMeta = const VerificationMeta(
+    'consecutiveLapses',
+  );
+  @override
+  late final GeneratedColumn<int> consecutiveLapses = GeneratedColumn<int>(
+    'consecutive_lapses',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _consecutiveGoodAfterLeechMeta =
+      const VerificationMeta('consecutiveGoodAfterLeech');
+  @override
+  late final GeneratedColumn<int> consecutiveGoodAfterLeech =
+      GeneratedColumn<int>(
+        'consecutive_good_after_leech',
+        aliasedName,
+        false,
+        type: DriftSqlType.int,
+        requiredDuringInsert: false,
+        defaultValue: const Constant(0),
+      );
+  static const VerificationMeta _isLeechMeta = const VerificationMeta(
+    'isLeech',
+  );
+  @override
+  late final GeneratedColumn<bool> isLeech = GeneratedColumn<bool>(
+    'is_leech',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_leech" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _buriedUntilDayMeta = const VerificationMeta(
+    'buriedUntilDay',
+  );
+  @override
+  late final GeneratedColumn<String> buriedUntilDay = GeneratedColumn<String>(
+    'buried_until_day',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     contentType,
@@ -3036,6 +3172,18 @@ class $LearningStatesTable extends LearningStates
     fsrsStateJson,
     fsrsDueAt,
     fsrsVersion,
+    schedulerEngine,
+    paramsProfileId,
+    fsrsState,
+    stability,
+    difficulty,
+    reps,
+    lapses,
+    scheduledDays,
+    consecutiveLapses,
+    consecutiveGoodAfterLeech,
+    isLeech,
+    buriedUntilDay,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -3121,6 +3269,96 @@ class $LearningStatesTable extends LearningStates
         ),
       );
     }
+    if (data.containsKey('scheduler_engine')) {
+      context.handle(
+        _schedulerEngineMeta,
+        schedulerEngine.isAcceptableOrUnknown(
+          data['scheduler_engine']!,
+          _schedulerEngineMeta,
+        ),
+      );
+    }
+    if (data.containsKey('params_profile_id')) {
+      context.handle(
+        _paramsProfileIdMeta,
+        paramsProfileId.isAcceptableOrUnknown(
+          data['params_profile_id']!,
+          _paramsProfileIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('fsrs_state')) {
+      context.handle(
+        _fsrsStateMeta,
+        fsrsState.isAcceptableOrUnknown(data['fsrs_state']!, _fsrsStateMeta),
+      );
+    }
+    if (data.containsKey('stability')) {
+      context.handle(
+        _stabilityMeta,
+        stability.isAcceptableOrUnknown(data['stability']!, _stabilityMeta),
+      );
+    }
+    if (data.containsKey('difficulty')) {
+      context.handle(
+        _difficultyMeta,
+        difficulty.isAcceptableOrUnknown(data['difficulty']!, _difficultyMeta),
+      );
+    }
+    if (data.containsKey('reps')) {
+      context.handle(
+        _repsMeta,
+        reps.isAcceptableOrUnknown(data['reps']!, _repsMeta),
+      );
+    }
+    if (data.containsKey('lapses')) {
+      context.handle(
+        _lapsesMeta,
+        lapses.isAcceptableOrUnknown(data['lapses']!, _lapsesMeta),
+      );
+    }
+    if (data.containsKey('scheduled_days')) {
+      context.handle(
+        _scheduledDaysMeta,
+        scheduledDays.isAcceptableOrUnknown(
+          data['scheduled_days']!,
+          _scheduledDaysMeta,
+        ),
+      );
+    }
+    if (data.containsKey('consecutive_lapses')) {
+      context.handle(
+        _consecutiveLapsesMeta,
+        consecutiveLapses.isAcceptableOrUnknown(
+          data['consecutive_lapses']!,
+          _consecutiveLapsesMeta,
+        ),
+      );
+    }
+    if (data.containsKey('consecutive_good_after_leech')) {
+      context.handle(
+        _consecutiveGoodAfterLeechMeta,
+        consecutiveGoodAfterLeech.isAcceptableOrUnknown(
+          data['consecutive_good_after_leech']!,
+          _consecutiveGoodAfterLeechMeta,
+        ),
+      );
+    }
+    if (data.containsKey('is_leech')) {
+      context.handle(
+        _isLeechMeta,
+        isLeech.isAcceptableOrUnknown(data['is_leech']!, _isLeechMeta),
+      );
+    }
+    if (data.containsKey('buried_until_day')) {
+      context.handle(
+        _buriedUntilDayMeta,
+        buriedUntilDay.isAcceptableOrUnknown(
+          data['buried_until_day']!,
+          _buriedUntilDayMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -3166,6 +3404,54 @@ class $LearningStatesTable extends LearningStates
         DriftSqlType.string,
         data['${effectivePrefix}fsrs_version'],
       ),
+      schedulerEngine: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}scheduler_engine'],
+      ),
+      paramsProfileId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}params_profile_id'],
+      ),
+      fsrsState: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}fsrs_state'],
+      ),
+      stability: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}stability'],
+      ),
+      difficulty: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}difficulty'],
+      ),
+      reps: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}reps'],
+      )!,
+      lapses: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}lapses'],
+      )!,
+      scheduledDays: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}scheduled_days'],
+      ),
+      consecutiveLapses: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}consecutive_lapses'],
+      )!,
+      consecutiveGoodAfterLeech: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}consecutive_good_after_leech'],
+      )!,
+      isLeech: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_leech'],
+      )!,
+      buriedUntilDay: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}buried_until_day'],
+      ),
     );
   }
 
@@ -3186,6 +3472,18 @@ class LearningStateRow extends DataClass
   final String? fsrsStateJson;
   final int? fsrsDueAt;
   final String? fsrsVersion;
+  final String? schedulerEngine;
+  final String? paramsProfileId;
+  final String? fsrsState;
+  final double? stability;
+  final double? difficulty;
+  final int reps;
+  final int lapses;
+  final int? scheduledDays;
+  final int consecutiveLapses;
+  final int consecutiveGoodAfterLeech;
+  final bool isLeech;
+  final String? buriedUntilDay;
   const LearningStateRow({
     required this.contentType,
     required this.contentId,
@@ -3196,6 +3494,18 @@ class LearningStateRow extends DataClass
     this.fsrsStateJson,
     this.fsrsDueAt,
     this.fsrsVersion,
+    this.schedulerEngine,
+    this.paramsProfileId,
+    this.fsrsState,
+    this.stability,
+    this.difficulty,
+    required this.reps,
+    required this.lapses,
+    this.scheduledDays,
+    required this.consecutiveLapses,
+    required this.consecutiveGoodAfterLeech,
+    required this.isLeech,
+    this.buriedUntilDay,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -3218,6 +3528,34 @@ class LearningStateRow extends DataClass
     }
     if (!nullToAbsent || fsrsVersion != null) {
       map['fsrs_version'] = Variable<String>(fsrsVersion);
+    }
+    if (!nullToAbsent || schedulerEngine != null) {
+      map['scheduler_engine'] = Variable<String>(schedulerEngine);
+    }
+    if (!nullToAbsent || paramsProfileId != null) {
+      map['params_profile_id'] = Variable<String>(paramsProfileId);
+    }
+    if (!nullToAbsent || fsrsState != null) {
+      map['fsrs_state'] = Variable<String>(fsrsState);
+    }
+    if (!nullToAbsent || stability != null) {
+      map['stability'] = Variable<double>(stability);
+    }
+    if (!nullToAbsent || difficulty != null) {
+      map['difficulty'] = Variable<double>(difficulty);
+    }
+    map['reps'] = Variable<int>(reps);
+    map['lapses'] = Variable<int>(lapses);
+    if (!nullToAbsent || scheduledDays != null) {
+      map['scheduled_days'] = Variable<int>(scheduledDays);
+    }
+    map['consecutive_lapses'] = Variable<int>(consecutiveLapses);
+    map['consecutive_good_after_leech'] = Variable<int>(
+      consecutiveGoodAfterLeech,
+    );
+    map['is_leech'] = Variable<bool>(isLeech);
+    if (!nullToAbsent || buriedUntilDay != null) {
+      map['buried_until_day'] = Variable<String>(buriedUntilDay);
     }
     return map;
   }
@@ -3243,6 +3581,32 @@ class LearningStateRow extends DataClass
       fsrsVersion: fsrsVersion == null && nullToAbsent
           ? const Value.absent()
           : Value(fsrsVersion),
+      schedulerEngine: schedulerEngine == null && nullToAbsent
+          ? const Value.absent()
+          : Value(schedulerEngine),
+      paramsProfileId: paramsProfileId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(paramsProfileId),
+      fsrsState: fsrsState == null && nullToAbsent
+          ? const Value.absent()
+          : Value(fsrsState),
+      stability: stability == null && nullToAbsent
+          ? const Value.absent()
+          : Value(stability),
+      difficulty: difficulty == null && nullToAbsent
+          ? const Value.absent()
+          : Value(difficulty),
+      reps: Value(reps),
+      lapses: Value(lapses),
+      scheduledDays: scheduledDays == null && nullToAbsent
+          ? const Value.absent()
+          : Value(scheduledDays),
+      consecutiveLapses: Value(consecutiveLapses),
+      consecutiveGoodAfterLeech: Value(consecutiveGoodAfterLeech),
+      isLeech: Value(isLeech),
+      buriedUntilDay: buriedUntilDay == null && nullToAbsent
+          ? const Value.absent()
+          : Value(buriedUntilDay),
     );
   }
 
@@ -3261,6 +3625,20 @@ class LearningStateRow extends DataClass
       fsrsStateJson: serializer.fromJson<String?>(json['fsrsStateJson']),
       fsrsDueAt: serializer.fromJson<int?>(json['fsrsDueAt']),
       fsrsVersion: serializer.fromJson<String?>(json['fsrsVersion']),
+      schedulerEngine: serializer.fromJson<String?>(json['schedulerEngine']),
+      paramsProfileId: serializer.fromJson<String?>(json['paramsProfileId']),
+      fsrsState: serializer.fromJson<String?>(json['fsrsState']),
+      stability: serializer.fromJson<double?>(json['stability']),
+      difficulty: serializer.fromJson<double?>(json['difficulty']),
+      reps: serializer.fromJson<int>(json['reps']),
+      lapses: serializer.fromJson<int>(json['lapses']),
+      scheduledDays: serializer.fromJson<int?>(json['scheduledDays']),
+      consecutiveLapses: serializer.fromJson<int>(json['consecutiveLapses']),
+      consecutiveGoodAfterLeech: serializer.fromJson<int>(
+        json['consecutiveGoodAfterLeech'],
+      ),
+      isLeech: serializer.fromJson<bool>(json['isLeech']),
+      buriedUntilDay: serializer.fromJson<String?>(json['buriedUntilDay']),
     );
   }
   @override
@@ -3276,6 +3654,20 @@ class LearningStateRow extends DataClass
       'fsrsStateJson': serializer.toJson<String?>(fsrsStateJson),
       'fsrsDueAt': serializer.toJson<int?>(fsrsDueAt),
       'fsrsVersion': serializer.toJson<String?>(fsrsVersion),
+      'schedulerEngine': serializer.toJson<String?>(schedulerEngine),
+      'paramsProfileId': serializer.toJson<String?>(paramsProfileId),
+      'fsrsState': serializer.toJson<String?>(fsrsState),
+      'stability': serializer.toJson<double?>(stability),
+      'difficulty': serializer.toJson<double?>(difficulty),
+      'reps': serializer.toJson<int>(reps),
+      'lapses': serializer.toJson<int>(lapses),
+      'scheduledDays': serializer.toJson<int?>(scheduledDays),
+      'consecutiveLapses': serializer.toJson<int>(consecutiveLapses),
+      'consecutiveGoodAfterLeech': serializer.toJson<int>(
+        consecutiveGoodAfterLeech,
+      ),
+      'isLeech': serializer.toJson<bool>(isLeech),
+      'buriedUntilDay': serializer.toJson<String?>(buriedUntilDay),
     };
   }
 
@@ -3289,6 +3681,18 @@ class LearningStateRow extends DataClass
     Value<String?> fsrsStateJson = const Value.absent(),
     Value<int?> fsrsDueAt = const Value.absent(),
     Value<String?> fsrsVersion = const Value.absent(),
+    Value<String?> schedulerEngine = const Value.absent(),
+    Value<String?> paramsProfileId = const Value.absent(),
+    Value<String?> fsrsState = const Value.absent(),
+    Value<double?> stability = const Value.absent(),
+    Value<double?> difficulty = const Value.absent(),
+    int? reps,
+    int? lapses,
+    Value<int?> scheduledDays = const Value.absent(),
+    int? consecutiveLapses,
+    int? consecutiveGoodAfterLeech,
+    bool? isLeech,
+    Value<String?> buriedUntilDay = const Value.absent(),
   }) => LearningStateRow(
     contentType: contentType ?? this.contentType,
     contentId: contentId ?? this.contentId,
@@ -3303,6 +3707,27 @@ class LearningStateRow extends DataClass
         : this.fsrsStateJson,
     fsrsDueAt: fsrsDueAt.present ? fsrsDueAt.value : this.fsrsDueAt,
     fsrsVersion: fsrsVersion.present ? fsrsVersion.value : this.fsrsVersion,
+    schedulerEngine: schedulerEngine.present
+        ? schedulerEngine.value
+        : this.schedulerEngine,
+    paramsProfileId: paramsProfileId.present
+        ? paramsProfileId.value
+        : this.paramsProfileId,
+    fsrsState: fsrsState.present ? fsrsState.value : this.fsrsState,
+    stability: stability.present ? stability.value : this.stability,
+    difficulty: difficulty.present ? difficulty.value : this.difficulty,
+    reps: reps ?? this.reps,
+    lapses: lapses ?? this.lapses,
+    scheduledDays: scheduledDays.present
+        ? scheduledDays.value
+        : this.scheduledDays,
+    consecutiveLapses: consecutiveLapses ?? this.consecutiveLapses,
+    consecutiveGoodAfterLeech:
+        consecutiveGoodAfterLeech ?? this.consecutiveGoodAfterLeech,
+    isLeech: isLeech ?? this.isLeech,
+    buriedUntilDay: buriedUntilDay.present
+        ? buriedUntilDay.value
+        : this.buriedUntilDay,
   );
   LearningStateRow copyWithCompanion(LearningStatesCompanion data) {
     return LearningStateRow(
@@ -3325,6 +3750,32 @@ class LearningStateRow extends DataClass
       fsrsVersion: data.fsrsVersion.present
           ? data.fsrsVersion.value
           : this.fsrsVersion,
+      schedulerEngine: data.schedulerEngine.present
+          ? data.schedulerEngine.value
+          : this.schedulerEngine,
+      paramsProfileId: data.paramsProfileId.present
+          ? data.paramsProfileId.value
+          : this.paramsProfileId,
+      fsrsState: data.fsrsState.present ? data.fsrsState.value : this.fsrsState,
+      stability: data.stability.present ? data.stability.value : this.stability,
+      difficulty: data.difficulty.present
+          ? data.difficulty.value
+          : this.difficulty,
+      reps: data.reps.present ? data.reps.value : this.reps,
+      lapses: data.lapses.present ? data.lapses.value : this.lapses,
+      scheduledDays: data.scheduledDays.present
+          ? data.scheduledDays.value
+          : this.scheduledDays,
+      consecutiveLapses: data.consecutiveLapses.present
+          ? data.consecutiveLapses.value
+          : this.consecutiveLapses,
+      consecutiveGoodAfterLeech: data.consecutiveGoodAfterLeech.present
+          ? data.consecutiveGoodAfterLeech.value
+          : this.consecutiveGoodAfterLeech,
+      isLeech: data.isLeech.present ? data.isLeech.value : this.isLeech,
+      buriedUntilDay: data.buriedUntilDay.present
+          ? data.buriedUntilDay.value
+          : this.buriedUntilDay,
     );
   }
 
@@ -3339,13 +3790,25 @@ class LearningStateRow extends DataClass
           ..write('dueAt: $dueAt, ')
           ..write('fsrsStateJson: $fsrsStateJson, ')
           ..write('fsrsDueAt: $fsrsDueAt, ')
-          ..write('fsrsVersion: $fsrsVersion')
+          ..write('fsrsVersion: $fsrsVersion, ')
+          ..write('schedulerEngine: $schedulerEngine, ')
+          ..write('paramsProfileId: $paramsProfileId, ')
+          ..write('fsrsState: $fsrsState, ')
+          ..write('stability: $stability, ')
+          ..write('difficulty: $difficulty, ')
+          ..write('reps: $reps, ')
+          ..write('lapses: $lapses, ')
+          ..write('scheduledDays: $scheduledDays, ')
+          ..write('consecutiveLapses: $consecutiveLapses, ')
+          ..write('consecutiveGoodAfterLeech: $consecutiveGoodAfterLeech, ')
+          ..write('isLeech: $isLeech, ')
+          ..write('buriedUntilDay: $buriedUntilDay')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(
+  int get hashCode => Object.hashAll([
     contentType,
     contentId,
     stage,
@@ -3355,7 +3818,19 @@ class LearningStateRow extends DataClass
     fsrsStateJson,
     fsrsDueAt,
     fsrsVersion,
-  );
+    schedulerEngine,
+    paramsProfileId,
+    fsrsState,
+    stability,
+    difficulty,
+    reps,
+    lapses,
+    scheduledDays,
+    consecutiveLapses,
+    consecutiveGoodAfterLeech,
+    isLeech,
+    buriedUntilDay,
+  ]);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -3368,7 +3843,19 @@ class LearningStateRow extends DataClass
           other.dueAt == this.dueAt &&
           other.fsrsStateJson == this.fsrsStateJson &&
           other.fsrsDueAt == this.fsrsDueAt &&
-          other.fsrsVersion == this.fsrsVersion);
+          other.fsrsVersion == this.fsrsVersion &&
+          other.schedulerEngine == this.schedulerEngine &&
+          other.paramsProfileId == this.paramsProfileId &&
+          other.fsrsState == this.fsrsState &&
+          other.stability == this.stability &&
+          other.difficulty == this.difficulty &&
+          other.reps == this.reps &&
+          other.lapses == this.lapses &&
+          other.scheduledDays == this.scheduledDays &&
+          other.consecutiveLapses == this.consecutiveLapses &&
+          other.consecutiveGoodAfterLeech == this.consecutiveGoodAfterLeech &&
+          other.isLeech == this.isLeech &&
+          other.buriedUntilDay == this.buriedUntilDay);
 }
 
 class LearningStatesCompanion extends UpdateCompanion<LearningStateRow> {
@@ -3381,6 +3868,18 @@ class LearningStatesCompanion extends UpdateCompanion<LearningStateRow> {
   final Value<String?> fsrsStateJson;
   final Value<int?> fsrsDueAt;
   final Value<String?> fsrsVersion;
+  final Value<String?> schedulerEngine;
+  final Value<String?> paramsProfileId;
+  final Value<String?> fsrsState;
+  final Value<double?> stability;
+  final Value<double?> difficulty;
+  final Value<int> reps;
+  final Value<int> lapses;
+  final Value<int?> scheduledDays;
+  final Value<int> consecutiveLapses;
+  final Value<int> consecutiveGoodAfterLeech;
+  final Value<bool> isLeech;
+  final Value<String?> buriedUntilDay;
   final Value<int> rowid;
   const LearningStatesCompanion({
     this.contentType = const Value.absent(),
@@ -3392,6 +3891,18 @@ class LearningStatesCompanion extends UpdateCompanion<LearningStateRow> {
     this.fsrsStateJson = const Value.absent(),
     this.fsrsDueAt = const Value.absent(),
     this.fsrsVersion = const Value.absent(),
+    this.schedulerEngine = const Value.absent(),
+    this.paramsProfileId = const Value.absent(),
+    this.fsrsState = const Value.absent(),
+    this.stability = const Value.absent(),
+    this.difficulty = const Value.absent(),
+    this.reps = const Value.absent(),
+    this.lapses = const Value.absent(),
+    this.scheduledDays = const Value.absent(),
+    this.consecutiveLapses = const Value.absent(),
+    this.consecutiveGoodAfterLeech = const Value.absent(),
+    this.isLeech = const Value.absent(),
+    this.buriedUntilDay = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   LearningStatesCompanion.insert({
@@ -3404,6 +3915,18 @@ class LearningStatesCompanion extends UpdateCompanion<LearningStateRow> {
     this.fsrsStateJson = const Value.absent(),
     this.fsrsDueAt = const Value.absent(),
     this.fsrsVersion = const Value.absent(),
+    this.schedulerEngine = const Value.absent(),
+    this.paramsProfileId = const Value.absent(),
+    this.fsrsState = const Value.absent(),
+    this.stability = const Value.absent(),
+    this.difficulty = const Value.absent(),
+    this.reps = const Value.absent(),
+    this.lapses = const Value.absent(),
+    this.scheduledDays = const Value.absent(),
+    this.consecutiveLapses = const Value.absent(),
+    this.consecutiveGoodAfterLeech = const Value.absent(),
+    this.isLeech = const Value.absent(),
+    this.buriedUntilDay = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : contentType = Value(contentType),
        contentId = Value(contentId),
@@ -3418,6 +3941,18 @@ class LearningStatesCompanion extends UpdateCompanion<LearningStateRow> {
     Expression<String>? fsrsStateJson,
     Expression<int>? fsrsDueAt,
     Expression<String>? fsrsVersion,
+    Expression<String>? schedulerEngine,
+    Expression<String>? paramsProfileId,
+    Expression<String>? fsrsState,
+    Expression<double>? stability,
+    Expression<double>? difficulty,
+    Expression<int>? reps,
+    Expression<int>? lapses,
+    Expression<int>? scheduledDays,
+    Expression<int>? consecutiveLapses,
+    Expression<int>? consecutiveGoodAfterLeech,
+    Expression<bool>? isLeech,
+    Expression<String>? buriedUntilDay,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -3430,6 +3965,19 @@ class LearningStatesCompanion extends UpdateCompanion<LearningStateRow> {
       if (fsrsStateJson != null) 'fsrs_state_json': fsrsStateJson,
       if (fsrsDueAt != null) 'fsrs_due_at': fsrsDueAt,
       if (fsrsVersion != null) 'fsrs_version': fsrsVersion,
+      if (schedulerEngine != null) 'scheduler_engine': schedulerEngine,
+      if (paramsProfileId != null) 'params_profile_id': paramsProfileId,
+      if (fsrsState != null) 'fsrs_state': fsrsState,
+      if (stability != null) 'stability': stability,
+      if (difficulty != null) 'difficulty': difficulty,
+      if (reps != null) 'reps': reps,
+      if (lapses != null) 'lapses': lapses,
+      if (scheduledDays != null) 'scheduled_days': scheduledDays,
+      if (consecutiveLapses != null) 'consecutive_lapses': consecutiveLapses,
+      if (consecutiveGoodAfterLeech != null)
+        'consecutive_good_after_leech': consecutiveGoodAfterLeech,
+      if (isLeech != null) 'is_leech': isLeech,
+      if (buriedUntilDay != null) 'buried_until_day': buriedUntilDay,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -3444,6 +3992,18 @@ class LearningStatesCompanion extends UpdateCompanion<LearningStateRow> {
     Value<String?>? fsrsStateJson,
     Value<int?>? fsrsDueAt,
     Value<String?>? fsrsVersion,
+    Value<String?>? schedulerEngine,
+    Value<String?>? paramsProfileId,
+    Value<String?>? fsrsState,
+    Value<double?>? stability,
+    Value<double?>? difficulty,
+    Value<int>? reps,
+    Value<int>? lapses,
+    Value<int?>? scheduledDays,
+    Value<int>? consecutiveLapses,
+    Value<int>? consecutiveGoodAfterLeech,
+    Value<bool>? isLeech,
+    Value<String?>? buriedUntilDay,
     Value<int>? rowid,
   }) {
     return LearningStatesCompanion(
@@ -3456,6 +4016,19 @@ class LearningStatesCompanion extends UpdateCompanion<LearningStateRow> {
       fsrsStateJson: fsrsStateJson ?? this.fsrsStateJson,
       fsrsDueAt: fsrsDueAt ?? this.fsrsDueAt,
       fsrsVersion: fsrsVersion ?? this.fsrsVersion,
+      schedulerEngine: schedulerEngine ?? this.schedulerEngine,
+      paramsProfileId: paramsProfileId ?? this.paramsProfileId,
+      fsrsState: fsrsState ?? this.fsrsState,
+      stability: stability ?? this.stability,
+      difficulty: difficulty ?? this.difficulty,
+      reps: reps ?? this.reps,
+      lapses: lapses ?? this.lapses,
+      scheduledDays: scheduledDays ?? this.scheduledDays,
+      consecutiveLapses: consecutiveLapses ?? this.consecutiveLapses,
+      consecutiveGoodAfterLeech:
+          consecutiveGoodAfterLeech ?? this.consecutiveGoodAfterLeech,
+      isLeech: isLeech ?? this.isLeech,
+      buriedUntilDay: buriedUntilDay ?? this.buriedUntilDay,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -3490,6 +4063,44 @@ class LearningStatesCompanion extends UpdateCompanion<LearningStateRow> {
     if (fsrsVersion.present) {
       map['fsrs_version'] = Variable<String>(fsrsVersion.value);
     }
+    if (schedulerEngine.present) {
+      map['scheduler_engine'] = Variable<String>(schedulerEngine.value);
+    }
+    if (paramsProfileId.present) {
+      map['params_profile_id'] = Variable<String>(paramsProfileId.value);
+    }
+    if (fsrsState.present) {
+      map['fsrs_state'] = Variable<String>(fsrsState.value);
+    }
+    if (stability.present) {
+      map['stability'] = Variable<double>(stability.value);
+    }
+    if (difficulty.present) {
+      map['difficulty'] = Variable<double>(difficulty.value);
+    }
+    if (reps.present) {
+      map['reps'] = Variable<int>(reps.value);
+    }
+    if (lapses.present) {
+      map['lapses'] = Variable<int>(lapses.value);
+    }
+    if (scheduledDays.present) {
+      map['scheduled_days'] = Variable<int>(scheduledDays.value);
+    }
+    if (consecutiveLapses.present) {
+      map['consecutive_lapses'] = Variable<int>(consecutiveLapses.value);
+    }
+    if (consecutiveGoodAfterLeech.present) {
+      map['consecutive_good_after_leech'] = Variable<int>(
+        consecutiveGoodAfterLeech.value,
+      );
+    }
+    if (isLeech.present) {
+      map['is_leech'] = Variable<bool>(isLeech.value);
+    }
+    if (buriedUntilDay.present) {
+      map['buried_until_day'] = Variable<String>(buriedUntilDay.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -3508,6 +4119,18 @@ class LearningStatesCompanion extends UpdateCompanion<LearningStateRow> {
           ..write('fsrsStateJson: $fsrsStateJson, ')
           ..write('fsrsDueAt: $fsrsDueAt, ')
           ..write('fsrsVersion: $fsrsVersion, ')
+          ..write('schedulerEngine: $schedulerEngine, ')
+          ..write('paramsProfileId: $paramsProfileId, ')
+          ..write('fsrsState: $fsrsState, ')
+          ..write('stability: $stability, ')
+          ..write('difficulty: $difficulty, ')
+          ..write('reps: $reps, ')
+          ..write('lapses: $lapses, ')
+          ..write('scheduledDays: $scheduledDays, ')
+          ..write('consecutiveLapses: $consecutiveLapses, ')
+          ..write('consecutiveGoodAfterLeech: $consecutiveGoodAfterLeech, ')
+          ..write('isLeech: $isLeech, ')
+          ..write('buriedUntilDay: $buriedUntilDay, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -4988,6 +5611,1966 @@ class StudyLogsCompanion extends UpdateCompanion<StudyLogRow> {
   }
 }
 
+class $ReviewLogsTable extends ReviewLogs
+    with TableInfo<$ReviewLogsTable, ReviewLogRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ReviewLogsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _sessionIdMeta = const VerificationMeta(
+    'sessionId',
+  );
+  @override
+  late final GeneratedColumn<String> sessionId = GeneratedColumn<String>(
+    'session_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES study_sessions (id)',
+    ),
+  );
+  static const VerificationMeta _contentTypeMeta = const VerificationMeta(
+    'contentType',
+  );
+  @override
+  late final GeneratedColumn<String> contentType = GeneratedColumn<String>(
+    'content_type',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _contentIdMeta = const VerificationMeta(
+    'contentId',
+  );
+  @override
+  late final GeneratedColumn<String> contentId = GeneratedColumn<String>(
+    'content_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _ratingMeta = const VerificationMeta('rating');
+  @override
+  late final GeneratedColumn<String> rating = GeneratedColumn<String>(
+    'rating',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _usedHintMeta = const VerificationMeta(
+    'usedHint',
+  );
+  @override
+  late final GeneratedColumn<bool> usedHint = GeneratedColumn<bool>(
+    'used_hint',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("used_hint" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _responseMsMeta = const VerificationMeta(
+    'responseMs',
+  );
+  @override
+  late final GeneratedColumn<int> responseMs = GeneratedColumn<int>(
+    'response_ms',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _reviewedAtMeta = const VerificationMeta(
+    'reviewedAt',
+  );
+  @override
+  late final GeneratedColumn<int> reviewedAt = GeneratedColumn<int>(
+    'reviewed_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _learningDayMeta = const VerificationMeta(
+    'learningDay',
+  );
+  @override
+  late final GeneratedColumn<String> learningDay = GeneratedColumn<String>(
+    'learning_day',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _elapsedDaysMeta = const VerificationMeta(
+    'elapsedDays',
+  );
+  @override
+  late final GeneratedColumn<int> elapsedDays = GeneratedColumn<int>(
+    'elapsed_days',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _scheduledDaysMeta = const VerificationMeta(
+    'scheduledDays',
+  );
+  @override
+  late final GeneratedColumn<int> scheduledDays = GeneratedColumn<int>(
+    'scheduled_days',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _schedulerEngineMeta = const VerificationMeta(
+    'schedulerEngine',
+  );
+  @override
+  late final GeneratedColumn<String> schedulerEngine = GeneratedColumn<String>(
+    'scheduler_engine',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _schedulerVersionMeta = const VerificationMeta(
+    'schedulerVersion',
+  );
+  @override
+  late final GeneratedColumn<String> schedulerVersion = GeneratedColumn<String>(
+    'scheduler_version',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _paramsProfileIdMeta = const VerificationMeta(
+    'paramsProfileId',
+  );
+  @override
+  late final GeneratedColumn<String> paramsProfileId = GeneratedColumn<String>(
+    'params_profile_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _stateBeforeJsonMeta = const VerificationMeta(
+    'stateBeforeJson',
+  );
+  @override
+  late final GeneratedColumn<String> stateBeforeJson = GeneratedColumn<String>(
+    'state_before_json',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _stateAfterJsonMeta = const VerificationMeta(
+    'stateAfterJson',
+  );
+  @override
+  late final GeneratedColumn<String> stateAfterJson = GeneratedColumn<String>(
+    'state_after_json',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    sessionId,
+    contentType,
+    contentId,
+    rating,
+    usedHint,
+    responseMs,
+    reviewedAt,
+    learningDay,
+    elapsedDays,
+    scheduledDays,
+    schedulerEngine,
+    schedulerVersion,
+    paramsProfileId,
+    stateBeforeJson,
+    stateAfterJson,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'review_logs';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ReviewLogRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('session_id')) {
+      context.handle(
+        _sessionIdMeta,
+        sessionId.isAcceptableOrUnknown(data['session_id']!, _sessionIdMeta),
+      );
+    }
+    if (data.containsKey('content_type')) {
+      context.handle(
+        _contentTypeMeta,
+        contentType.isAcceptableOrUnknown(
+          data['content_type']!,
+          _contentTypeMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_contentTypeMeta);
+    }
+    if (data.containsKey('content_id')) {
+      context.handle(
+        _contentIdMeta,
+        contentId.isAcceptableOrUnknown(data['content_id']!, _contentIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_contentIdMeta);
+    }
+    if (data.containsKey('rating')) {
+      context.handle(
+        _ratingMeta,
+        rating.isAcceptableOrUnknown(data['rating']!, _ratingMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_ratingMeta);
+    }
+    if (data.containsKey('used_hint')) {
+      context.handle(
+        _usedHintMeta,
+        usedHint.isAcceptableOrUnknown(data['used_hint']!, _usedHintMeta),
+      );
+    }
+    if (data.containsKey('response_ms')) {
+      context.handle(
+        _responseMsMeta,
+        responseMs.isAcceptableOrUnknown(data['response_ms']!, _responseMsMeta),
+      );
+    }
+    if (data.containsKey('reviewed_at')) {
+      context.handle(
+        _reviewedAtMeta,
+        reviewedAt.isAcceptableOrUnknown(data['reviewed_at']!, _reviewedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_reviewedAtMeta);
+    }
+    if (data.containsKey('learning_day')) {
+      context.handle(
+        _learningDayMeta,
+        learningDay.isAcceptableOrUnknown(
+          data['learning_day']!,
+          _learningDayMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_learningDayMeta);
+    }
+    if (data.containsKey('elapsed_days')) {
+      context.handle(
+        _elapsedDaysMeta,
+        elapsedDays.isAcceptableOrUnknown(
+          data['elapsed_days']!,
+          _elapsedDaysMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_elapsedDaysMeta);
+    }
+    if (data.containsKey('scheduled_days')) {
+      context.handle(
+        _scheduledDaysMeta,
+        scheduledDays.isAcceptableOrUnknown(
+          data['scheduled_days']!,
+          _scheduledDaysMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_scheduledDaysMeta);
+    }
+    if (data.containsKey('scheduler_engine')) {
+      context.handle(
+        _schedulerEngineMeta,
+        schedulerEngine.isAcceptableOrUnknown(
+          data['scheduler_engine']!,
+          _schedulerEngineMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_schedulerEngineMeta);
+    }
+    if (data.containsKey('scheduler_version')) {
+      context.handle(
+        _schedulerVersionMeta,
+        schedulerVersion.isAcceptableOrUnknown(
+          data['scheduler_version']!,
+          _schedulerVersionMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_schedulerVersionMeta);
+    }
+    if (data.containsKey('params_profile_id')) {
+      context.handle(
+        _paramsProfileIdMeta,
+        paramsProfileId.isAcceptableOrUnknown(
+          data['params_profile_id']!,
+          _paramsProfileIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_paramsProfileIdMeta);
+    }
+    if (data.containsKey('state_before_json')) {
+      context.handle(
+        _stateBeforeJsonMeta,
+        stateBeforeJson.isAcceptableOrUnknown(
+          data['state_before_json']!,
+          _stateBeforeJsonMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_stateBeforeJsonMeta);
+    }
+    if (data.containsKey('state_after_json')) {
+      context.handle(
+        _stateAfterJsonMeta,
+        stateAfterJson.isAcceptableOrUnknown(
+          data['state_after_json']!,
+          _stateAfterJsonMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_stateAfterJsonMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  ReviewLogRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ReviewLogRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      sessionId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}session_id'],
+      ),
+      contentType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}content_type'],
+      )!,
+      contentId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}content_id'],
+      )!,
+      rating: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}rating'],
+      )!,
+      usedHint: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}used_hint'],
+      )!,
+      responseMs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}response_ms'],
+      ),
+      reviewedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}reviewed_at'],
+      )!,
+      learningDay: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}learning_day'],
+      )!,
+      elapsedDays: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}elapsed_days'],
+      )!,
+      scheduledDays: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}scheduled_days'],
+      )!,
+      schedulerEngine: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}scheduler_engine'],
+      )!,
+      schedulerVersion: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}scheduler_version'],
+      )!,
+      paramsProfileId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}params_profile_id'],
+      )!,
+      stateBeforeJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}state_before_json'],
+      )!,
+      stateAfterJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}state_after_json'],
+      )!,
+    );
+  }
+
+  @override
+  $ReviewLogsTable createAlias(String alias) {
+    return $ReviewLogsTable(attachedDatabase, alias);
+  }
+}
+
+class ReviewLogRow extends DataClass implements Insertable<ReviewLogRow> {
+  final String id;
+  final String? sessionId;
+  final String contentType;
+  final String contentId;
+  final String rating;
+  final bool usedHint;
+  final int? responseMs;
+  final int reviewedAt;
+  final String learningDay;
+  final int elapsedDays;
+  final int scheduledDays;
+  final String schedulerEngine;
+  final String schedulerVersion;
+  final String paramsProfileId;
+  final String stateBeforeJson;
+  final String stateAfterJson;
+  const ReviewLogRow({
+    required this.id,
+    this.sessionId,
+    required this.contentType,
+    required this.contentId,
+    required this.rating,
+    required this.usedHint,
+    this.responseMs,
+    required this.reviewedAt,
+    required this.learningDay,
+    required this.elapsedDays,
+    required this.scheduledDays,
+    required this.schedulerEngine,
+    required this.schedulerVersion,
+    required this.paramsProfileId,
+    required this.stateBeforeJson,
+    required this.stateAfterJson,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    if (!nullToAbsent || sessionId != null) {
+      map['session_id'] = Variable<String>(sessionId);
+    }
+    map['content_type'] = Variable<String>(contentType);
+    map['content_id'] = Variable<String>(contentId);
+    map['rating'] = Variable<String>(rating);
+    map['used_hint'] = Variable<bool>(usedHint);
+    if (!nullToAbsent || responseMs != null) {
+      map['response_ms'] = Variable<int>(responseMs);
+    }
+    map['reviewed_at'] = Variable<int>(reviewedAt);
+    map['learning_day'] = Variable<String>(learningDay);
+    map['elapsed_days'] = Variable<int>(elapsedDays);
+    map['scheduled_days'] = Variable<int>(scheduledDays);
+    map['scheduler_engine'] = Variable<String>(schedulerEngine);
+    map['scheduler_version'] = Variable<String>(schedulerVersion);
+    map['params_profile_id'] = Variable<String>(paramsProfileId);
+    map['state_before_json'] = Variable<String>(stateBeforeJson);
+    map['state_after_json'] = Variable<String>(stateAfterJson);
+    return map;
+  }
+
+  ReviewLogsCompanion toCompanion(bool nullToAbsent) {
+    return ReviewLogsCompanion(
+      id: Value(id),
+      sessionId: sessionId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(sessionId),
+      contentType: Value(contentType),
+      contentId: Value(contentId),
+      rating: Value(rating),
+      usedHint: Value(usedHint),
+      responseMs: responseMs == null && nullToAbsent
+          ? const Value.absent()
+          : Value(responseMs),
+      reviewedAt: Value(reviewedAt),
+      learningDay: Value(learningDay),
+      elapsedDays: Value(elapsedDays),
+      scheduledDays: Value(scheduledDays),
+      schedulerEngine: Value(schedulerEngine),
+      schedulerVersion: Value(schedulerVersion),
+      paramsProfileId: Value(paramsProfileId),
+      stateBeforeJson: Value(stateBeforeJson),
+      stateAfterJson: Value(stateAfterJson),
+    );
+  }
+
+  factory ReviewLogRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ReviewLogRow(
+      id: serializer.fromJson<String>(json['id']),
+      sessionId: serializer.fromJson<String?>(json['sessionId']),
+      contentType: serializer.fromJson<String>(json['contentType']),
+      contentId: serializer.fromJson<String>(json['contentId']),
+      rating: serializer.fromJson<String>(json['rating']),
+      usedHint: serializer.fromJson<bool>(json['usedHint']),
+      responseMs: serializer.fromJson<int?>(json['responseMs']),
+      reviewedAt: serializer.fromJson<int>(json['reviewedAt']),
+      learningDay: serializer.fromJson<String>(json['learningDay']),
+      elapsedDays: serializer.fromJson<int>(json['elapsedDays']),
+      scheduledDays: serializer.fromJson<int>(json['scheduledDays']),
+      schedulerEngine: serializer.fromJson<String>(json['schedulerEngine']),
+      schedulerVersion: serializer.fromJson<String>(json['schedulerVersion']),
+      paramsProfileId: serializer.fromJson<String>(json['paramsProfileId']),
+      stateBeforeJson: serializer.fromJson<String>(json['stateBeforeJson']),
+      stateAfterJson: serializer.fromJson<String>(json['stateAfterJson']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'sessionId': serializer.toJson<String?>(sessionId),
+      'contentType': serializer.toJson<String>(contentType),
+      'contentId': serializer.toJson<String>(contentId),
+      'rating': serializer.toJson<String>(rating),
+      'usedHint': serializer.toJson<bool>(usedHint),
+      'responseMs': serializer.toJson<int?>(responseMs),
+      'reviewedAt': serializer.toJson<int>(reviewedAt),
+      'learningDay': serializer.toJson<String>(learningDay),
+      'elapsedDays': serializer.toJson<int>(elapsedDays),
+      'scheduledDays': serializer.toJson<int>(scheduledDays),
+      'schedulerEngine': serializer.toJson<String>(schedulerEngine),
+      'schedulerVersion': serializer.toJson<String>(schedulerVersion),
+      'paramsProfileId': serializer.toJson<String>(paramsProfileId),
+      'stateBeforeJson': serializer.toJson<String>(stateBeforeJson),
+      'stateAfterJson': serializer.toJson<String>(stateAfterJson),
+    };
+  }
+
+  ReviewLogRow copyWith({
+    String? id,
+    Value<String?> sessionId = const Value.absent(),
+    String? contentType,
+    String? contentId,
+    String? rating,
+    bool? usedHint,
+    Value<int?> responseMs = const Value.absent(),
+    int? reviewedAt,
+    String? learningDay,
+    int? elapsedDays,
+    int? scheduledDays,
+    String? schedulerEngine,
+    String? schedulerVersion,
+    String? paramsProfileId,
+    String? stateBeforeJson,
+    String? stateAfterJson,
+  }) => ReviewLogRow(
+    id: id ?? this.id,
+    sessionId: sessionId.present ? sessionId.value : this.sessionId,
+    contentType: contentType ?? this.contentType,
+    contentId: contentId ?? this.contentId,
+    rating: rating ?? this.rating,
+    usedHint: usedHint ?? this.usedHint,
+    responseMs: responseMs.present ? responseMs.value : this.responseMs,
+    reviewedAt: reviewedAt ?? this.reviewedAt,
+    learningDay: learningDay ?? this.learningDay,
+    elapsedDays: elapsedDays ?? this.elapsedDays,
+    scheduledDays: scheduledDays ?? this.scheduledDays,
+    schedulerEngine: schedulerEngine ?? this.schedulerEngine,
+    schedulerVersion: schedulerVersion ?? this.schedulerVersion,
+    paramsProfileId: paramsProfileId ?? this.paramsProfileId,
+    stateBeforeJson: stateBeforeJson ?? this.stateBeforeJson,
+    stateAfterJson: stateAfterJson ?? this.stateAfterJson,
+  );
+  ReviewLogRow copyWithCompanion(ReviewLogsCompanion data) {
+    return ReviewLogRow(
+      id: data.id.present ? data.id.value : this.id,
+      sessionId: data.sessionId.present ? data.sessionId.value : this.sessionId,
+      contentType: data.contentType.present
+          ? data.contentType.value
+          : this.contentType,
+      contentId: data.contentId.present ? data.contentId.value : this.contentId,
+      rating: data.rating.present ? data.rating.value : this.rating,
+      usedHint: data.usedHint.present ? data.usedHint.value : this.usedHint,
+      responseMs: data.responseMs.present
+          ? data.responseMs.value
+          : this.responseMs,
+      reviewedAt: data.reviewedAt.present
+          ? data.reviewedAt.value
+          : this.reviewedAt,
+      learningDay: data.learningDay.present
+          ? data.learningDay.value
+          : this.learningDay,
+      elapsedDays: data.elapsedDays.present
+          ? data.elapsedDays.value
+          : this.elapsedDays,
+      scheduledDays: data.scheduledDays.present
+          ? data.scheduledDays.value
+          : this.scheduledDays,
+      schedulerEngine: data.schedulerEngine.present
+          ? data.schedulerEngine.value
+          : this.schedulerEngine,
+      schedulerVersion: data.schedulerVersion.present
+          ? data.schedulerVersion.value
+          : this.schedulerVersion,
+      paramsProfileId: data.paramsProfileId.present
+          ? data.paramsProfileId.value
+          : this.paramsProfileId,
+      stateBeforeJson: data.stateBeforeJson.present
+          ? data.stateBeforeJson.value
+          : this.stateBeforeJson,
+      stateAfterJson: data.stateAfterJson.present
+          ? data.stateAfterJson.value
+          : this.stateAfterJson,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ReviewLogRow(')
+          ..write('id: $id, ')
+          ..write('sessionId: $sessionId, ')
+          ..write('contentType: $contentType, ')
+          ..write('contentId: $contentId, ')
+          ..write('rating: $rating, ')
+          ..write('usedHint: $usedHint, ')
+          ..write('responseMs: $responseMs, ')
+          ..write('reviewedAt: $reviewedAt, ')
+          ..write('learningDay: $learningDay, ')
+          ..write('elapsedDays: $elapsedDays, ')
+          ..write('scheduledDays: $scheduledDays, ')
+          ..write('schedulerEngine: $schedulerEngine, ')
+          ..write('schedulerVersion: $schedulerVersion, ')
+          ..write('paramsProfileId: $paramsProfileId, ')
+          ..write('stateBeforeJson: $stateBeforeJson, ')
+          ..write('stateAfterJson: $stateAfterJson')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    sessionId,
+    contentType,
+    contentId,
+    rating,
+    usedHint,
+    responseMs,
+    reviewedAt,
+    learningDay,
+    elapsedDays,
+    scheduledDays,
+    schedulerEngine,
+    schedulerVersion,
+    paramsProfileId,
+    stateBeforeJson,
+    stateAfterJson,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ReviewLogRow &&
+          other.id == this.id &&
+          other.sessionId == this.sessionId &&
+          other.contentType == this.contentType &&
+          other.contentId == this.contentId &&
+          other.rating == this.rating &&
+          other.usedHint == this.usedHint &&
+          other.responseMs == this.responseMs &&
+          other.reviewedAt == this.reviewedAt &&
+          other.learningDay == this.learningDay &&
+          other.elapsedDays == this.elapsedDays &&
+          other.scheduledDays == this.scheduledDays &&
+          other.schedulerEngine == this.schedulerEngine &&
+          other.schedulerVersion == this.schedulerVersion &&
+          other.paramsProfileId == this.paramsProfileId &&
+          other.stateBeforeJson == this.stateBeforeJson &&
+          other.stateAfterJson == this.stateAfterJson);
+}
+
+class ReviewLogsCompanion extends UpdateCompanion<ReviewLogRow> {
+  final Value<String> id;
+  final Value<String?> sessionId;
+  final Value<String> contentType;
+  final Value<String> contentId;
+  final Value<String> rating;
+  final Value<bool> usedHint;
+  final Value<int?> responseMs;
+  final Value<int> reviewedAt;
+  final Value<String> learningDay;
+  final Value<int> elapsedDays;
+  final Value<int> scheduledDays;
+  final Value<String> schedulerEngine;
+  final Value<String> schedulerVersion;
+  final Value<String> paramsProfileId;
+  final Value<String> stateBeforeJson;
+  final Value<String> stateAfterJson;
+  final Value<int> rowid;
+  const ReviewLogsCompanion({
+    this.id = const Value.absent(),
+    this.sessionId = const Value.absent(),
+    this.contentType = const Value.absent(),
+    this.contentId = const Value.absent(),
+    this.rating = const Value.absent(),
+    this.usedHint = const Value.absent(),
+    this.responseMs = const Value.absent(),
+    this.reviewedAt = const Value.absent(),
+    this.learningDay = const Value.absent(),
+    this.elapsedDays = const Value.absent(),
+    this.scheduledDays = const Value.absent(),
+    this.schedulerEngine = const Value.absent(),
+    this.schedulerVersion = const Value.absent(),
+    this.paramsProfileId = const Value.absent(),
+    this.stateBeforeJson = const Value.absent(),
+    this.stateAfterJson = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ReviewLogsCompanion.insert({
+    required String id,
+    this.sessionId = const Value.absent(),
+    required String contentType,
+    required String contentId,
+    required String rating,
+    this.usedHint = const Value.absent(),
+    this.responseMs = const Value.absent(),
+    required int reviewedAt,
+    required String learningDay,
+    required int elapsedDays,
+    required int scheduledDays,
+    required String schedulerEngine,
+    required String schedulerVersion,
+    required String paramsProfileId,
+    required String stateBeforeJson,
+    required String stateAfterJson,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       contentType = Value(contentType),
+       contentId = Value(contentId),
+       rating = Value(rating),
+       reviewedAt = Value(reviewedAt),
+       learningDay = Value(learningDay),
+       elapsedDays = Value(elapsedDays),
+       scheduledDays = Value(scheduledDays),
+       schedulerEngine = Value(schedulerEngine),
+       schedulerVersion = Value(schedulerVersion),
+       paramsProfileId = Value(paramsProfileId),
+       stateBeforeJson = Value(stateBeforeJson),
+       stateAfterJson = Value(stateAfterJson);
+  static Insertable<ReviewLogRow> custom({
+    Expression<String>? id,
+    Expression<String>? sessionId,
+    Expression<String>? contentType,
+    Expression<String>? contentId,
+    Expression<String>? rating,
+    Expression<bool>? usedHint,
+    Expression<int>? responseMs,
+    Expression<int>? reviewedAt,
+    Expression<String>? learningDay,
+    Expression<int>? elapsedDays,
+    Expression<int>? scheduledDays,
+    Expression<String>? schedulerEngine,
+    Expression<String>? schedulerVersion,
+    Expression<String>? paramsProfileId,
+    Expression<String>? stateBeforeJson,
+    Expression<String>? stateAfterJson,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (sessionId != null) 'session_id': sessionId,
+      if (contentType != null) 'content_type': contentType,
+      if (contentId != null) 'content_id': contentId,
+      if (rating != null) 'rating': rating,
+      if (usedHint != null) 'used_hint': usedHint,
+      if (responseMs != null) 'response_ms': responseMs,
+      if (reviewedAt != null) 'reviewed_at': reviewedAt,
+      if (learningDay != null) 'learning_day': learningDay,
+      if (elapsedDays != null) 'elapsed_days': elapsedDays,
+      if (scheduledDays != null) 'scheduled_days': scheduledDays,
+      if (schedulerEngine != null) 'scheduler_engine': schedulerEngine,
+      if (schedulerVersion != null) 'scheduler_version': schedulerVersion,
+      if (paramsProfileId != null) 'params_profile_id': paramsProfileId,
+      if (stateBeforeJson != null) 'state_before_json': stateBeforeJson,
+      if (stateAfterJson != null) 'state_after_json': stateAfterJson,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ReviewLogsCompanion copyWith({
+    Value<String>? id,
+    Value<String?>? sessionId,
+    Value<String>? contentType,
+    Value<String>? contentId,
+    Value<String>? rating,
+    Value<bool>? usedHint,
+    Value<int?>? responseMs,
+    Value<int>? reviewedAt,
+    Value<String>? learningDay,
+    Value<int>? elapsedDays,
+    Value<int>? scheduledDays,
+    Value<String>? schedulerEngine,
+    Value<String>? schedulerVersion,
+    Value<String>? paramsProfileId,
+    Value<String>? stateBeforeJson,
+    Value<String>? stateAfterJson,
+    Value<int>? rowid,
+  }) {
+    return ReviewLogsCompanion(
+      id: id ?? this.id,
+      sessionId: sessionId ?? this.sessionId,
+      contentType: contentType ?? this.contentType,
+      contentId: contentId ?? this.contentId,
+      rating: rating ?? this.rating,
+      usedHint: usedHint ?? this.usedHint,
+      responseMs: responseMs ?? this.responseMs,
+      reviewedAt: reviewedAt ?? this.reviewedAt,
+      learningDay: learningDay ?? this.learningDay,
+      elapsedDays: elapsedDays ?? this.elapsedDays,
+      scheduledDays: scheduledDays ?? this.scheduledDays,
+      schedulerEngine: schedulerEngine ?? this.schedulerEngine,
+      schedulerVersion: schedulerVersion ?? this.schedulerVersion,
+      paramsProfileId: paramsProfileId ?? this.paramsProfileId,
+      stateBeforeJson: stateBeforeJson ?? this.stateBeforeJson,
+      stateAfterJson: stateAfterJson ?? this.stateAfterJson,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (sessionId.present) {
+      map['session_id'] = Variable<String>(sessionId.value);
+    }
+    if (contentType.present) {
+      map['content_type'] = Variable<String>(contentType.value);
+    }
+    if (contentId.present) {
+      map['content_id'] = Variable<String>(contentId.value);
+    }
+    if (rating.present) {
+      map['rating'] = Variable<String>(rating.value);
+    }
+    if (usedHint.present) {
+      map['used_hint'] = Variable<bool>(usedHint.value);
+    }
+    if (responseMs.present) {
+      map['response_ms'] = Variable<int>(responseMs.value);
+    }
+    if (reviewedAt.present) {
+      map['reviewed_at'] = Variable<int>(reviewedAt.value);
+    }
+    if (learningDay.present) {
+      map['learning_day'] = Variable<String>(learningDay.value);
+    }
+    if (elapsedDays.present) {
+      map['elapsed_days'] = Variable<int>(elapsedDays.value);
+    }
+    if (scheduledDays.present) {
+      map['scheduled_days'] = Variable<int>(scheduledDays.value);
+    }
+    if (schedulerEngine.present) {
+      map['scheduler_engine'] = Variable<String>(schedulerEngine.value);
+    }
+    if (schedulerVersion.present) {
+      map['scheduler_version'] = Variable<String>(schedulerVersion.value);
+    }
+    if (paramsProfileId.present) {
+      map['params_profile_id'] = Variable<String>(paramsProfileId.value);
+    }
+    if (stateBeforeJson.present) {
+      map['state_before_json'] = Variable<String>(stateBeforeJson.value);
+    }
+    if (stateAfterJson.present) {
+      map['state_after_json'] = Variable<String>(stateAfterJson.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ReviewLogsCompanion(')
+          ..write('id: $id, ')
+          ..write('sessionId: $sessionId, ')
+          ..write('contentType: $contentType, ')
+          ..write('contentId: $contentId, ')
+          ..write('rating: $rating, ')
+          ..write('usedHint: $usedHint, ')
+          ..write('responseMs: $responseMs, ')
+          ..write('reviewedAt: $reviewedAt, ')
+          ..write('learningDay: $learningDay, ')
+          ..write('elapsedDays: $elapsedDays, ')
+          ..write('scheduledDays: $scheduledDays, ')
+          ..write('schedulerEngine: $schedulerEngine, ')
+          ..write('schedulerVersion: $schedulerVersion, ')
+          ..write('paramsProfileId: $paramsProfileId, ')
+          ..write('stateBeforeJson: $stateBeforeJson, ')
+          ..write('stateAfterJson: $stateAfterJson, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $FsrsParameterProfilesTable extends FsrsParameterProfiles
+    with TableInfo<$FsrsParameterProfilesTable, FsrsParameterProfileRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $FsrsParameterProfilesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _engineNameMeta = const VerificationMeta(
+    'engineName',
+  );
+  @override
+  late final GeneratedColumn<String> engineName = GeneratedColumn<String>(
+    'engine_name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _engineVersionMeta = const VerificationMeta(
+    'engineVersion',
+  );
+  @override
+  late final GeneratedColumn<String> engineVersion = GeneratedColumn<String>(
+    'engine_version',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _paramsVersionMeta = const VerificationMeta(
+    'paramsVersion',
+  );
+  @override
+  late final GeneratedColumn<String> paramsVersion = GeneratedColumn<String>(
+    'params_version',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _weightsJsonMeta = const VerificationMeta(
+    'weightsJson',
+  );
+  @override
+  late final GeneratedColumn<String> weightsJson = GeneratedColumn<String>(
+    'weights_json',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _desiredRetentionMeta = const VerificationMeta(
+    'desiredRetention',
+  );
+  @override
+  late final GeneratedColumn<double> desiredRetention = GeneratedColumn<double>(
+    'desired_retention',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _sampleCountMeta = const VerificationMeta(
+    'sampleCount',
+  );
+  @override
+  late final GeneratedColumn<int> sampleCount = GeneratedColumn<int>(
+    'sample_count',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _evalMetricJsonMeta = const VerificationMeta(
+    'evalMetricJson',
+  );
+  @override
+  late final GeneratedColumn<String> evalMetricJson = GeneratedColumn<String>(
+    'eval_metric_json',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _isDefaultMeta = const VerificationMeta(
+    'isDefault',
+  );
+  @override
+  late final GeneratedColumn<bool> isDefault = GeneratedColumn<bool>(
+    'is_default',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_default" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _isActiveMeta = const VerificationMeta(
+    'isActive',
+  );
+  @override
+  late final GeneratedColumn<bool> isActive = GeneratedColumn<bool>(
+    'is_active',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_active" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<int> createdAt = GeneratedColumn<int>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    engineName,
+    engineVersion,
+    paramsVersion,
+    weightsJson,
+    desiredRetention,
+    sampleCount,
+    evalMetricJson,
+    isDefault,
+    isActive,
+    createdAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'fsrs_parameter_profiles';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<FsrsParameterProfileRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('engine_name')) {
+      context.handle(
+        _engineNameMeta,
+        engineName.isAcceptableOrUnknown(data['engine_name']!, _engineNameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_engineNameMeta);
+    }
+    if (data.containsKey('engine_version')) {
+      context.handle(
+        _engineVersionMeta,
+        engineVersion.isAcceptableOrUnknown(
+          data['engine_version']!,
+          _engineVersionMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_engineVersionMeta);
+    }
+    if (data.containsKey('params_version')) {
+      context.handle(
+        _paramsVersionMeta,
+        paramsVersion.isAcceptableOrUnknown(
+          data['params_version']!,
+          _paramsVersionMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_paramsVersionMeta);
+    }
+    if (data.containsKey('weights_json')) {
+      context.handle(
+        _weightsJsonMeta,
+        weightsJson.isAcceptableOrUnknown(
+          data['weights_json']!,
+          _weightsJsonMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_weightsJsonMeta);
+    }
+    if (data.containsKey('desired_retention')) {
+      context.handle(
+        _desiredRetentionMeta,
+        desiredRetention.isAcceptableOrUnknown(
+          data['desired_retention']!,
+          _desiredRetentionMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_desiredRetentionMeta);
+    }
+    if (data.containsKey('sample_count')) {
+      context.handle(
+        _sampleCountMeta,
+        sampleCount.isAcceptableOrUnknown(
+          data['sample_count']!,
+          _sampleCountMeta,
+        ),
+      );
+    }
+    if (data.containsKey('eval_metric_json')) {
+      context.handle(
+        _evalMetricJsonMeta,
+        evalMetricJson.isAcceptableOrUnknown(
+          data['eval_metric_json']!,
+          _evalMetricJsonMeta,
+        ),
+      );
+    }
+    if (data.containsKey('is_default')) {
+      context.handle(
+        _isDefaultMeta,
+        isDefault.isAcceptableOrUnknown(data['is_default']!, _isDefaultMeta),
+      );
+    }
+    if (data.containsKey('is_active')) {
+      context.handle(
+        _isActiveMeta,
+        isActive.isAcceptableOrUnknown(data['is_active']!, _isActiveMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  FsrsParameterProfileRow map(
+    Map<String, dynamic> data, {
+    String? tablePrefix,
+  }) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return FsrsParameterProfileRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      engineName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}engine_name'],
+      )!,
+      engineVersion: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}engine_version'],
+      )!,
+      paramsVersion: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}params_version'],
+      )!,
+      weightsJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}weights_json'],
+      )!,
+      desiredRetention: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}desired_retention'],
+      )!,
+      sampleCount: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}sample_count'],
+      )!,
+      evalMetricJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}eval_metric_json'],
+      ),
+      isDefault: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_default'],
+      )!,
+      isActive: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_active'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_at'],
+      )!,
+    );
+  }
+
+  @override
+  $FsrsParameterProfilesTable createAlias(String alias) {
+    return $FsrsParameterProfilesTable(attachedDatabase, alias);
+  }
+}
+
+class FsrsParameterProfileRow extends DataClass
+    implements Insertable<FsrsParameterProfileRow> {
+  final String id;
+  final String engineName;
+  final String engineVersion;
+  final String paramsVersion;
+  final String weightsJson;
+  final double desiredRetention;
+  final int sampleCount;
+  final String? evalMetricJson;
+  final bool isDefault;
+  final bool isActive;
+  final int createdAt;
+  const FsrsParameterProfileRow({
+    required this.id,
+    required this.engineName,
+    required this.engineVersion,
+    required this.paramsVersion,
+    required this.weightsJson,
+    required this.desiredRetention,
+    required this.sampleCount,
+    this.evalMetricJson,
+    required this.isDefault,
+    required this.isActive,
+    required this.createdAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['engine_name'] = Variable<String>(engineName);
+    map['engine_version'] = Variable<String>(engineVersion);
+    map['params_version'] = Variable<String>(paramsVersion);
+    map['weights_json'] = Variable<String>(weightsJson);
+    map['desired_retention'] = Variable<double>(desiredRetention);
+    map['sample_count'] = Variable<int>(sampleCount);
+    if (!nullToAbsent || evalMetricJson != null) {
+      map['eval_metric_json'] = Variable<String>(evalMetricJson);
+    }
+    map['is_default'] = Variable<bool>(isDefault);
+    map['is_active'] = Variable<bool>(isActive);
+    map['created_at'] = Variable<int>(createdAt);
+    return map;
+  }
+
+  FsrsParameterProfilesCompanion toCompanion(bool nullToAbsent) {
+    return FsrsParameterProfilesCompanion(
+      id: Value(id),
+      engineName: Value(engineName),
+      engineVersion: Value(engineVersion),
+      paramsVersion: Value(paramsVersion),
+      weightsJson: Value(weightsJson),
+      desiredRetention: Value(desiredRetention),
+      sampleCount: Value(sampleCount),
+      evalMetricJson: evalMetricJson == null && nullToAbsent
+          ? const Value.absent()
+          : Value(evalMetricJson),
+      isDefault: Value(isDefault),
+      isActive: Value(isActive),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory FsrsParameterProfileRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return FsrsParameterProfileRow(
+      id: serializer.fromJson<String>(json['id']),
+      engineName: serializer.fromJson<String>(json['engineName']),
+      engineVersion: serializer.fromJson<String>(json['engineVersion']),
+      paramsVersion: serializer.fromJson<String>(json['paramsVersion']),
+      weightsJson: serializer.fromJson<String>(json['weightsJson']),
+      desiredRetention: serializer.fromJson<double>(json['desiredRetention']),
+      sampleCount: serializer.fromJson<int>(json['sampleCount']),
+      evalMetricJson: serializer.fromJson<String?>(json['evalMetricJson']),
+      isDefault: serializer.fromJson<bool>(json['isDefault']),
+      isActive: serializer.fromJson<bool>(json['isActive']),
+      createdAt: serializer.fromJson<int>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'engineName': serializer.toJson<String>(engineName),
+      'engineVersion': serializer.toJson<String>(engineVersion),
+      'paramsVersion': serializer.toJson<String>(paramsVersion),
+      'weightsJson': serializer.toJson<String>(weightsJson),
+      'desiredRetention': serializer.toJson<double>(desiredRetention),
+      'sampleCount': serializer.toJson<int>(sampleCount),
+      'evalMetricJson': serializer.toJson<String?>(evalMetricJson),
+      'isDefault': serializer.toJson<bool>(isDefault),
+      'isActive': serializer.toJson<bool>(isActive),
+      'createdAt': serializer.toJson<int>(createdAt),
+    };
+  }
+
+  FsrsParameterProfileRow copyWith({
+    String? id,
+    String? engineName,
+    String? engineVersion,
+    String? paramsVersion,
+    String? weightsJson,
+    double? desiredRetention,
+    int? sampleCount,
+    Value<String?> evalMetricJson = const Value.absent(),
+    bool? isDefault,
+    bool? isActive,
+    int? createdAt,
+  }) => FsrsParameterProfileRow(
+    id: id ?? this.id,
+    engineName: engineName ?? this.engineName,
+    engineVersion: engineVersion ?? this.engineVersion,
+    paramsVersion: paramsVersion ?? this.paramsVersion,
+    weightsJson: weightsJson ?? this.weightsJson,
+    desiredRetention: desiredRetention ?? this.desiredRetention,
+    sampleCount: sampleCount ?? this.sampleCount,
+    evalMetricJson: evalMetricJson.present
+        ? evalMetricJson.value
+        : this.evalMetricJson,
+    isDefault: isDefault ?? this.isDefault,
+    isActive: isActive ?? this.isActive,
+    createdAt: createdAt ?? this.createdAt,
+  );
+  FsrsParameterProfileRow copyWithCompanion(
+    FsrsParameterProfilesCompanion data,
+  ) {
+    return FsrsParameterProfileRow(
+      id: data.id.present ? data.id.value : this.id,
+      engineName: data.engineName.present
+          ? data.engineName.value
+          : this.engineName,
+      engineVersion: data.engineVersion.present
+          ? data.engineVersion.value
+          : this.engineVersion,
+      paramsVersion: data.paramsVersion.present
+          ? data.paramsVersion.value
+          : this.paramsVersion,
+      weightsJson: data.weightsJson.present
+          ? data.weightsJson.value
+          : this.weightsJson,
+      desiredRetention: data.desiredRetention.present
+          ? data.desiredRetention.value
+          : this.desiredRetention,
+      sampleCount: data.sampleCount.present
+          ? data.sampleCount.value
+          : this.sampleCount,
+      evalMetricJson: data.evalMetricJson.present
+          ? data.evalMetricJson.value
+          : this.evalMetricJson,
+      isDefault: data.isDefault.present ? data.isDefault.value : this.isDefault,
+      isActive: data.isActive.present ? data.isActive.value : this.isActive,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('FsrsParameterProfileRow(')
+          ..write('id: $id, ')
+          ..write('engineName: $engineName, ')
+          ..write('engineVersion: $engineVersion, ')
+          ..write('paramsVersion: $paramsVersion, ')
+          ..write('weightsJson: $weightsJson, ')
+          ..write('desiredRetention: $desiredRetention, ')
+          ..write('sampleCount: $sampleCount, ')
+          ..write('evalMetricJson: $evalMetricJson, ')
+          ..write('isDefault: $isDefault, ')
+          ..write('isActive: $isActive, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    engineName,
+    engineVersion,
+    paramsVersion,
+    weightsJson,
+    desiredRetention,
+    sampleCount,
+    evalMetricJson,
+    isDefault,
+    isActive,
+    createdAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is FsrsParameterProfileRow &&
+          other.id == this.id &&
+          other.engineName == this.engineName &&
+          other.engineVersion == this.engineVersion &&
+          other.paramsVersion == this.paramsVersion &&
+          other.weightsJson == this.weightsJson &&
+          other.desiredRetention == this.desiredRetention &&
+          other.sampleCount == this.sampleCount &&
+          other.evalMetricJson == this.evalMetricJson &&
+          other.isDefault == this.isDefault &&
+          other.isActive == this.isActive &&
+          other.createdAt == this.createdAt);
+}
+
+class FsrsParameterProfilesCompanion
+    extends UpdateCompanion<FsrsParameterProfileRow> {
+  final Value<String> id;
+  final Value<String> engineName;
+  final Value<String> engineVersion;
+  final Value<String> paramsVersion;
+  final Value<String> weightsJson;
+  final Value<double> desiredRetention;
+  final Value<int> sampleCount;
+  final Value<String?> evalMetricJson;
+  final Value<bool> isDefault;
+  final Value<bool> isActive;
+  final Value<int> createdAt;
+  final Value<int> rowid;
+  const FsrsParameterProfilesCompanion({
+    this.id = const Value.absent(),
+    this.engineName = const Value.absent(),
+    this.engineVersion = const Value.absent(),
+    this.paramsVersion = const Value.absent(),
+    this.weightsJson = const Value.absent(),
+    this.desiredRetention = const Value.absent(),
+    this.sampleCount = const Value.absent(),
+    this.evalMetricJson = const Value.absent(),
+    this.isDefault = const Value.absent(),
+    this.isActive = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  FsrsParameterProfilesCompanion.insert({
+    required String id,
+    required String engineName,
+    required String engineVersion,
+    required String paramsVersion,
+    required String weightsJson,
+    required double desiredRetention,
+    this.sampleCount = const Value.absent(),
+    this.evalMetricJson = const Value.absent(),
+    this.isDefault = const Value.absent(),
+    this.isActive = const Value.absent(),
+    required int createdAt,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       engineName = Value(engineName),
+       engineVersion = Value(engineVersion),
+       paramsVersion = Value(paramsVersion),
+       weightsJson = Value(weightsJson),
+       desiredRetention = Value(desiredRetention),
+       createdAt = Value(createdAt);
+  static Insertable<FsrsParameterProfileRow> custom({
+    Expression<String>? id,
+    Expression<String>? engineName,
+    Expression<String>? engineVersion,
+    Expression<String>? paramsVersion,
+    Expression<String>? weightsJson,
+    Expression<double>? desiredRetention,
+    Expression<int>? sampleCount,
+    Expression<String>? evalMetricJson,
+    Expression<bool>? isDefault,
+    Expression<bool>? isActive,
+    Expression<int>? createdAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (engineName != null) 'engine_name': engineName,
+      if (engineVersion != null) 'engine_version': engineVersion,
+      if (paramsVersion != null) 'params_version': paramsVersion,
+      if (weightsJson != null) 'weights_json': weightsJson,
+      if (desiredRetention != null) 'desired_retention': desiredRetention,
+      if (sampleCount != null) 'sample_count': sampleCount,
+      if (evalMetricJson != null) 'eval_metric_json': evalMetricJson,
+      if (isDefault != null) 'is_default': isDefault,
+      if (isActive != null) 'is_active': isActive,
+      if (createdAt != null) 'created_at': createdAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  FsrsParameterProfilesCompanion copyWith({
+    Value<String>? id,
+    Value<String>? engineName,
+    Value<String>? engineVersion,
+    Value<String>? paramsVersion,
+    Value<String>? weightsJson,
+    Value<double>? desiredRetention,
+    Value<int>? sampleCount,
+    Value<String?>? evalMetricJson,
+    Value<bool>? isDefault,
+    Value<bool>? isActive,
+    Value<int>? createdAt,
+    Value<int>? rowid,
+  }) {
+    return FsrsParameterProfilesCompanion(
+      id: id ?? this.id,
+      engineName: engineName ?? this.engineName,
+      engineVersion: engineVersion ?? this.engineVersion,
+      paramsVersion: paramsVersion ?? this.paramsVersion,
+      weightsJson: weightsJson ?? this.weightsJson,
+      desiredRetention: desiredRetention ?? this.desiredRetention,
+      sampleCount: sampleCount ?? this.sampleCount,
+      evalMetricJson: evalMetricJson ?? this.evalMetricJson,
+      isDefault: isDefault ?? this.isDefault,
+      isActive: isActive ?? this.isActive,
+      createdAt: createdAt ?? this.createdAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (engineName.present) {
+      map['engine_name'] = Variable<String>(engineName.value);
+    }
+    if (engineVersion.present) {
+      map['engine_version'] = Variable<String>(engineVersion.value);
+    }
+    if (paramsVersion.present) {
+      map['params_version'] = Variable<String>(paramsVersion.value);
+    }
+    if (weightsJson.present) {
+      map['weights_json'] = Variable<String>(weightsJson.value);
+    }
+    if (desiredRetention.present) {
+      map['desired_retention'] = Variable<double>(desiredRetention.value);
+    }
+    if (sampleCount.present) {
+      map['sample_count'] = Variable<int>(sampleCount.value);
+    }
+    if (evalMetricJson.present) {
+      map['eval_metric_json'] = Variable<String>(evalMetricJson.value);
+    }
+    if (isDefault.present) {
+      map['is_default'] = Variable<bool>(isDefault.value);
+    }
+    if (isActive.present) {
+      map['is_active'] = Variable<bool>(isActive.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<int>(createdAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('FsrsParameterProfilesCompanion(')
+          ..write('id: $id, ')
+          ..write('engineName: $engineName, ')
+          ..write('engineVersion: $engineVersion, ')
+          ..write('paramsVersion: $paramsVersion, ')
+          ..write('weightsJson: $weightsJson, ')
+          ..write('desiredRetention: $desiredRetention, ')
+          ..write('sampleCount: $sampleCount, ')
+          ..write('evalMetricJson: $evalMetricJson, ')
+          ..write('isDefault: $isDefault, ')
+          ..write('isActive: $isActive, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $StudyPreferencesTableTable extends StudyPreferencesTable
+    with TableInfo<$StudyPreferencesTableTable, StudyPreferenceRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $StudyPreferencesTableTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _keyMeta = const VerificationMeta('key');
+  @override
+  late final GeneratedColumn<String> key = GeneratedColumn<String>(
+    'key',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _valueMeta = const VerificationMeta('value');
+  @override
+  late final GeneratedColumn<String> value = GeneratedColumn<String>(
+    'value',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _valueTypeMeta = const VerificationMeta(
+    'valueType',
+  );
+  @override
+  late final GeneratedColumn<String> valueType = GeneratedColumn<String>(
+    'value_type',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<int> updatedAt = GeneratedColumn<int>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [key, value, valueType, updatedAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'study_preferences';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<StudyPreferenceRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('key')) {
+      context.handle(
+        _keyMeta,
+        key.isAcceptableOrUnknown(data['key']!, _keyMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_keyMeta);
+    }
+    if (data.containsKey('value')) {
+      context.handle(
+        _valueMeta,
+        value.isAcceptableOrUnknown(data['value']!, _valueMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_valueMeta);
+    }
+    if (data.containsKey('value_type')) {
+      context.handle(
+        _valueTypeMeta,
+        valueType.isAcceptableOrUnknown(data['value_type']!, _valueTypeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_valueTypeMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {key};
+  @override
+  StudyPreferenceRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return StudyPreferenceRow(
+      key: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}key'],
+      )!,
+      value: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}value'],
+      )!,
+      valueType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}value_type'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at'],
+      )!,
+    );
+  }
+
+  @override
+  $StudyPreferencesTableTable createAlias(String alias) {
+    return $StudyPreferencesTableTable(attachedDatabase, alias);
+  }
+}
+
+class StudyPreferenceRow extends DataClass
+    implements Insertable<StudyPreferenceRow> {
+  final String key;
+  final String value;
+  final String valueType;
+  final int updatedAt;
+  const StudyPreferenceRow({
+    required this.key,
+    required this.value,
+    required this.valueType,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['key'] = Variable<String>(key);
+    map['value'] = Variable<String>(value);
+    map['value_type'] = Variable<String>(valueType);
+    map['updated_at'] = Variable<int>(updatedAt);
+    return map;
+  }
+
+  StudyPreferencesTableCompanion toCompanion(bool nullToAbsent) {
+    return StudyPreferencesTableCompanion(
+      key: Value(key),
+      value: Value(value),
+      valueType: Value(valueType),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory StudyPreferenceRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return StudyPreferenceRow(
+      key: serializer.fromJson<String>(json['key']),
+      value: serializer.fromJson<String>(json['value']),
+      valueType: serializer.fromJson<String>(json['valueType']),
+      updatedAt: serializer.fromJson<int>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'key': serializer.toJson<String>(key),
+      'value': serializer.toJson<String>(value),
+      'valueType': serializer.toJson<String>(valueType),
+      'updatedAt': serializer.toJson<int>(updatedAt),
+    };
+  }
+
+  StudyPreferenceRow copyWith({
+    String? key,
+    String? value,
+    String? valueType,
+    int? updatedAt,
+  }) => StudyPreferenceRow(
+    key: key ?? this.key,
+    value: value ?? this.value,
+    valueType: valueType ?? this.valueType,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+  StudyPreferenceRow copyWithCompanion(StudyPreferencesTableCompanion data) {
+    return StudyPreferenceRow(
+      key: data.key.present ? data.key.value : this.key,
+      value: data.value.present ? data.value.value : this.value,
+      valueType: data.valueType.present ? data.valueType.value : this.valueType,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('StudyPreferenceRow(')
+          ..write('key: $key, ')
+          ..write('value: $value, ')
+          ..write('valueType: $valueType, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(key, value, valueType, updatedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is StudyPreferenceRow &&
+          other.key == this.key &&
+          other.value == this.value &&
+          other.valueType == this.valueType &&
+          other.updatedAt == this.updatedAt);
+}
+
+class StudyPreferencesTableCompanion
+    extends UpdateCompanion<StudyPreferenceRow> {
+  final Value<String> key;
+  final Value<String> value;
+  final Value<String> valueType;
+  final Value<int> updatedAt;
+  final Value<int> rowid;
+  const StudyPreferencesTableCompanion({
+    this.key = const Value.absent(),
+    this.value = const Value.absent(),
+    this.valueType = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  StudyPreferencesTableCompanion.insert({
+    required String key,
+    required String value,
+    required String valueType,
+    required int updatedAt,
+    this.rowid = const Value.absent(),
+  }) : key = Value(key),
+       value = Value(value),
+       valueType = Value(valueType),
+       updatedAt = Value(updatedAt);
+  static Insertable<StudyPreferenceRow> custom({
+    Expression<String>? key,
+    Expression<String>? value,
+    Expression<String>? valueType,
+    Expression<int>? updatedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (key != null) 'key': key,
+      if (value != null) 'value': value,
+      if (valueType != null) 'value_type': valueType,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  StudyPreferencesTableCompanion copyWith({
+    Value<String>? key,
+    Value<String>? value,
+    Value<String>? valueType,
+    Value<int>? updatedAt,
+    Value<int>? rowid,
+  }) {
+    return StudyPreferencesTableCompanion(
+      key: key ?? this.key,
+      value: value ?? this.value,
+      valueType: valueType ?? this.valueType,
+      updatedAt: updatedAt ?? this.updatedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (key.present) {
+      map['key'] = Variable<String>(key.value);
+    }
+    if (value.present) {
+      map['value'] = Variable<String>(value.value);
+    }
+    if (valueType.present) {
+      map['value_type'] = Variable<String>(valueType.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<int>(updatedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('StudyPreferencesTableCompanion(')
+          ..write('key: $key, ')
+          ..write('value: $value, ')
+          ..write('valueType: $valueType, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -5002,6 +7585,11 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $StudySessionItemsTable studySessionItems =
       $StudySessionItemsTable(this);
   late final $StudyLogsTable studyLogs = $StudyLogsTable(this);
+  late final $ReviewLogsTable reviewLogs = $ReviewLogsTable(this);
+  late final $FsrsParameterProfilesTable fsrsParameterProfiles =
+      $FsrsParameterProfilesTable(this);
+  late final $StudyPreferencesTableTable studyPreferencesTable =
+      $StudyPreferencesTableTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -5017,6 +7605,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     studySessions,
     studySessionItems,
     studyLogs,
+    reviewLogs,
+    fsrsParameterProfiles,
+    studyPreferencesTable,
   ];
 }
 
@@ -6961,6 +9552,18 @@ typedef $$LearningStatesTableCreateCompanionBuilder =
       Value<String?> fsrsStateJson,
       Value<int?> fsrsDueAt,
       Value<String?> fsrsVersion,
+      Value<String?> schedulerEngine,
+      Value<String?> paramsProfileId,
+      Value<String?> fsrsState,
+      Value<double?> stability,
+      Value<double?> difficulty,
+      Value<int> reps,
+      Value<int> lapses,
+      Value<int?> scheduledDays,
+      Value<int> consecutiveLapses,
+      Value<int> consecutiveGoodAfterLeech,
+      Value<bool> isLeech,
+      Value<String?> buriedUntilDay,
       Value<int> rowid,
     });
 typedef $$LearningStatesTableUpdateCompanionBuilder =
@@ -6974,6 +9577,18 @@ typedef $$LearningStatesTableUpdateCompanionBuilder =
       Value<String?> fsrsStateJson,
       Value<int?> fsrsDueAt,
       Value<String?> fsrsVersion,
+      Value<String?> schedulerEngine,
+      Value<String?> paramsProfileId,
+      Value<String?> fsrsState,
+      Value<double?> stability,
+      Value<double?> difficulty,
+      Value<int> reps,
+      Value<int> lapses,
+      Value<int?> scheduledDays,
+      Value<int> consecutiveLapses,
+      Value<int> consecutiveGoodAfterLeech,
+      Value<bool> isLeech,
+      Value<String?> buriedUntilDay,
       Value<int> rowid,
     });
 
@@ -7028,6 +9643,66 @@ class $$LearningStatesTableFilterComposer
 
   ColumnFilters<String> get fsrsVersion => $composableBuilder(
     column: $table.fsrsVersion,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get schedulerEngine => $composableBuilder(
+    column: $table.schedulerEngine,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get paramsProfileId => $composableBuilder(
+    column: $table.paramsProfileId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get fsrsState => $composableBuilder(
+    column: $table.fsrsState,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get stability => $composableBuilder(
+    column: $table.stability,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get difficulty => $composableBuilder(
+    column: $table.difficulty,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get reps => $composableBuilder(
+    column: $table.reps,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get lapses => $composableBuilder(
+    column: $table.lapses,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get scheduledDays => $composableBuilder(
+    column: $table.scheduledDays,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get consecutiveLapses => $composableBuilder(
+    column: $table.consecutiveLapses,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get consecutiveGoodAfterLeech => $composableBuilder(
+    column: $table.consecutiveGoodAfterLeech,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isLeech => $composableBuilder(
+    column: $table.isLeech,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get buriedUntilDay => $composableBuilder(
+    column: $table.buriedUntilDay,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -7085,6 +9760,66 @@ class $$LearningStatesTableOrderingComposer
     column: $table.fsrsVersion,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get schedulerEngine => $composableBuilder(
+    column: $table.schedulerEngine,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get paramsProfileId => $composableBuilder(
+    column: $table.paramsProfileId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get fsrsState => $composableBuilder(
+    column: $table.fsrsState,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get stability => $composableBuilder(
+    column: $table.stability,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get difficulty => $composableBuilder(
+    column: $table.difficulty,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get reps => $composableBuilder(
+    column: $table.reps,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get lapses => $composableBuilder(
+    column: $table.lapses,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get scheduledDays => $composableBuilder(
+    column: $table.scheduledDays,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get consecutiveLapses => $composableBuilder(
+    column: $table.consecutiveLapses,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get consecutiveGoodAfterLeech => $composableBuilder(
+    column: $table.consecutiveGoodAfterLeech,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isLeech => $composableBuilder(
+    column: $table.isLeech,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get buriedUntilDay => $composableBuilder(
+    column: $table.buriedUntilDay,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$LearningStatesTableAnnotationComposer
@@ -7130,6 +9865,56 @@ class $$LearningStatesTableAnnotationComposer
 
   GeneratedColumn<String> get fsrsVersion => $composableBuilder(
     column: $table.fsrsVersion,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get schedulerEngine => $composableBuilder(
+    column: $table.schedulerEngine,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get paramsProfileId => $composableBuilder(
+    column: $table.paramsProfileId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get fsrsState =>
+      $composableBuilder(column: $table.fsrsState, builder: (column) => column);
+
+  GeneratedColumn<double> get stability =>
+      $composableBuilder(column: $table.stability, builder: (column) => column);
+
+  GeneratedColumn<double> get difficulty => $composableBuilder(
+    column: $table.difficulty,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get reps =>
+      $composableBuilder(column: $table.reps, builder: (column) => column);
+
+  GeneratedColumn<int> get lapses =>
+      $composableBuilder(column: $table.lapses, builder: (column) => column);
+
+  GeneratedColumn<int> get scheduledDays => $composableBuilder(
+    column: $table.scheduledDays,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get consecutiveLapses => $composableBuilder(
+    column: $table.consecutiveLapses,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get consecutiveGoodAfterLeech => $composableBuilder(
+    column: $table.consecutiveGoodAfterLeech,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get isLeech =>
+      $composableBuilder(column: $table.isLeech, builder: (column) => column);
+
+  GeneratedColumn<String> get buriedUntilDay => $composableBuilder(
+    column: $table.buriedUntilDay,
     builder: (column) => column,
   );
 }
@@ -7180,6 +9965,18 @@ class $$LearningStatesTableTableManager
                 Value<String?> fsrsStateJson = const Value.absent(),
                 Value<int?> fsrsDueAt = const Value.absent(),
                 Value<String?> fsrsVersion = const Value.absent(),
+                Value<String?> schedulerEngine = const Value.absent(),
+                Value<String?> paramsProfileId = const Value.absent(),
+                Value<String?> fsrsState = const Value.absent(),
+                Value<double?> stability = const Value.absent(),
+                Value<double?> difficulty = const Value.absent(),
+                Value<int> reps = const Value.absent(),
+                Value<int> lapses = const Value.absent(),
+                Value<int?> scheduledDays = const Value.absent(),
+                Value<int> consecutiveLapses = const Value.absent(),
+                Value<int> consecutiveGoodAfterLeech = const Value.absent(),
+                Value<bool> isLeech = const Value.absent(),
+                Value<String?> buriedUntilDay = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => LearningStatesCompanion(
                 contentType: contentType,
@@ -7191,6 +9988,18 @@ class $$LearningStatesTableTableManager
                 fsrsStateJson: fsrsStateJson,
                 fsrsDueAt: fsrsDueAt,
                 fsrsVersion: fsrsVersion,
+                schedulerEngine: schedulerEngine,
+                paramsProfileId: paramsProfileId,
+                fsrsState: fsrsState,
+                stability: stability,
+                difficulty: difficulty,
+                reps: reps,
+                lapses: lapses,
+                scheduledDays: scheduledDays,
+                consecutiveLapses: consecutiveLapses,
+                consecutiveGoodAfterLeech: consecutiveGoodAfterLeech,
+                isLeech: isLeech,
+                buriedUntilDay: buriedUntilDay,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -7204,6 +10013,18 @@ class $$LearningStatesTableTableManager
                 Value<String?> fsrsStateJson = const Value.absent(),
                 Value<int?> fsrsDueAt = const Value.absent(),
                 Value<String?> fsrsVersion = const Value.absent(),
+                Value<String?> schedulerEngine = const Value.absent(),
+                Value<String?> paramsProfileId = const Value.absent(),
+                Value<String?> fsrsState = const Value.absent(),
+                Value<double?> stability = const Value.absent(),
+                Value<double?> difficulty = const Value.absent(),
+                Value<int> reps = const Value.absent(),
+                Value<int> lapses = const Value.absent(),
+                Value<int?> scheduledDays = const Value.absent(),
+                Value<int> consecutiveLapses = const Value.absent(),
+                Value<int> consecutiveGoodAfterLeech = const Value.absent(),
+                Value<bool> isLeech = const Value.absent(),
+                Value<String?> buriedUntilDay = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => LearningStatesCompanion.insert(
                 contentType: contentType,
@@ -7215,6 +10036,18 @@ class $$LearningStatesTableTableManager
                 fsrsStateJson: fsrsStateJson,
                 fsrsDueAt: fsrsDueAt,
                 fsrsVersion: fsrsVersion,
+                schedulerEngine: schedulerEngine,
+                paramsProfileId: paramsProfileId,
+                fsrsState: fsrsState,
+                stability: stability,
+                difficulty: difficulty,
+                reps: reps,
+                lapses: lapses,
+                scheduledDays: scheduledDays,
+                consecutiveLapses: consecutiveLapses,
+                consecutiveGoodAfterLeech: consecutiveGoodAfterLeech,
+                isLeech: isLeech,
+                buriedUntilDay: buriedUntilDay,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -7323,6 +10156,24 @@ final class $$StudySessionsTableReferences
       manager.$state.copyWith(prefetchedData: cache),
     );
   }
+
+  static MultiTypedResultKey<$ReviewLogsTable, List<ReviewLogRow>>
+  _reviewLogsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.reviewLogs,
+    aliasName: 'study_sessions__id__review_logs__session_id',
+  );
+
+  $$ReviewLogsTableProcessedTableManager get reviewLogsRefs {
+    final manager = $$ReviewLogsTableTableManager(
+      $_db,
+      $_db.reviewLogs,
+    ).filter((f) => f.sessionId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_reviewLogsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
 }
 
 class $$StudySessionsTableFilterComposer
@@ -7415,6 +10266,31 @@ class $$StudySessionsTableFilterComposer
           }) => $$StudyLogsTableFilterComposer(
             $db: $db,
             $table: $db.studyLogs,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> reviewLogsRefs(
+    Expression<bool> Function($$ReviewLogsTableFilterComposer f) f,
+  ) {
+    final $$ReviewLogsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.reviewLogs,
+      getReferencedColumn: (t) => t.sessionId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ReviewLogsTableFilterComposer(
+            $db: $db,
+            $table: $db.reviewLogs,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -7564,6 +10440,31 @@ class $$StudySessionsTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> reviewLogsRefs<T extends Object>(
+    Expression<T> Function($$ReviewLogsTableAnnotationComposer a) f,
+  ) {
+    final $$ReviewLogsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.reviewLogs,
+      getReferencedColumn: (t) => t.sessionId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ReviewLogsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.reviewLogs,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$StudySessionsTableTableManager
@@ -7582,6 +10483,7 @@ class $$StudySessionsTableTableManager
           PrefetchHooks Function({
             bool studySessionItemsRefs,
             bool studyLogsRefs,
+            bool reviewLogsRefs,
           })
         > {
   $$StudySessionsTableTableManager(_$AppDatabase db, $StudySessionsTable table)
@@ -7648,12 +10550,17 @@ class $$StudySessionsTableTableManager
               )
               .toList(),
           prefetchHooksCallback:
-              ({studySessionItemsRefs = false, studyLogsRefs = false}) {
+              ({
+                studySessionItemsRefs = false,
+                studyLogsRefs = false,
+                reviewLogsRefs = false,
+              }) {
                 return PrefetchHooks(
                   db: db,
                   explicitlyWatchedTables: [
                     if (studySessionItemsRefs) db.studySessionItems,
                     if (studyLogsRefs) db.studyLogs,
+                    if (reviewLogsRefs) db.reviewLogs,
                   ],
                   addJoins: null,
                   getPrefetchedDataCallback: (items) async {
@@ -7698,6 +10605,26 @@ class $$StudySessionsTableTableManager
                           referencedColumn: 'session_id',
                           typedResults: items,
                         ),
+                      if (reviewLogsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          StudySessionRow,
+                          $StudySessionsTable,
+                          ReviewLogRow,
+                          $ReviewLogsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$StudySessionsTableReferences
+                              ._reviewLogsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$StudySessionsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).reviewLogsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'session_id',
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -7718,7 +10645,11 @@ typedef $$StudySessionsTableProcessedTableManager =
       $$StudySessionsTableUpdateCompanionBuilder,
       (StudySessionRow, $$StudySessionsTableReferences),
       StudySessionRow,
-      PrefetchHooks Function({bool studySessionItemsRefs, bool studyLogsRefs})
+      PrefetchHooks Function({
+        bool studySessionItemsRefs,
+        bool studyLogsRefs,
+        bool reviewLogsRefs,
+      })
     >;
 typedef $$StudySessionItemsTableCreateCompanionBuilder =
     StudySessionItemsCompanion Function({
@@ -8450,6 +11381,1121 @@ typedef $$StudyLogsTableProcessedTableManager =
       StudyLogRow,
       PrefetchHooks Function({bool sessionId})
     >;
+typedef $$ReviewLogsTableCreateCompanionBuilder = ReviewLogsCompanion Function({
+  required String id,
+  Value<String?> sessionId,
+  required String contentType,
+  required String contentId,
+  required String rating,
+  Value<bool> usedHint,
+  Value<int?> responseMs,
+  required int reviewedAt,
+  required String learningDay,
+  required int elapsedDays,
+  required int scheduledDays,
+  required String schedulerEngine,
+  required String schedulerVersion,
+  required String paramsProfileId,
+  required String stateBeforeJson,
+  required String stateAfterJson,
+  Value<int> rowid,
+});
+typedef $$ReviewLogsTableUpdateCompanionBuilder = ReviewLogsCompanion Function({
+  Value<String> id,
+  Value<String?> sessionId,
+  Value<String> contentType,
+  Value<String> contentId,
+  Value<String> rating,
+  Value<bool> usedHint,
+  Value<int?> responseMs,
+  Value<int> reviewedAt,
+  Value<String> learningDay,
+  Value<int> elapsedDays,
+  Value<int> scheduledDays,
+  Value<String> schedulerEngine,
+  Value<String> schedulerVersion,
+  Value<String> paramsProfileId,
+  Value<String> stateBeforeJson,
+  Value<String> stateAfterJson,
+  Value<int> rowid,
+});
+
+final class $$ReviewLogsTableReferences
+    extends BaseReferences<_$AppDatabase, $ReviewLogsTable, ReviewLogRow> {
+  $$ReviewLogsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $StudySessionsTable _sessionIdTable(_$AppDatabase db) => db
+      .studySessions
+      .createAlias('review_logs__session_id__study_sessions__id');
+
+  $$StudySessionsTableProcessedTableManager? get sessionId {
+    final $_column = $_itemColumn<String>('session_id');
+    if ($_column == null) return null;
+    final manager = $$StudySessionsTableTableManager(
+      $_db,
+      $_db.studySessions,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_sessionIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$ReviewLogsTableFilterComposer
+    extends Composer<_$AppDatabase, $ReviewLogsTable> {
+  $$ReviewLogsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get contentType => $composableBuilder(
+    column: $table.contentType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get contentId => $composableBuilder(
+    column: $table.contentId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get rating => $composableBuilder(
+    column: $table.rating,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get usedHint => $composableBuilder(
+    column: $table.usedHint,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get responseMs => $composableBuilder(
+    column: $table.responseMs,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get reviewedAt => $composableBuilder(
+    column: $table.reviewedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get learningDay => $composableBuilder(
+    column: $table.learningDay,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get elapsedDays => $composableBuilder(
+    column: $table.elapsedDays,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get scheduledDays => $composableBuilder(
+    column: $table.scheduledDays,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get schedulerEngine => $composableBuilder(
+    column: $table.schedulerEngine,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get schedulerVersion => $composableBuilder(
+    column: $table.schedulerVersion,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get paramsProfileId => $composableBuilder(
+    column: $table.paramsProfileId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get stateBeforeJson => $composableBuilder(
+    column: $table.stateBeforeJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get stateAfterJson => $composableBuilder(
+    column: $table.stateAfterJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$StudySessionsTableFilterComposer get sessionId {
+    final $$StudySessionsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.sessionId,
+      referencedTable: $db.studySessions,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$StudySessionsTableFilterComposer(
+            $db: $db,
+            $table: $db.studySessions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ReviewLogsTableOrderingComposer
+    extends Composer<_$AppDatabase, $ReviewLogsTable> {
+  $$ReviewLogsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get contentType => $composableBuilder(
+    column: $table.contentType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get contentId => $composableBuilder(
+    column: $table.contentId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get rating => $composableBuilder(
+    column: $table.rating,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get usedHint => $composableBuilder(
+    column: $table.usedHint,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get responseMs => $composableBuilder(
+    column: $table.responseMs,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get reviewedAt => $composableBuilder(
+    column: $table.reviewedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get learningDay => $composableBuilder(
+    column: $table.learningDay,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get elapsedDays => $composableBuilder(
+    column: $table.elapsedDays,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get scheduledDays => $composableBuilder(
+    column: $table.scheduledDays,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get schedulerEngine => $composableBuilder(
+    column: $table.schedulerEngine,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get schedulerVersion => $composableBuilder(
+    column: $table.schedulerVersion,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get paramsProfileId => $composableBuilder(
+    column: $table.paramsProfileId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get stateBeforeJson => $composableBuilder(
+    column: $table.stateBeforeJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get stateAfterJson => $composableBuilder(
+    column: $table.stateAfterJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$StudySessionsTableOrderingComposer get sessionId {
+    final $$StudySessionsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.sessionId,
+      referencedTable: $db.studySessions,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$StudySessionsTableOrderingComposer(
+            $db: $db,
+            $table: $db.studySessions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ReviewLogsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ReviewLogsTable> {
+  $$ReviewLogsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get contentType => $composableBuilder(
+    column: $table.contentType,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get contentId =>
+      $composableBuilder(column: $table.contentId, builder: (column) => column);
+
+  GeneratedColumn<String> get rating =>
+      $composableBuilder(column: $table.rating, builder: (column) => column);
+
+  GeneratedColumn<bool> get usedHint =>
+      $composableBuilder(column: $table.usedHint, builder: (column) => column);
+
+  GeneratedColumn<int> get responseMs => $composableBuilder(
+    column: $table.responseMs,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get reviewedAt => $composableBuilder(
+    column: $table.reviewedAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get learningDay => $composableBuilder(
+    column: $table.learningDay,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get elapsedDays => $composableBuilder(
+    column: $table.elapsedDays,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get scheduledDays => $composableBuilder(
+    column: $table.scheduledDays,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get schedulerEngine => $composableBuilder(
+    column: $table.schedulerEngine,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get schedulerVersion => $composableBuilder(
+    column: $table.schedulerVersion,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get paramsProfileId => $composableBuilder(
+    column: $table.paramsProfileId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get stateBeforeJson => $composableBuilder(
+    column: $table.stateBeforeJson,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get stateAfterJson => $composableBuilder(
+    column: $table.stateAfterJson,
+    builder: (column) => column,
+  );
+
+  $$StudySessionsTableAnnotationComposer get sessionId {
+    final $$StudySessionsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.sessionId,
+      referencedTable: $db.studySessions,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$StudySessionsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.studySessions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ReviewLogsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $ReviewLogsTable,
+          ReviewLogRow,
+          $$ReviewLogsTableFilterComposer,
+          $$ReviewLogsTableOrderingComposer,
+          $$ReviewLogsTableAnnotationComposer,
+          $$ReviewLogsTableCreateCompanionBuilder,
+          $$ReviewLogsTableUpdateCompanionBuilder,
+          (ReviewLogRow, $$ReviewLogsTableReferences),
+          ReviewLogRow,
+          PrefetchHooks Function({bool sessionId})
+        > {
+  $$ReviewLogsTableTableManager(_$AppDatabase db, $ReviewLogsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ReviewLogsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ReviewLogsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ReviewLogsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String?> sessionId = const Value.absent(),
+                Value<String> contentType = const Value.absent(),
+                Value<String> contentId = const Value.absent(),
+                Value<String> rating = const Value.absent(),
+                Value<bool> usedHint = const Value.absent(),
+                Value<int?> responseMs = const Value.absent(),
+                Value<int> reviewedAt = const Value.absent(),
+                Value<String> learningDay = const Value.absent(),
+                Value<int> elapsedDays = const Value.absent(),
+                Value<int> scheduledDays = const Value.absent(),
+                Value<String> schedulerEngine = const Value.absent(),
+                Value<String> schedulerVersion = const Value.absent(),
+                Value<String> paramsProfileId = const Value.absent(),
+                Value<String> stateBeforeJson = const Value.absent(),
+                Value<String> stateAfterJson = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ReviewLogsCompanion(
+                id: id,
+                sessionId: sessionId,
+                contentType: contentType,
+                contentId: contentId,
+                rating: rating,
+                usedHint: usedHint,
+                responseMs: responseMs,
+                reviewedAt: reviewedAt,
+                learningDay: learningDay,
+                elapsedDays: elapsedDays,
+                scheduledDays: scheduledDays,
+                schedulerEngine: schedulerEngine,
+                schedulerVersion: schedulerVersion,
+                paramsProfileId: paramsProfileId,
+                stateBeforeJson: stateBeforeJson,
+                stateAfterJson: stateAfterJson,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                Value<String?> sessionId = const Value.absent(),
+                required String contentType,
+                required String contentId,
+                required String rating,
+                Value<bool> usedHint = const Value.absent(),
+                Value<int?> responseMs = const Value.absent(),
+                required int reviewedAt,
+                required String learningDay,
+                required int elapsedDays,
+                required int scheduledDays,
+                required String schedulerEngine,
+                required String schedulerVersion,
+                required String paramsProfileId,
+                required String stateBeforeJson,
+                required String stateAfterJson,
+                Value<int> rowid = const Value.absent(),
+              }) => ReviewLogsCompanion.insert(
+                id: id,
+                sessionId: sessionId,
+                contentType: contentType,
+                contentId: contentId,
+                rating: rating,
+                usedHint: usedHint,
+                responseMs: responseMs,
+                reviewedAt: reviewedAt,
+                learningDay: learningDay,
+                elapsedDays: elapsedDays,
+                scheduledDays: scheduledDays,
+                schedulerEngine: schedulerEngine,
+                schedulerVersion: schedulerVersion,
+                paramsProfileId: paramsProfileId,
+                stateBeforeJson: stateBeforeJson,
+                stateAfterJson: stateAfterJson,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$ReviewLogsTable, ReviewLogRow>(table),
+                  $$ReviewLogsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({sessionId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (sessionId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.sessionId,
+                        referencedTable: $$ReviewLogsTableReferences
+                            ._sessionIdTable(db),
+                        referencedColumn: $$ReviewLogsTableReferences
+                            ._sessionIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$ReviewLogsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $ReviewLogsTable,
+      ReviewLogRow,
+      $$ReviewLogsTableFilterComposer,
+      $$ReviewLogsTableOrderingComposer,
+      $$ReviewLogsTableAnnotationComposer,
+      $$ReviewLogsTableCreateCompanionBuilder,
+      $$ReviewLogsTableUpdateCompanionBuilder,
+      (ReviewLogRow, $$ReviewLogsTableReferences),
+      ReviewLogRow,
+      PrefetchHooks Function({bool sessionId})
+    >;
+typedef $$FsrsParameterProfilesTableCreateCompanionBuilder =
+    FsrsParameterProfilesCompanion Function({
+      required String id,
+      required String engineName,
+      required String engineVersion,
+      required String paramsVersion,
+      required String weightsJson,
+      required double desiredRetention,
+      Value<int> sampleCount,
+      Value<String?> evalMetricJson,
+      Value<bool> isDefault,
+      Value<bool> isActive,
+      required int createdAt,
+      Value<int> rowid,
+    });
+typedef $$FsrsParameterProfilesTableUpdateCompanionBuilder =
+    FsrsParameterProfilesCompanion Function({
+      Value<String> id,
+      Value<String> engineName,
+      Value<String> engineVersion,
+      Value<String> paramsVersion,
+      Value<String> weightsJson,
+      Value<double> desiredRetention,
+      Value<int> sampleCount,
+      Value<String?> evalMetricJson,
+      Value<bool> isDefault,
+      Value<bool> isActive,
+      Value<int> createdAt,
+      Value<int> rowid,
+    });
+
+class $$FsrsParameterProfilesTableFilterComposer
+    extends Composer<_$AppDatabase, $FsrsParameterProfilesTable> {
+  $$FsrsParameterProfilesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get engineName => $composableBuilder(
+    column: $table.engineName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get engineVersion => $composableBuilder(
+    column: $table.engineVersion,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get paramsVersion => $composableBuilder(
+    column: $table.paramsVersion,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get weightsJson => $composableBuilder(
+    column: $table.weightsJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get desiredRetention => $composableBuilder(
+    column: $table.desiredRetention,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get sampleCount => $composableBuilder(
+    column: $table.sampleCount,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get evalMetricJson => $composableBuilder(
+    column: $table.evalMetricJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isDefault => $composableBuilder(
+    column: $table.isDefault,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isActive => $composableBuilder(
+    column: $table.isActive,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$FsrsParameterProfilesTableOrderingComposer
+    extends Composer<_$AppDatabase, $FsrsParameterProfilesTable> {
+  $$FsrsParameterProfilesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get engineName => $composableBuilder(
+    column: $table.engineName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get engineVersion => $composableBuilder(
+    column: $table.engineVersion,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get paramsVersion => $composableBuilder(
+    column: $table.paramsVersion,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get weightsJson => $composableBuilder(
+    column: $table.weightsJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get desiredRetention => $composableBuilder(
+    column: $table.desiredRetention,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get sampleCount => $composableBuilder(
+    column: $table.sampleCount,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get evalMetricJson => $composableBuilder(
+    column: $table.evalMetricJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isDefault => $composableBuilder(
+    column: $table.isDefault,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isActive => $composableBuilder(
+    column: $table.isActive,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$FsrsParameterProfilesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $FsrsParameterProfilesTable> {
+  $$FsrsParameterProfilesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get engineName => $composableBuilder(
+    column: $table.engineName,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get engineVersion => $composableBuilder(
+    column: $table.engineVersion,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get paramsVersion => $composableBuilder(
+    column: $table.paramsVersion,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get weightsJson => $composableBuilder(
+    column: $table.weightsJson,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get desiredRetention => $composableBuilder(
+    column: $table.desiredRetention,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get sampleCount => $composableBuilder(
+    column: $table.sampleCount,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get evalMetricJson => $composableBuilder(
+    column: $table.evalMetricJson,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get isDefault =>
+      $composableBuilder(column: $table.isDefault, builder: (column) => column);
+
+  GeneratedColumn<bool> get isActive =>
+      $composableBuilder(column: $table.isActive, builder: (column) => column);
+
+  GeneratedColumn<int> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+}
+
+class $$FsrsParameterProfilesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $FsrsParameterProfilesTable,
+          FsrsParameterProfileRow,
+          $$FsrsParameterProfilesTableFilterComposer,
+          $$FsrsParameterProfilesTableOrderingComposer,
+          $$FsrsParameterProfilesTableAnnotationComposer,
+          $$FsrsParameterProfilesTableCreateCompanionBuilder,
+          $$FsrsParameterProfilesTableUpdateCompanionBuilder,
+          (
+            FsrsParameterProfileRow,
+            BaseReferences<
+              _$AppDatabase,
+              $FsrsParameterProfilesTable,
+              FsrsParameterProfileRow
+            >,
+          ),
+          FsrsParameterProfileRow,
+          PrefetchHooks Function()
+        > {
+  $$FsrsParameterProfilesTableTableManager(
+    _$AppDatabase db,
+    $FsrsParameterProfilesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$FsrsParameterProfilesTableFilterComposer(
+                $db: db,
+                $table: table,
+              ),
+          createOrderingComposer: () =>
+              $$FsrsParameterProfilesTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$FsrsParameterProfilesTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> engineName = const Value.absent(),
+                Value<String> engineVersion = const Value.absent(),
+                Value<String> paramsVersion = const Value.absent(),
+                Value<String> weightsJson = const Value.absent(),
+                Value<double> desiredRetention = const Value.absent(),
+                Value<int> sampleCount = const Value.absent(),
+                Value<String?> evalMetricJson = const Value.absent(),
+                Value<bool> isDefault = const Value.absent(),
+                Value<bool> isActive = const Value.absent(),
+                Value<int> createdAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => FsrsParameterProfilesCompanion(
+                id: id,
+                engineName: engineName,
+                engineVersion: engineVersion,
+                paramsVersion: paramsVersion,
+                weightsJson: weightsJson,
+                desiredRetention: desiredRetention,
+                sampleCount: sampleCount,
+                evalMetricJson: evalMetricJson,
+                isDefault: isDefault,
+                isActive: isActive,
+                createdAt: createdAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String engineName,
+                required String engineVersion,
+                required String paramsVersion,
+                required String weightsJson,
+                required double desiredRetention,
+                Value<int> sampleCount = const Value.absent(),
+                Value<String?> evalMetricJson = const Value.absent(),
+                Value<bool> isDefault = const Value.absent(),
+                Value<bool> isActive = const Value.absent(),
+                required int createdAt,
+                Value<int> rowid = const Value.absent(),
+              }) => FsrsParameterProfilesCompanion.insert(
+                id: id,
+                engineName: engineName,
+                engineVersion: engineVersion,
+                paramsVersion: paramsVersion,
+                weightsJson: weightsJson,
+                desiredRetention: desiredRetention,
+                sampleCount: sampleCount,
+                evalMetricJson: evalMetricJson,
+                isDefault: isDefault,
+                isActive: isActive,
+                createdAt: createdAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<
+                    $FsrsParameterProfilesTable,
+                    FsrsParameterProfileRow
+                  >(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $FsrsParameterProfilesTable,
+                    FsrsParameterProfileRow
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$FsrsParameterProfilesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $FsrsParameterProfilesTable,
+      FsrsParameterProfileRow,
+      $$FsrsParameterProfilesTableFilterComposer,
+      $$FsrsParameterProfilesTableOrderingComposer,
+      $$FsrsParameterProfilesTableAnnotationComposer,
+      $$FsrsParameterProfilesTableCreateCompanionBuilder,
+      $$FsrsParameterProfilesTableUpdateCompanionBuilder,
+      (
+        FsrsParameterProfileRow,
+        BaseReferences<
+          _$AppDatabase,
+          $FsrsParameterProfilesTable,
+          FsrsParameterProfileRow
+        >,
+      ),
+      FsrsParameterProfileRow,
+      PrefetchHooks Function()
+    >;
+typedef $$StudyPreferencesTableTableCreateCompanionBuilder =
+    StudyPreferencesTableCompanion Function({
+      required String key,
+      required String value,
+      required String valueType,
+      required int updatedAt,
+      Value<int> rowid,
+    });
+typedef $$StudyPreferencesTableTableUpdateCompanionBuilder =
+    StudyPreferencesTableCompanion Function({
+      Value<String> key,
+      Value<String> value,
+      Value<String> valueType,
+      Value<int> updatedAt,
+      Value<int> rowid,
+    });
+
+class $$StudyPreferencesTableTableFilterComposer
+    extends Composer<_$AppDatabase, $StudyPreferencesTableTable> {
+  $$StudyPreferencesTableTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get key => $composableBuilder(
+    column: $table.key,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get value => $composableBuilder(
+    column: $table.value,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get valueType => $composableBuilder(
+    column: $table.valueType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$StudyPreferencesTableTableOrderingComposer
+    extends Composer<_$AppDatabase, $StudyPreferencesTableTable> {
+  $$StudyPreferencesTableTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get key => $composableBuilder(
+    column: $table.key,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get value => $composableBuilder(
+    column: $table.value,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get valueType => $composableBuilder(
+    column: $table.valueType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$StudyPreferencesTableTableAnnotationComposer
+    extends Composer<_$AppDatabase, $StudyPreferencesTableTable> {
+  $$StudyPreferencesTableTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get key =>
+      $composableBuilder(column: $table.key, builder: (column) => column);
+
+  GeneratedColumn<String> get value =>
+      $composableBuilder(column: $table.value, builder: (column) => column);
+
+  GeneratedColumn<String> get valueType =>
+      $composableBuilder(column: $table.valueType, builder: (column) => column);
+
+  GeneratedColumn<int> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+}
+
+class $$StudyPreferencesTableTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $StudyPreferencesTableTable,
+          StudyPreferenceRow,
+          $$StudyPreferencesTableTableFilterComposer,
+          $$StudyPreferencesTableTableOrderingComposer,
+          $$StudyPreferencesTableTableAnnotationComposer,
+          $$StudyPreferencesTableTableCreateCompanionBuilder,
+          $$StudyPreferencesTableTableUpdateCompanionBuilder,
+          (
+            StudyPreferenceRow,
+            BaseReferences<
+              _$AppDatabase,
+              $StudyPreferencesTableTable,
+              StudyPreferenceRow
+            >,
+          ),
+          StudyPreferenceRow,
+          PrefetchHooks Function()
+        > {
+  $$StudyPreferencesTableTableTableManager(
+    _$AppDatabase db,
+    $StudyPreferencesTableTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$StudyPreferencesTableTableFilterComposer(
+                $db: db,
+                $table: table,
+              ),
+          createOrderingComposer: () =>
+              $$StudyPreferencesTableTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$StudyPreferencesTableTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> key = const Value.absent(),
+                Value<String> value = const Value.absent(),
+                Value<String> valueType = const Value.absent(),
+                Value<int> updatedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => StudyPreferencesTableCompanion(
+                key: key,
+                value: value,
+                valueType: valueType,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String key,
+                required String value,
+                required String valueType,
+                required int updatedAt,
+                Value<int> rowid = const Value.absent(),
+              }) => StudyPreferencesTableCompanion.insert(
+                key: key,
+                value: value,
+                valueType: valueType,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$StudyPreferencesTableTable, StudyPreferenceRow>(
+                    table,
+                  ),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $StudyPreferencesTableTable,
+                    StudyPreferenceRow
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$StudyPreferencesTableTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $StudyPreferencesTableTable,
+      StudyPreferenceRow,
+      $$StudyPreferencesTableTableFilterComposer,
+      $$StudyPreferencesTableTableOrderingComposer,
+      $$StudyPreferencesTableTableAnnotationComposer,
+      $$StudyPreferencesTableTableCreateCompanionBuilder,
+      $$StudyPreferencesTableTableUpdateCompanionBuilder,
+      (
+        StudyPreferenceRow,
+        BaseReferences<
+          _$AppDatabase,
+          $StudyPreferencesTableTable,
+          StudyPreferenceRow
+        >,
+      ),
+      StudyPreferenceRow,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -8474,4 +12520,10 @@ class $AppDatabaseManager {
       $$StudySessionItemsTableTableManager(_db, _db.studySessionItems);
   $$StudyLogsTableTableManager get studyLogs =>
       $$StudyLogsTableTableManager(_db, _db.studyLogs);
+  $$ReviewLogsTableTableManager get reviewLogs =>
+      $$ReviewLogsTableTableManager(_db, _db.reviewLogs);
+  $$FsrsParameterProfilesTableTableManager get fsrsParameterProfiles =>
+      $$FsrsParameterProfilesTableTableManager(_db, _db.fsrsParameterProfiles);
+  $$StudyPreferencesTableTableTableManager get studyPreferencesTable =>
+      $$StudyPreferencesTableTableTableManager(_db, _db.studyPreferencesTable);
 }
