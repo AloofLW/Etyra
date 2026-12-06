@@ -64,8 +64,9 @@
 | `FE-07` | 对话 02（前端） | `feat/frontend-ia-cleanup`（已合入并清理隐藏 worktree） | 遵循 ADR-023、ADR-031 | 已完成并集成（`0839d22` 已合入，175/175 全量通过，Drift 警告 0；四 Tab 单一职责与设置署名页落地） |
 | `FE-08` | 对话 02（前端） | `feat/frontend-list-polish`（已合入并清理隐藏 worktree） | 遵循 ADR-023、ADR-031 | 已完成并集成（`ffba9d3` 已合入，183/183 全量通过，Drift 警告 0；列表去重标题、中文主释义、整卡可点击） |
 | `BE-04` | 对话 03（后端） | `feat/backend-word-sort-fsrs-eval`（已合入并清理隐藏 worktree） | 遵循 ADR-004、ADR-030 | 已完成并集成（`9b47f0e` 已合入，183/183 全量通过，Drift 警告 0；单词 A–Z 稳定分页排序 + `backend/ET09A_FSRS_EVALUATION.md` 选型报告交付） |
-| `BE-05` | 对话 03（后端） | `feat/backend-et09b-fsrs-core`（`/Users/lovmus/Developer/.etyra-worktrees/be-et09b-fsrs-core`） | 基于最新 `feat/app-composition`；遵循 ADR-030/032 与 `docs/CONTRACTS_V0_2.md`；授权执行 Drift v2 codegen，不改 `lib/app/**` 或 `presentation/` | 待用户手动转发任务消息（实现 ET-09B：Drift schema v1→v2 迁移、`DartFsrsEngineAdapter`、`DailyQueuePlanner`、复习提交/偏好/档案仓储与全量测试） |
-| `PM-01` | 对话 01（项目管理） | `feat/app-composition`（主工作树） | v0.1 已合入 `main`（`4b0bf9d`）封板；已引入 `fsrs: ^2.0.1`、冻结 `docs/CONTRACTS_V0_2.md` 与 ADR-032 | 进行中（已生成 `BE-05` 转发消息，对话 02 待 `BE-05` 合入与新 provider 装配后再启动 ET-09C） |
+| `BE-05` | 对话 03（后端） | `feat/backend-et09b-fsrs-core`（已合入并清理隐藏 worktree） | 遵循 ADR-030/032 与 `docs/CONTRACTS_V0_2.md` | 已完成并集成（`087f17f` 已合入并完成 12 个 v0.2 provider 装配，207/207 全量通过，Drift 警告 0；v1→v2 迁移待真机覆盖升级实测） |
+| `FE-09` | 对话 02（前端） | `feat/frontend-et09c-review-ui`（`/Users/lovmus/Developer/.etyra-worktrees/fe-et09c-review-ui`） | 依赖 `BE-05` 与对话 01 装配的 12 个 v0.2 provider（均已就绪）；遵循 ADR-023、ADR-030、ADR-031；不改 `lib/app/**` 或后端 | 待用户手动转发任务消息（落地 ET-09C：Tab 0 今日温和复习计划与智能复习入口、极简 3 键/2 键主动回忆与会话内短期巩固 + 难点词词根锚点提示、Tab 3 记忆模型偏好与离线优化状态实装） |
+| `PM-01` | 对话 01（项目管理） | `feat/app-composition`（主工作树） | `BE-05` 已合并装配；待 `FE-09` 合入后完成 v0.2 ET-09B/C 模拟器与真机验收，再推进 ET-09D | 进行中（已生成 `FE-09` 转发消息，对话 03 暂无需新任务） |
 
 ---
 

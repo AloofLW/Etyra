@@ -4,6 +4,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:drift_flutter/drift_flutter.dart';
 
 import '../../database/app_database.dart';
+import '../../features/review/application/review_use_cases.dart';
+import '../../features/review/data/dart_fsrs_engine_adapter.dart';
+import '../../features/review/data/drift_review_repository.dart';
+import '../../features/review/data/drift_study_preferences_repository.dart';
+import '../../features/review/domain/daily_queue_planner.dart';
+import '../../features/review/domain/fsrs_adapter.dart';
+import '../../features/review/domain/review_repository.dart';
 import '../../features/roots/application/root_queries.dart';
 import '../../features/roots/domain/root_repository.dart';
 import '../../features/shared/application/get_catalog_overview.dart';
@@ -119,4 +126,59 @@ final abandonStaleSessionsProvider = Provider<AbandonStaleSessions>(
 
 final getLearningStateProvider = Provider<GetLearningState>(
   (ref) => GetLearningState(ref.watch(learningStateRepositoryProvider)),
+);
+
+// --- v0.2 (ET-09B) Memory Model & Preferences ---
+
+final fsrsEngineAdapterProvider = Provider<FsrsEngineAdapter>(
+  (ref) => const DartFsrsEngineAdapter(),
+);
+
+final localFsrsOptimizerAdapterProvider = Provider<LocalFsrsOptimizerAdapter>(
+  (ref) => const UnavailableFsrsOptimizerAdapter(),
+);
+
+final dailyQueuePlannerProvider = Provider<DailyQueuePlanner>(
+  (ref) => const DefaultDailyQueuePlanner(),
+);
+
+final studyPreferencesRepositoryProvider = Provider<StudyPreferencesRepository>(
+  (ref) => DriftStudyPreferencesRepository(ref.watch(appDatabaseProvider)),
+);
+
+final reviewRepositoryProvider = Provider<ReviewRepository>(
+  (ref) => DriftReviewRepository(
+    ref.watch(appDatabaseProvider),
+    engine: ref.watch(fsrsEngineAdapterProvider),
+    planner: ref.watch(dailyQueuePlannerProvider),
+  ),
+);
+
+final getDailyStudyPlanProvider = Provider<GetDailyStudyPlan>(
+  (ref) => GetDailyStudyPlan(ref.watch(reviewRepositoryProvider)),
+);
+
+final submitReviewRatingProvider = Provider<SubmitReviewRating>(
+  (ref) => SubmitReviewRating(ref.watch(reviewRepositoryProvider)),
+);
+
+final getReviewCardStateProvider = Provider<GetReviewCardState>(
+  (ref) => GetReviewCardState(ref.watch(reviewRepositoryProvider)),
+);
+
+final getActiveFsrsProfileProvider = Provider<GetActiveFsrsProfile>(
+  (ref) => GetActiveFsrsProfile(ref.watch(reviewRepositoryProvider)),
+);
+
+final getValidReviewLogCountProvider = Provider<GetValidReviewLogCount>(
+  (ref) => GetValidReviewLogCount(ref.watch(reviewRepositoryProvider)),
+);
+
+final getStudyPreferencesProvider = Provider<GetStudyPreferences>(
+  (ref) => GetStudyPreferences(ref.watch(studyPreferencesRepositoryProvider)),
+);
+
+final updateStudyPreferencesProvider = Provider<UpdateStudyPreferences>(
+  (ref) =>
+      UpdateStudyPreferences(ref.watch(studyPreferencesRepositoryProvider)),
 );
