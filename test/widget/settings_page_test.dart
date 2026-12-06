@@ -80,16 +80,64 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    await tester.scrollUntilVisible(find.text('本地词库尚未导入。'), 200);
     expect(find.text('本地词库尚未导入。'), findsOneWidget);
     expect(find.text('所有词库与学习记录仅保存在本机，无需联网或账号。'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Kaikki.org / Wiktextract'), 200);
     expect(find.text('English Wiktionary'), findsOneWidget);
     expect(find.textContaining('CC BY-SA 4.0'), findsOneWidget);
     expect(find.text('Open English WordNet (OEWN)'), findsOneWidget);
     expect(find.textContaining('CC BY 4.0'), findsOneWidget);
     expect(find.textContaining('Princeton WordNet'), findsOneWidget);
     expect(find.text('Kaikki.org / Wiktextract'), findsOneWidget);
-    await tester.scrollUntilVisible(find.text('当前版本：v0.1 离线基础版'), 200);
-    expect(find.text('当前版本：v0.1 离线基础版'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('当前版本：v0.2 记忆模型版（FSRS-6）'), 200);
+    expect(find.text('当前版本：v0.2 记忆模型版（FSRS-6）'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('FSRS 参数与离线微调'), -200);
+    expect(find.textContaining('FSRS-6 官方默认参数'), findsOneWidget);
+    expect(find.text('已累计有效复习：0 / 400 条'), findsOneWidget);
+    expect(find.text('本地离线参数微调引擎将在后续版本启用。'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('支持修改学习偏好并持久化至本地数据库', (tester) async {
+    final db = openWidgetTestMemoryDatabase();
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [appDatabaseProvider.overrideWithValue(db)],
+        child: const CupertinoApp(home: SettingsPage()),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // Switch rating mode to 2-key.
+    await tester.tap(find.text('2 键'));
+    await tester.pumpAndSettle();
+
+    // Increment daily new limit from 15 -> 20.
+    await tester.tap(find.bySemanticsLabel('增加每日新词上限'));
+    await tester.pumpAndSettle();
+    expect(find.text('20 词/天'), findsOneWidget);
+
+    // Toggle sibling burying off.
+    await tester.scrollUntilVisible(find.text('同族词错峰'), 200);
+    await tester.tap(find.byType(CupertinoSwitch));
+    await tester.pumpAndSettle();
+
+    // Re-mount SettingsPage and verify persisted preferences load back.
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [appDatabaseProvider.overrideWithValue(db)],
+        child: const CupertinoApp(home: SettingsPage(key: ValueKey('reloaded'))),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('20 词/天'), findsOneWidget);
+    final switchWidget = tester.widget<CupertinoSwitch>(
+      find.byType(CupertinoSwitch),
+    );
+    expect(switchWidget.value, isFalse);
     expect(tester.takeException(), isNull);
   });
 
@@ -106,27 +154,37 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    await tester.scrollUntilVisible(find.text('已导入 1 个词根 · 1 个单词'), 200);
     expect(find.text('已导入 1 个词根 · 1 个单词'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
   testWidgets('读取词库计数失败时提供重试且不泄露内部错误', (tester) async {
+    final db = openWidgetTestMemoryDatabase();
     final repo = _FailOnceOverviewRepository();
 
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [catalogOverviewRepositoryProvider.overrideWithValue(repo)],
+        overrides: [
+          appDatabaseProvider.overrideWithValue(db),
+          catalogOverviewRepositoryProvider.overrideWithValue(repo),
+        ],
         child: const CupertinoApp(home: SettingsPage()),
       ),
     );
     await tester.pumpAndSettle();
 
+    await tester.scrollUntilVisible(find.text('本地词库信息暂时无法读取。'), 200);
     expect(find.text('本地词库信息暂时无法读取。'), findsOneWidget);
     expect(find.textContaining('internal.settings.err'), findsNothing);
 
+    await tester.scrollUntilVisible(find.text('重试'), 200);
+    await tester.ensureVisible(find.text('重试'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('重试'));
     await tester.pumpAndSettle();
 
+    await tester.ensureVisible(find.text('已导入 1 个词根 · 2 个单词'));
     expect(find.text('已导入 1 个词根 · 2 个单词'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
@@ -155,9 +213,10 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    await tester.scrollUntilVisible(find.text('已导入 1 个词根 · 1 个单词'), 250);
     expect(find.text('已导入 1 个词根 · 1 个单词'), findsOneWidget);
-    await tester.scrollUntilVisible(find.text('当前版本：v0.1 离线基础版'), 250);
-    expect(find.text('当前版本：v0.1 离线基础版'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('当前版本：v0.2 记忆模型版（FSRS-6）'), 250);
+    expect(find.text('当前版本：v0.2 记忆模型版（FSRS-6）'), findsOneWidget);
     expect(tester.takeException(), isNull);
     semantics.dispose();
   });

@@ -1,4 +1,5 @@
 import 'package:flutter/cupertino.dart' hide Page;
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/composition/providers.dart';
@@ -13,10 +14,23 @@ import '../../study/domain/study_models.dart';
 import '../../study/presentation/study_session_page.dart';
 import '../domain/word.dart';
 import '../domain/word_detail.dart';
+import '../domain/word_repository.dart';
 
-final _wordsProvider = FutureProvider.autoDispose<Result<Page<Word>>>(
-  (ref) => ref.watch(listWordsProvider)(),
-);
+final _wordsProvider = FutureProvider.autoDispose
+    .family<Result<Page<Word>>, String?>(
+      (ref, startsWith) =>
+          ref.watch(listWordsProvider)(startsWith: startsWith),
+    );
+
+final _wordInitialLettersProvider =
+    FutureProvider.autoDispose<Result<List<String>>>((ref) {
+      final repo = ref.watch(wordRepositoryProvider);
+      if (repo is! WordIndexRepository) {
+        return Future.value(const Success<List<String>>([]));
+      }
+      return ref.watch(listWordInitialLettersProvider)();
+    });
+
 final _wordDetailProvider = FutureProvider.autoDispose
     .family<Result<WordDetail>, String>(
       (ref, id) => ref.watch(getWordDetailProvider)(id),
@@ -36,6 +50,8 @@ class WordCatalogPage extends ConsumerStatefulWidget {
 
 class _WordCatalogPageState extends ConsumerState<WordCatalogPage> {
   final _additional = <Word>[];
+  String? _selectedInitial;
+  String? _scrubLetter;
   String? _nextCursor;
   bool _hasAdditionalPage = false;
   bool _loadingMore = false;
@@ -51,18 +67,37 @@ class _WordCatalogPageState extends ConsumerState<WordCatalogPage> {
       _loadingMore = false;
       _moreFailed = false;
     });
-    ref.invalidate(_wordsProvider);
+    ref.invalidate(_wordsProvider(_selectedInitial));
+    ref.invalidate(_wordInitialLettersProvider);
+  }
+
+  void _selectInitial(String? letter) {
+    final normalized = letter == _selectedInitial ? null : letter;
+    if (normalized == _selectedInitial) return;
+    setState(() {
+      _selectedInitial = normalized;
+      _generation++;
+      _additional.clear();
+      _nextCursor = null;
+      _hasAdditionalPage = false;
+      _loadingMore = false;
+      _moreFailed = false;
+    });
   }
 
   Future<void> _loadMore(String cursor) async {
     if (_loadingMore) return;
     final generation = _generation;
+    final activeInitial = _selectedInitial;
     setState(() {
       _loadingMore = true;
       _moreFailed = false;
     });
     try {
-      final result = await ref.read(listWordsProvider)(cursor: cursor);
+      final result = await ref.read(listWordsProvider)(
+        startsWith: activeInitial,
+        cursor: cursor,
+      );
       if (!mounted || generation != _generation) return;
       setState(() {
         _loadingMore = false;
@@ -85,30 +120,159 @@ class _WordCatalogPageState extends ConsumerState<WordCatalogPage> {
   }
 
   @override
-  Widget build(BuildContext context) => FixtureScaffold(
-    title: '单词',
-    children: ref
-        .watch(_wordsProvider)
-        .when(
-          skipLoadingOnRefresh: false,
-          loading: () => const [_WordMessage(title: '正在加载单词', loading: true)],
-          error: (_, _) => [_WordMessage(title: '单词暂时无法加载', onRetry: _retry)],
-          data: (result) => switch (result) {
-            Failure<Page<Word>>() => [
-              _WordMessage(title: '单词暂时无法加载', onRetry: _retry),
-            ],
-            Success<Page<Word>>(:final value) => _list(value),
-          },
+  Widget build(BuildContext context) {
+    final wordsState = ref.watch(_wordsProvider(_selectedInitial));
+    final initialsState = ref.watch(_wordInitialLettersProvider);
+    final availableInitials = initialsState.when(
+      data: (result) => switch (result) {
+        Success<List<String>>(:final value) => value.toSet(),
+        Failure<List<String>>() => const <String>{},
+      },
+      loading: () => const <String>{},
+      error: (_, _) => const <String>{},
+    );
+
+    final items = wordsState.when(
+      skipLoadingOnRefresh: false,
+      loading: () => const [_WordMessage(title: '正在加载单词', loading: true)],
+      error: (_, _) => [_WordMessage(title: '单词暂时无法加载', onRetry: _retry)],
+      data: (result) => switch (result) {
+        Failure<Page<Word>>() => [
+          _WordMessage(title: '单词暂时无法加载', onRetry: _retry),
+        ],
+        Success<Page<Word>>(:final value) => _list(value),
+      },
+    );
+
+    final showAlphaBar =
+        availableInitials.isNotEmpty &&
+        !wordsState.isLoading &&
+        wordsState.hasValue;
+
+    return CupertinoTheme(
+      data: FixtureTypography.theme(context),
+      child: CupertinoPageScaffold(
+        backgroundColor: FixtureTokens.background(context),
+        navigationBar: CupertinoNavigationBar(
+          middle: const Text('单词'),
+          border: null,
+          backgroundColor: FixtureTokens.background(context),
+          automaticallyImplyLeading: false,
+          leading: Navigator.of(context).canPop()
+              ? Semantics(
+                  button: true,
+                  label: '返回',
+                  child: CupertinoButton(
+                    padding: EdgeInsets.zero,
+                    onPressed: () => Navigator.of(context).pop(),
+                    child: ExcludeSemantics(
+                      child: Text(
+                        '返回',
+                        style: TextStyle(color: FixtureTokens.accent(context)),
+                      ),
+                    ),
+                  ),
+                )
+              : null,
         ),
-  );
+        child: DefaultTextStyle.merge(
+          style: FixtureTypography.theme(context).textTheme.textStyle,
+          child: SafeArea(
+            child: Stack(
+              children: [
+                ListView.separated(
+                  padding: EdgeInsets.fromLTRB(
+                    FixtureTokens.gap,
+                    FixtureTokens.gap,
+                    showAlphaBar ? 38 : FixtureTokens.gap,
+                    FixtureTokens.gap,
+                  ),
+                  itemCount: items.length,
+                  separatorBuilder: (_, _) =>
+                      const SizedBox(height: FixtureTokens.gap),
+                  itemBuilder: (_, index) => items[index],
+                ),
+                if (showAlphaBar)
+                  Positioned(
+                    top: 6,
+                    bottom: 6,
+                    right: 4,
+                    child: _AlphabetIndexBar(
+                      availableLetters: availableInitials,
+                      selectedLetter: _selectedInitial,
+                      scrubLetter: _scrubLetter,
+                      onSelect: (letter) {
+                        HapticFeedback.selectionClick();
+                        _selectInitial(letter);
+                      },
+                      onScrubChanged: (letter) {
+                        if (letter != _scrubLetter) {
+                          if (letter != null) {
+                            HapticFeedback.selectionClick();
+                          }
+                          setState(() => _scrubLetter = letter);
+                        }
+                      },
+                      onScrubCommitted: (letter) {
+                        setState(() => _scrubLetter = null);
+                        if (letter == _AlphabetIndexBar.allToken) {
+                          if (_selectedInitial != null) {
+                            _selectInitial(null);
+                          }
+                        } else if (letter != null &&
+                            letter != _selectedInitial) {
+                          _selectInitial(letter);
+                        }
+                      },
+                    ),
+                  ),
+                if (_scrubLetter != null)
+                  Positioned(
+                    right: 46,
+                    top: 0,
+                    bottom: 0,
+                    child: IgnorePointer(
+                      child: Center(
+                        child: _ScrubBubble(
+                          label: _scrubLetter == _AlphabetIndexBar.allToken
+                              ? '全'
+                              : _scrubLetter!,
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 
   List<Widget> _list(Page<Word> page) {
     final words = [...page.items, ..._additional];
     final cursor = _hasAdditionalPage ? _nextCursor : page.nextCursor;
     if (words.isEmpty && cursor == null) {
+      if (_selectedInitial != null) {
+        return [
+          _FilterHeader(
+            letter: _selectedInitial!,
+            onClear: () => _selectInitial(null),
+          ),
+          _WordMessage(
+            title: '暂无 $_selectedInitial 开头的单词',
+            message: '可切换其他首字母或恢复全部列表。',
+          ),
+        ];
+      }
       return const [_WordMessage(title: '暂无单词内容', message: '本地词库目前为空。')];
     }
     return [
+      if (_selectedInitial != null)
+        _FilterHeader(
+          letter: _selectedInitial!,
+          onClear: () => _selectInitial(null),
+        ),
       for (final word in words)
         CatalogListCard(
           semanticsLabel: '查看 ${word.word}',
@@ -129,9 +293,7 @@ class _WordCatalogPageState extends ConsumerState<WordCatalogPage> {
                 children: [
                   Text(
                     word.word,
-                    style: CupertinoTheme.of(context)
-                        .textTheme
-                        .navTitleTextStyle
+                    style: CupertinoTheme.of(context).textTheme.navTitleTextStyle
                         .copyWith(fontWeight: FontWeight.bold),
                   ),
                   if (_hasText(word.partOfSpeech))
@@ -167,6 +329,280 @@ class _WordCatalogPageState extends ConsumerState<WordCatalogPage> {
           onPressed: () => _loadMore(cursor),
         ),
     ];
+  }
+}
+
+class _FilterHeader extends StatelessWidget {
+  const _FilterHeader({required this.letter, required this.onClear});
+  final String letter;
+  final VoidCallback onClear;
+
+  @override
+  Widget build(BuildContext context) => FixturePanel(
+    children: [
+      Row(
+        children: [
+          Expanded(
+            child: Semantics(
+              liveRegion: true,
+              child: Text(
+                '首字母：$letter',
+                style: const TextStyle(
+                  fontWeight: FixtureTypography.headingWeight,
+                ),
+              ),
+            ),
+          ),
+          CupertinoButton(
+            padding: EdgeInsets.zero,
+            minimumSize: const Size(44, 32),
+            onPressed: onClear,
+            child: Text(
+              '显示全部',
+              style: TextStyle(color: FixtureTokens.accent(context)),
+            ),
+          ),
+        ],
+      ),
+    ],
+  );
+}
+
+class _ScrubBubble extends StatelessWidget {
+  const _ScrubBubble({required this.label});
+  final String label;
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+    child: Container(
+      width: 48,
+      height: 48,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: FixtureTokens.warmAction.resolveFrom(context),
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Text(
+        label,
+        style: const TextStyle(
+          color: CupertinoColors.white,
+          fontSize: 22,
+          fontWeight: FontWeight.bold,
+        ),
+      ),
+    ),
+  );
+}
+
+class _AlphabetIndexBar extends StatefulWidget {
+  const _AlphabetIndexBar({
+    required this.availableLetters,
+    required this.selectedLetter,
+    required this.scrubLetter,
+    required this.onSelect,
+    required this.onScrubChanged,
+    required this.onScrubCommitted,
+  });
+
+  static const allToken = 'ALL';
+  static const _letters = [
+    'A',
+    'B',
+    'C',
+    'D',
+    'E',
+    'F',
+    'G',
+    'H',
+    'I',
+    'J',
+    'K',
+    'L',
+    'M',
+    'N',
+    'O',
+    'P',
+    'Q',
+    'R',
+    'S',
+    'T',
+    'U',
+    'V',
+    'W',
+    'X',
+    'Y',
+    'Z',
+  ];
+
+  final Set<String> availableLetters;
+  final String? selectedLetter;
+  final String? scrubLetter;
+  final ValueChanged<String?> onSelect;
+  final ValueChanged<String?> onScrubChanged;
+  final ValueChanged<String?> onScrubCommitted;
+
+  @override
+  State<_AlphabetIndexBar> createState() => _AlphabetIndexBarState();
+}
+
+class _AlphabetIndexBarState extends State<_AlphabetIndexBar> {
+  String? _pendingToken;
+
+  String? _tokenAtOffset(double dy, double totalHeight) {
+    if (totalHeight <= 0) return null;
+    const totalItems = 27; // '全' + 26 letters
+    final index = (dy / totalHeight * totalItems).floor().clamp(
+      0,
+      totalItems - 1,
+    );
+    if (index == 0) return _AlphabetIndexBar.allToken;
+    final letter = _AlphabetIndexBar._letters[index - 1];
+    return widget.availableLetters.contains(letter) ? letter : null;
+  }
+
+  void _updateScrub(double dy, double barHeight) {
+    final token = _tokenAtOffset(dy, barHeight);
+    _pendingToken = token;
+    widget.onScrubChanged(token);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final accent = FixtureTokens.accent(context);
+    final secondary = FixtureTokens.secondary(context);
+    final disabled = secondary.withValues(alpha: 0.35);
+
+    return MediaQuery.withClampedTextScaling(
+      maxScaleFactor: 1.15,
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final slotHeight = (constraints.maxHeight / 27).clamp(10.0, 20.0);
+          final fontSize = (slotHeight * 0.72).clamp(9.0, 12.0);
+          final barHeight = slotHeight * 27;
+
+          return Center(
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onVerticalDragStart: (details) {
+                _updateScrub(details.localPosition.dy, barHeight);
+              },
+              onVerticalDragUpdate: (details) {
+                _updateScrub(details.localPosition.dy, barHeight);
+              },
+              onVerticalDragEnd: (_) {
+                final committed = _pendingToken ?? widget.scrubLetter;
+                _pendingToken = null;
+                widget.onScrubCommitted(committed);
+              },
+              onVerticalDragCancel: () {
+                _pendingToken = null;
+                widget.onScrubChanged(null);
+              },
+              child: SizedBox(
+                width: 26,
+                height: barHeight,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    _IndexSlot(
+                      height: slotHeight,
+                      label: '全',
+                      semanticsLabel: '显示全部单词',
+                      enabled: true,
+                      selected:
+                          widget.selectedLetter == null &&
+                          widget.scrubLetter == null,
+                      fontSize: fontSize,
+                      activeColor: accent,
+                      normalColor: secondary,
+                      disabledColor: disabled,
+                      onTap: () => widget.onSelect(null),
+                    ),
+                    for (final letter in _AlphabetIndexBar._letters)
+                      _IndexSlot(
+                        height: slotHeight,
+                        label: letter,
+                        semanticsLabel: '按首字母 $letter 筛选',
+                        enabled: widget.availableLetters.contains(letter),
+                        selected:
+                            widget.scrubLetter == letter ||
+                            (widget.scrubLetter == null &&
+                                widget.selectedLetter == letter),
+                        fontSize: fontSize,
+                        activeColor: accent,
+                        normalColor: secondary,
+                        disabledColor: disabled,
+                        onTap: widget.availableLetters.contains(letter)
+                            ? () => widget.onSelect(letter)
+                            : null,
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _IndexSlot extends StatelessWidget {
+  const _IndexSlot({
+    required this.height,
+    required this.label,
+    required this.semanticsLabel,
+    required this.enabled,
+    required this.selected,
+    required this.fontSize,
+    required this.activeColor,
+    required this.normalColor,
+    required this.disabledColor,
+    required this.onTap,
+  });
+
+  final double height;
+  final String label;
+  final String semanticsLabel;
+  final bool enabled;
+  final bool selected;
+  final double fontSize;
+  final Color activeColor;
+  final Color normalColor;
+  final Color disabledColor;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = !enabled
+        ? disabledColor
+        : (selected ? activeColor : normalColor);
+    final text = Center(
+      child: Text(
+        label,
+        style: TextStyle(
+          fontSize: fontSize,
+          height: 1.0,
+          color: color,
+          fontWeight: selected ? FontWeight.bold : FontWeight.w600,
+        ),
+      ),
+    );
+
+    if (!enabled) {
+      return SizedBox(height: height, child: ExcludeSemantics(child: text));
+    }
+
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: semanticsLabel,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: SizedBox(height: height, child: ExcludeSemantics(child: text)),
+      ),
+    );
   }
 }
 
@@ -253,6 +689,7 @@ class WordCatalogDetailPage extends ConsumerWidget {
             ),
           );
           ref.invalidate(_wordLearningStateProvider(word.id));
+          ref.read(studyDataRevisionProvider.notifier).bump();
         },
       ),
       const FixtureHeading('单词来源'),

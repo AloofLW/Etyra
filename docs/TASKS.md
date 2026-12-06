@@ -64,7 +64,15 @@
 | `FE-07` | 对话 02（前端） | `feat/frontend-ia-cleanup`（已合入并清理隐藏 worktree） | 遵循 ADR-023、ADR-031 | 已完成并集成（`0839d22` 已合入，175/175 全量通过，Drift 警告 0；四 Tab 单一职责与设置署名页落地） |
 | `FE-08` | 对话 02（前端） | `feat/frontend-list-polish`（已合入并清理隐藏 worktree） | 遵循 ADR-023、ADR-031 | 已完成并集成（`ffba9d3` 已合入，183/183 全量通过，Drift 警告 0；列表去重标题、中文主释义、整卡可点击） |
 | `BE-04` | 对话 03（后端） | `feat/backend-word-sort-fsrs-eval`（已合入并清理隐藏 worktree） | 遵循 ADR-004、ADR-030 | 已完成并集成（`9b47f0e` 已合入，183/183 全量通过，Drift 警告 0；单词 A–Z 稳定分页排序 + `backend/ET09A_FSRS_EVALUATION.md` 选型报告交付） |
-| `PM-01` | 对话 01（项目管理） | `feat/app-composition`（主工作树） | v0.1 全部打磨与 183 项测试达标；ET-09A 选型报告已交付待拍板 | 进行中（待用户确认：v0.1 封板合入 `main`/真机验收，或按推荐方案冻结 v0.2 `ET-09B` 启动记忆模型开发） |
+| `BE-05` | 对话 03（后端） | `feat/backend-et09b-fsrs-core`（已合入并清理隐藏 worktree） | 遵循 ADR-030/032 与 `docs/CONTRACTS_V0_2.md` | 已完成并集成（`087f17f` 已合入并完成 12 个 v0.2 provider 装配，207/207 全量通过，Drift 警告 0；v1→v2 迁移待真机覆盖升级实测） |
+| `FE-09` | 对话 02（前端） | `feat/frontend-et09c-review-ui`（已合入并清理隐藏 worktree） | 依赖 `BE-05` 与对话 01 装配的 12 个 v0.2 provider | 已完成并集成（`2791759` 已合入，212/212 全量通过，Drift 警告 0；v0.2 FSRS-6 极简记忆闭环与设置偏好全线贯通，待模拟器/真机验收） |
+| `BE-06` | 对话 03（后端） | `feat/backend-word-alpha-index`（已合入并清理隐藏 worktree） | 遵循 `docs/CONTRACTS_V0_2.md` 第 6 节 | 已完成并集成（`dda6aec` 已合入并完成 `wordIndexRepositoryProvider` / `listWordsByInitialProvider` / `listWordInitialLettersProvider` 装配，226/226 全量通过，Drift 警告 0） |
+| `FE-10` | 对话 02（前端） | `feat/frontend-word-alpha-bar`（已合入并清理隐藏 worktree） | 依赖 `BE-06` 与对话 01 装配的新 provider | 已完成并集成（`4ce17a4` 已合入，228/228 全量通过，Drift 警告 0；单词 Tab 右侧原生 A–Z 字母索引条、滑动快选、触感反馈与大字号/VoiceOver 适配落地） |
+| `BE-07` | 对话 03（后端） | `feat/backend-et09d-backup`（已合入并清理隐藏 worktree） | 遵循 `docs/CONTRACTS_V0_2.md` 第 7 节与 ADR-033 | 已完成并集成（`cb2c0fe` 已合入并完成备份 provider 与原生 iOS Files 桥接装配，241/241 全量通过，Drift 警告 0） |
+| `FE-11` | 对话 02（前端） | `feat/frontend-et09d-backup-ui`（已合入并清理隐藏 worktree） | 遵循 ADR-022/023/033 | 已完成并集成（`133d93e` 已合入，241/241 全量通过，Drift 警告 0） |
+| `FE-12` | 对话 02（前端） | `feat/frontend-et09d-backup-wiring`（已合入并清理隐藏 worktree） | 依赖 `BE-07`、对话 01 装配的备份 provider 与 `backupFileGatewayProvider` | 已完成并集成（`991ff79` 已合入，246/246 全量通过，Drift 警告 0；ET-09D-1 离线导出/预检/只合并恢复全链路在设置页贯通，模拟器人工体验通过） |
+| `FE-13` | 对话 02（前端） | `feat/frontend-cross-tab-refresh`（已合入并清理隐藏 worktree） | 依赖对话 01 在 `providers.dart` 新增的 `studyDataRevisionProvider` | 已完成并集成（`287bd18` 已合入，248/248 全量通过，Drift 警告 0；Tab 0 ↔ Tab 1/2/3 学习与备份变更即时同步） |
+| `PM-01` | 对话 01（项目管理） | `feat/app-composition` / `main`（主工作树） | `BE-05..07` + `FE-09..13` + 原生 iOS Files 桥接全部合入并通过 248/248 全量测试与模拟器验证 | v0.2 核心基线已封版合入 `main`（含 FSRS-6 记忆模型、单词右侧 A–Z 字母索引、离线 JSON 备份与只合并恢复、跨 Tab 实时刷新；后续按需推进 `ET-09D-2` `fsrs-rs` 或 `ET-10D` 词库扩充） |
 
 ---
 

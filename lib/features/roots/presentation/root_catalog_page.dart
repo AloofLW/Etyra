@@ -225,22 +225,26 @@ class RootCatalogDetailPage extends ConsumerWidget {
             ),
           );
           ref.invalidate(_rootLearningStateProvider(root.id));
+          ref.read(studyDataRevisionProvider.notifier).bump();
         },
       ),
       if (detail.words.isNotEmpty)
         FixtureAction(
           label: '学习关联单词',
-          onPressed: () => Navigator.of(context).push<bool>(
-            FixturePageRoute<bool>(
-              context: context,
-              builder: (_) => StudySessionPage(
-                mode: StudyMode.words,
-                contentIds: [for (final word in detail.words) word.id],
-                title: '单词学习',
-                contextLabel: '${root.displayForm} 关联单词',
+          onPressed: () async {
+            await Navigator.of(context).push<bool>(
+              FixturePageRoute<bool>(
+                context: context,
+                builder: (_) => StudySessionPage(
+                  mode: StudyMode.words,
+                  contentIds: [for (final word in detail.words) word.id],
+                  title: '单词学习',
+                  contextLabel: '${root.displayForm} 关联单词',
+                ),
               ),
-            ),
-          ),
+            );
+            ref.read(studyDataRevisionProvider.notifier).bump();
+          },
         ),
       const FixtureHeading('来源'),
       if (root.sources.isEmpty)
