@@ -167,6 +167,15 @@
 - **模型与数据策略**：v0.2 锁定 **FSRS-6（21 权重）**；保留 v1 `study_logs` 审计不变，v0.2 FSRS 复习统一写入只追加不可变 `review_logs`；本地优化生成更优参数后默认仅作用于后续新复习（不改写历史 `review_logs`，允许后续提供可选的只读重算未来 `due_at` 入口）。
 - **契约与迁移授权**：冻结 `docs/CONTRACTS_V0_2.md`，正式授权对话 03 在 `ET-09B` 中执行 Drift schema `v1 → v2` 增量迁移与 `dart run build_runner build` 代码生成（须通过全量 v1→v2 迁移、回滚与 183+ 全仓回归测试）。
 
+## ADR-033：v0.2 离线学习进度备份格式与只合并恢复规则（ET-09D-1）
+
+状态：接受（2026-12-06）。依据 ADR-022 与 `backend/FSRS_SPEC.md` 冻结学习进度备份与恢复规则（详见 `docs/CONTRACTS_V0_2.md` 第 7 节）：
+
+- **容器与校验**：采用独立版本化 JSON 格式 `etyra-study-backup`（`formatVersion: 1`，`schemaVersion: 2`），以已锁定的 Dart 官方包 `crypto: ^3.0.8`（原为传递依赖，现提升为直接依赖，BSD-3-Clause）计算规范载荷 SHA-256 校验值；仅作完整性校验，不宣称加密。
+- **严格数据隔离**：仅导出 7 张用户学习/记忆/偏好表及词库包 `(packageId, version)` 轻量依赖元数据，严禁包含任何词库正文、缓存或日志；导入时即便本机缺少对应词条仍保留用户进度并诚实统计 `missingContentCount`。
+- **只合并与 Fail-Closed**：先只读预检预览差异再单事务原子合并，重复导入 100% 幂等；同 ID 不同载荷的不可变记录或不可归并分叉返回 `Conflict` 整体拒绝；遇到未知 FSRS 引擎/版本/状态返回 `Unsupported` 不静默重算。
+- **ET-09D-2（`fsrs-rs` 离线参数微调）前置说明**：经核查本机当前未安装 Rust 工具链（`rustc`/`cargo`），`ET-09D-1`（备份恢复）先行零阻塞落地，`ET-09D-2` 待用户确认是否在本机安装 Rust + iOS targets 后启动。
+
 ## 待决问题
 
 - 初始词库具体采用的数据集/页面版本、逐条审核清单及词源复核人。

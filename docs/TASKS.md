@@ -68,7 +68,9 @@
 | `FE-09` | 对话 02（前端） | `feat/frontend-et09c-review-ui`（已合入并清理隐藏 worktree） | 依赖 `BE-05` 与对话 01 装配的 12 个 v0.2 provider | 已完成并集成（`2791759` 已合入，212/212 全量通过，Drift 警告 0；v0.2 FSRS-6 极简记忆闭环与设置偏好全线贯通，待模拟器/真机验收） |
 | `BE-06` | 对话 03（后端） | `feat/backend-word-alpha-index`（已合入并清理隐藏 worktree） | 遵循 `docs/CONTRACTS_V0_2.md` 第 6 节 | 已完成并集成（`dda6aec` 已合入并完成 `wordIndexRepositoryProvider` / `listWordsByInitialProvider` / `listWordInitialLettersProvider` 装配，226/226 全量通过，Drift 警告 0） |
 | `FE-10` | 对话 02（前端） | `feat/frontend-word-alpha-bar`（已合入并清理隐藏 worktree） | 依赖 `BE-06` 与对话 01 装配的新 provider | 已完成并集成（`4ce17a4` 已合入，228/228 全量通过，Drift 警告 0；单词 Tab 右侧原生 A–Z 字母索引条、滑动快选、触感反馈与大字号/VoiceOver 适配落地） |
-| `PM-01` | 对话 01（项目管理） | `feat/app-composition`（主工作树） | v0.2 FSRS-6 核心闭环 + 单词 A–Z 索引条均已合入并通过 228/228 门禁测试 | 进行中（待用户选择：开模拟器/装真机体验新版，或推进 ET-09D 离线学习进度导出/合并恢复与 `fsrs-rs` 离线参数微调） |
+| `BE-07` | 对话 03（后端） | `feat/backend-et09d-backup`（`/Users/lovmus/Developer/.etyra-worktrees/be-et09d-backup`） | 遵循 `docs/CONTRACTS_V0_2.md` 第 7 节与 ADR-033；已提升 `crypto: ^3.0.8`；不改 schema、`pubspec.*` 或 `lib/app/**` | 待用户手动转发任务消息（实现 ET-09D-1 离线学习进度导出、只读预检与单事务只合并恢复引擎及全覆盖单测） |
+| `FE-11` | 对话 02（前端） | `feat/frontend-et09d-backup-ui`（`/Users/lovmus/Developer/.etyra-worktrees/fe-et09d-backup-ui`） | 与 `BE-07` 解耦并行；遵循 ADR-022/023/033；不改 `lib/app/**` 或引入新依赖 | 待用户手动转发任务消息（在设置页预制「数据备份与恢复」纯展示交互流：导出说明、导入预检差异确认页、冲突/未知版本/完成摘要组件与 Widget 测试） |
+| `PM-01` | 对话 01（项目管理） | `feat/app-composition`（主工作树） | 已冻结 ADR-033 备份契约并提升 `crypto: ^3.0.8`；本机未装 Rust，ET-09D-2（`fsrs-rs`）待用户确认是否安装 Rust 工具链 | 进行中（已生成 `BE-07` 与 `FE-11` 并行转发消息） |
 
 ---
 

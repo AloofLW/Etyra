@@ -194,3 +194,117 @@ WordRepository.listWordInitialLetters() -> Result<List<String>>
 
 - `startsWith` 参与 cursor keyset 校验（不同 `startsWith` 的 cursor 互拒），与 `query` 可单独或联合使用。
 - Application 层同步暴露 `ListWords(..., startsWith: ...)` 与 `ListWordInitialLetters` 用例。
+
+---
+
+## 7. 离线学习进度备份与幂等合并恢复契约（ET-09D-1，ADR-033）
+
+遵循 ADR-022 与 `backend/FSRS_SPEC.md`，学习进度备份与词库内容包彻底隔离，全程离线，不携带任何词库正文。
+
+### 7.1 备份文件格式（`etyra-study-backup` v1 JSON）
+
+```text
+{
+  "format": "etyra-study-backup",
+  "formatVersion": 1,
+  "schemaVersion": 2,
+  "appVersion": "0.2.0",
+  "exportedAtUtc": "2026-12-06T05:00:00.000Z",
+  "checksumAlgorithm": "sha256",
+  "payloadSha256": "<lowercase 64-hex SHA-256 of canonical JSON of payload>",
+  "contentPackageRefs": [
+    { "packageId": "etyra-v0.1-pilot-batch1", "version": 1 }
+  ],
+  "payload": {
+    "learningStates": [ ... ],
+    "studySessions": [ ... ],
+    "studySessionItems": [ ... ],
+    "studyLogs": [ ... ],
+    "reviewLogs": [ ... ],
+    "fsrsParameterProfiles": [ ... ],
+    "studyPreferences": [ ... ]
+  }
+}
+```
+
+- **包含边界**：仅含上述 7 张用户学习/记忆/偏好表，以及已安装词库包的 `(packageId, version)` 轻量依赖元数据。
+- **严禁包含**：`roots`、`affixes`、`words`、`word_components`、`examples`、`seed_imports.payload_json`、音频缓存与诊断日志。
+- **不加密说明**：v0.2 备份采用明文 JSON + SHA-256 完整性校验；SHA-256 仅防损坏/篡改，**不得向用户宣称已加密**。
+
+### 7.2 领域模型与用例接口（纯 Dart，不依赖文件系统或 UI）
+
+```text
+StudyBackupCounts {
+  int learningStates
+  int studySessions
+  int studySessionItems
+  int studyLogs
+  int reviewLogs
+  int fsrsParameterProfiles
+  int studyPreferences
+}
+
+StudyBackupIssue {
+  String path   // 如 '$.payloadSha256' 或 '$.payload.reviewLogs[2]'
+  String code   // 稳定错误码，不含用户隐私或词库正文
+}
+
+StudyBackupMergePreview {
+  int newLearningStates
+  int updatedLearningStates
+  int newReviewLogs
+  int newStudySessions
+  int newStudySessionItems
+  int newStudyLogs
+  int newProfiles
+  int updatedPreferences
+  int skippedIdentical
+  int conflictCount
+  int missingContentCount    // 备份引用的 contentId 在本机词库中尚未安装的数量（仍会保留进度）
+  int unknownSchedulerCount  // 含未知 scheduler_engine / scheduler_version / fsrs_state 的记录数
+}
+
+StudyBackupExportResult {
+  String json
+  String payloadSha256
+  DateTime exportedAtUtc
+  StudyBackupCounts counts
+}
+
+StudyBackupInspection {
+  bool isValid
+  String? payloadSha256
+  DateTime? exportedAtUtc
+  StudyBackupCounts incomingCounts
+  StudyBackupMergePreview preview
+  List<StudyBackupIssue> issues
+}
+
+StudyBackupImportReceipt {
+  String payloadSha256
+  DateTime importedAtUtc
+  StudyBackupMergePreview applied
+  bool alreadyApplied  // 全部记录均为 skippedIdentical（无新写入）时为 true
+}
+
+abstract interface class StudyBackupRepository {
+  Future<Result<StudyBackupExportResult>> exportBackup();
+  Future<Result<StudyBackupInspection>> inspectBackup(String json);
+  Future<Result<StudyBackupImportReceipt>> importBackup(String json);
+}
+```
+
+Application 层对应提供：`ExportStudyBackup`、`InspectStudyBackup`、`ImportStudyBackup`。
+
+### 7.3 只合并恢复与 Fail-Closed 规则（必测）
+1. **预检零写入**：`inspectBackup(json)` 只读计算校验值与合并差异摘要，绝不写库。
+2. **格式与完整性门禁**：非法 JSON、未知 `format` / 不支持 `formatVersion` / 不支持 `schemaVersion`、`payloadSha256` 校验失败或未知顶层/记录字段一律拒绝（返回 `Validation` 或 `Unsupported`），零写入。
+3. **不可变记录幂等与冲突保护**（`review_logs`、`study_logs`、`study_sessions`、`study_session_items`、`fsrs_parameter_profiles`）：
+   - 主键不存在 → 新增；
+   - 主键存在且载荷完全一致 → 跳过（`skippedIdentical`）；
+   - 主键存在但载荷不一致 → 记为冲突（`conflictCount > 0`），`importBackup` 返回 `Conflict` 并整体拒绝，绝不静默覆写。
+4. **可变记录只合并规则**：
+   - `learning_states`（主键 `(content_type, content_id)`）：新增直接写入；完全一致跳过；若一方严格更新（例如更高 `reps` / `study_count` 或更晚 `last_studied_at` 且不回退已掌握/已学习状态、调度版本兼容）则合入较新状态；若本机与备份状态分叉不可自动归并则返回 `Conflict`；若包含未知 `scheduler_engine` / `scheduler_version` / `fsrs_state` 则返回 `Unsupported`（fail-closed，不静默重算或覆盖）。
+   - `study_preferences`（白名单 key）：仅接受白名单 key，完全一致跳过，较新 `updated_at` 覆盖旧值。
+5. **缺失词库内容容错**：备份中引用了本机尚未安装的 `content_id` 时，仍完整保留学习进度与复习记录，绝不丢弃，并在 `missingContentCount` 中诚实统计提示。
+6. **单事务原子性与重复导入幂等**：`importBackup` 在单个 SQLite 事务内完成全部写入；任何中途故障完整回滚至导入前状态；重复导入同一备份文件不重复计数、不产生重复日志（返回 `alreadyApplied: true`）。
