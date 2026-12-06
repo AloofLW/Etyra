@@ -1,6 +1,74 @@
 import 'package:flutter/cupertino.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../app/composition/providers.dart';
+import '../../backup/domain/study_backup_models.dart';
 import '../../roots/presentation/widgets/fixture_widgets.dart';
+import '../../shared/domain/result.dart';
+
+/// Maps machine error / gateway codes to user-friendly Chinese messages without
+/// leaking internal exceptions, file paths, or user data.
+String backupErrorMessage(String? code) => switch (code) {
+  'backup.file_too_large' => '备份文件过大，无法安全读取。',
+  'backup.file_picker_unavailable' => '当前环境暂不支持系统文件选择器。',
+  'backup.file_export_failed' => '导出文件写入失败，请重试。',
+  'backup.file_read_failed' => '无法读取所选备份文件，请确认文件权限与格式。',
+  'backup.malformed_json' || 'backup.invalid_type' => '备份文件不是有效的 JSON 格式。',
+  'backup.checksum_mismatch' => '备份文件 SHA-256 校验未通过，文件可能已损坏或被修改。',
+  'backup.unsupported_format' => '不支持该备份文件格式。',
+  'backup.unsupported_format_version' => '不支持该备份格式版本，请升级应用后再试。',
+  'backup.unsupported_schema_version' => '不支持该备份数据结构版本，无法安全合并。',
+  'backup.unsupported_checksum' => '不支持该备份的校验算法。',
+  'backup.unsupported_scheduler' => '包含当前版本不支持的 FSRS 调度版本或状态。',
+  'backup.record_conflict' ||
+  'backup.learning_state_conflict' => '发现同 ID 记录内容冲突，为防止覆盖本机记录已阻止恢复。',
+  'backup.unknown_field' => '备份包含当前版本无法识别的字段。',
+  'backup.duplicate_record' => '备份文件内部存在重复主键记录。',
+  'backup.dangling_session_ref' ||
+  'backup.dangling_session_item_ref' => '备份中的学习会话引用不完整。',
+  'backup.invalid_manifest' ||
+  'backup.invalid_timestamp' ||
+  'backup.invalid_enum' ||
+  'backup.invalid_field' ||
+  'backup.invalid_preference' ||
+  'backup.invalid' => '备份文件内容校验未通过，请确认文件完整。',
+  'backup.export_failed' => '导出学习进度失败，请重试。',
+  'backup.inspect_failed' => '预检备份文件失败，请重试。',
+  'backup.import_failed' => '合并恢复未完成，本机记录未被修改，请重试。',
+  _ => '操作暂时无法完成，本机学习记录未被修改。',
+};
+
+/// Maps domain `StudyBackupMergePreview` to presentation summary.
+StudyBackupPreviewSummary backupPreviewSummaryFromDomain(
+  StudyBackupMergePreview preview,
+) => StudyBackupPreviewSummary(
+  newLearningStates: preview.newLearningStates,
+  updatedLearningStates: preview.updatedLearningStates,
+  newReviewLogs: preview.newReviewLogs,
+  newStudySessions: preview.newStudySessions,
+  newStudySessionItems: preview.newStudySessionItems,
+  newStudyLogs: preview.newStudyLogs,
+  newProfiles: preview.newProfiles,
+  updatedPreferences: preview.updatedPreferences,
+  skippedIdentical: preview.skippedIdentical,
+  conflictCount: preview.conflictCount,
+  missingContentCount: preview.missingContentCount,
+  unknownSchedulerCount: preview.unknownSchedulerCount,
+);
+
+/// Maps domain `StudyBackupInspection` to presentation inspection snapshot.
+StudyBackupInspectionView backupInspectionFromDomain(
+  StudyBackupInspection inspection,
+) => StudyBackupInspectionView(
+  isValid: inspection.isValid,
+  payloadSha256: inspection.payloadSha256,
+  exportedAtUtc: inspection.exportedAtUtc,
+  preview: backupPreviewSummaryFromDomain(inspection.preview),
+  issues: [
+    for (final issue in inspection.issues)
+      StudyBackupIssueView(path: issue.path, code: issue.code),
+  ],
+);
 
 /// Read-only UI issue item mapped from `StudyBackupIssue`.
 final class StudyBackupIssueView {
@@ -258,7 +326,7 @@ class StudyBackupInspectionPanel extends StatelessWidget {
                   ),
                 for (final issue in inspection.issues.take(5))
                   Text(
-                    '${issue.path} (${issue.code})',
+                    '${backupErrorMessage(issue.code)}（${issue.path}）',
                     style: TextStyle(color: secondary),
                   ),
               ],
@@ -278,6 +346,98 @@ class StudyBackupInspectionPanel extends StatelessWidget {
       ],
     );
   }
+}
+
+/// Interactive Cupertino pre-import confirmation page backed by
+/// `importStudyBackupProvider`.
+class StudyBackupInspectionPage extends ConsumerStatefulWidget {
+  const StudyBackupInspectionPage({
+    super.key,
+    required this.rawJson,
+    required this.inspection,
+  });
+
+  final String rawJson;
+  final StudyBackupInspection inspection;
+
+  @override
+  ConsumerState<StudyBackupInspectionPage> createState() =>
+      _StudyBackupInspectionPageState();
+}
+
+class _StudyBackupInspectionPageState
+    extends ConsumerState<StudyBackupInspectionPage> {
+  bool _busy = false;
+  String? _importError;
+
+  Future<void> _confirmImport() async {
+    if (_busy || !widget.inspection.isValid) return;
+    setState(() {
+      _busy = true;
+      _importError = null;
+    });
+
+    try {
+      final result = await ref.read(importStudyBackupProvider)(widget.rawJson);
+      if (!mounted) return;
+      switch (result) {
+        case Success<StudyBackupImportReceipt>(:final value):
+          Navigator.of(context).pop(value);
+        case Failure<StudyBackupImportReceipt>(:final error):
+          setState(() {
+            _busy = false;
+            _importError = backupErrorMessage(error.messageKey);
+          });
+      }
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _busy = false;
+        _importError = backupErrorMessage('backup.import_failed');
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => FixtureScaffold(
+    title: '备份预检',
+    leading: Semantics(
+      button: true,
+      label: '返回',
+      child: CupertinoButton(
+        padding: EdgeInsets.zero,
+        onPressed: _busy ? null : () => Navigator.of(context).pop(null),
+        child: ExcludeSemantics(
+          child: Text(
+            '返回',
+            style: TextStyle(color: FixtureTokens.accent(context)),
+          ),
+        ),
+      ),
+    ),
+    children: [
+      if (_importError != null)
+        Semantics(
+          liveRegion: true,
+          child: FixturePanel(
+            children: [
+              Text(
+                _importError!,
+                style: TextStyle(
+                  color: CupertinoColors.systemRed.resolveFrom(context),
+                ),
+              ),
+            ],
+          ),
+        ),
+      StudyBackupInspectionPanel(
+        inspection: backupInspectionFromDomain(widget.inspection),
+        busy: _busy,
+        onConfirmImport: _confirmImport,
+        onCancel: () => Navigator.of(context).pop(null),
+      ),
+    ],
+  );
 }
 
 /// Completion receipt or error feedback card for export and import operations.
@@ -327,6 +487,10 @@ class StudyBackupResultCard extends StatelessWidget {
             '已导出学习状态 ${result.exportedLearningStates} 项 · 复习记录 ${result.exportedReviewLogs} 条。',
             style: const TextStyle(fontWeight: FixtureTypography.bodyWeight),
           ),
+          Text(
+            '文件采用明文 JSON + SHA-256 校验，请妥善保存。',
+            style: TextStyle(color: secondary),
+          ),
           if (result.payloadSha256 != null)
             Text(
               'SHA-256：${_shortChecksum(result.payloadSha256!)}',
@@ -354,7 +518,7 @@ class StudyBackupResultCard extends StatelessWidget {
           )
         else
           Text(
-            '已核对跳过 ${applied.skippedIdentical} 项，本机记录保持不变。',
+            '该备份此前已合入，本次无重复写入（已核对跳过 ${applied.skippedIdentical} 项）。',
             style: TextStyle(color: secondary),
           ),
         if (applied.missingContentCount > 0)

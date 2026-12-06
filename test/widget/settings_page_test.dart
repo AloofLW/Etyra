@@ -179,11 +179,12 @@ void main() {
     expect(find.textContaining('internal.settings.err'), findsNothing);
 
     await tester.scrollUntilVisible(find.text('重试'), 200);
-    await tester.drag(find.byType(ListView), const Offset(0, -150));
+    await tester.ensureVisible(find.text('重试'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('重试'));
     await tester.pumpAndSettle();
 
+    await tester.ensureVisible(find.text('已导入 1 个词根 · 2 个单词'));
     expect(find.text('已导入 1 个词根 · 2 个单词'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });

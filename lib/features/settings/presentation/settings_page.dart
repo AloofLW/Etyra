@@ -1,11 +1,14 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../app/composition/backup_file_gateway.dart';
 import '../../../app/composition/providers.dart';
+import '../../backup/domain/study_backup_models.dart';
 import '../../review/domain/review_models.dart';
 import '../../roots/presentation/widgets/fixture_widgets.dart';
 import '../../shared/domain/catalog_overview.dart';
 import '../../shared/domain/result.dart';
+import 'study_backup_views.dart';
 
 /// Honest v0.2 settings, memory model preferences, FSRS status, and
 /// open-license attribution page.
@@ -29,6 +32,10 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
   StudyPreferences _preferences = StudyPreferences.defaults;
   FsrsParameters? _activeProfile;
   int? _validReviewCount;
+
+  bool _backupBusy = false;
+  String? _backupNotice;
+  StudyBackupResultView? _backupResult;
 
   @override
   void initState() {
@@ -144,6 +151,149 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
       }
     }
     return best;
+  }
+
+  String _suggestedBackupFileName() {
+    final now = DateTime.now();
+    final y = now.year.toString().padLeft(4, '0');
+    final m = now.month.toString().padLeft(2, '0');
+    final d = now.day.toString().padLeft(2, '0');
+    return 'etyra-study-backup-$y$m$d.json';
+  }
+
+  Future<void> _handleExportBackup() async {
+    if (_backupBusy) return;
+    setState(() {
+      _backupBusy = true;
+      _backupNotice = null;
+      _backupResult = null;
+    });
+
+    try {
+      final exportResult = await ref.read(exportStudyBackupProvider)();
+      if (!mounted) return;
+      switch (exportResult) {
+        case Failure<StudyBackupExportResult>(:final error):
+          setState(() {
+            _backupBusy = false;
+            _backupResult = StudyBackupResultView.failure(
+              isExport: true,
+              errorMessage: backupErrorMessage(error.messageKey),
+            );
+          });
+        case Success<StudyBackupExportResult>(:final value):
+          final gatewayOutcome = await ref
+              .read(backupFileGatewayProvider)
+              .exportJsonFile(
+                suggestedFileName: _suggestedBackupFileName(),
+                content: value.json,
+              );
+          if (!mounted) return;
+          setState(() {
+            _backupBusy = false;
+            switch (gatewayOutcome.status) {
+              case BackupFileStatus.completed:
+                _backupResult = StudyBackupResultView.exportSuccess(
+                  payloadSha256: value.payloadSha256,
+                  exportedLearningStates: value.counts.learningStates,
+                  exportedReviewLogs: value.counts.reviewLogs,
+                );
+              case BackupFileStatus.cancelled:
+                _backupNotice = '已取消导出。';
+              case BackupFileStatus.failed:
+                _backupResult = StudyBackupResultView.failure(
+                  isExport: true,
+                  errorMessage: backupErrorMessage(gatewayOutcome.errorCode),
+                );
+            }
+          });
+      }
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _backupBusy = false;
+        _backupResult = StudyBackupResultView.failure(
+          isExport: true,
+          errorMessage: backupErrorMessage('backup.export_failed'),
+        );
+      });
+    }
+  }
+
+  Future<void> _handlePickImportBackup() async {
+    if (_backupBusy) return;
+    setState(() {
+      _backupBusy = true;
+      _backupNotice = null;
+      _backupResult = null;
+    });
+
+    try {
+      final pickOutcome = await ref
+          .read(backupFileGatewayProvider)
+          .pickJsonFile();
+      if (!mounted) return;
+      switch (pickOutcome.status) {
+        case BackupFileStatus.cancelled:
+          setState(() => _backupBusy = false);
+          return;
+        case BackupFileStatus.failed:
+          setState(() {
+            _backupBusy = false;
+            _backupResult = StudyBackupResultView.failure(
+              isExport: false,
+              errorMessage: backupErrorMessage(pickOutcome.errorCode),
+            );
+          });
+          return;
+        case BackupFileStatus.completed:
+          final rawJson = pickOutcome.content ?? '';
+          final inspectResult = await ref.read(inspectStudyBackupProvider)(
+            rawJson,
+          );
+          if (!mounted) return;
+          switch (inspectResult) {
+            case Failure<StudyBackupInspection>(:final error):
+              setState(() {
+                _backupBusy = false;
+                _backupResult = StudyBackupResultView.failure(
+                  isExport: false,
+                  errorMessage: backupErrorMessage(error.messageKey),
+                );
+              });
+            case Success<StudyBackupInspection>(:final value):
+              setState(() => _backupBusy = false);
+              final receipt = await Navigator.of(context)
+                  .push<StudyBackupImportReceipt?>(
+                    FixturePageRoute<StudyBackupImportReceipt?>(
+                      context: context,
+                      builder: (_) => StudyBackupInspectionPage(
+                        rawJson: rawJson,
+                        inspection: value,
+                      ),
+                    ),
+                  );
+              if (!mounted || receipt == null) return;
+              setState(() {
+                _backupResult = StudyBackupResultView.importSuccess(
+                  payloadSha256: receipt.payloadSha256,
+                  applied: backupPreviewSummaryFromDomain(receipt.applied),
+                  alreadyApplied: receipt.alreadyApplied,
+                );
+              });
+              await _loadAll();
+          }
+      }
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _backupBusy = false;
+        _backupResult = StudyBackupResultView.failure(
+          isExport: false,
+          errorMessage: backupErrorMessage('backup.inspect_failed'),
+        );
+      });
+    }
   }
 
   @override
@@ -384,6 +534,34 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
             ),
           ],
         ),
+        StudyBackupIntroCard(
+          busy: _backupBusy,
+          onExport: _handleExportBackup,
+          onPickImportFile: _handlePickImportBackup,
+        ),
+        if (_backupNotice != null)
+          Semantics(
+            liveRegion: true,
+            child: FixturePanel(
+              children: [
+                Text(_backupNotice!, style: TextStyle(color: secondary)),
+              ],
+            ),
+          ),
+        if (_backupResult != null)
+          StudyBackupResultCard(
+            result: _backupResult!,
+            onDone: () => setState(() => _backupResult = null),
+            onRetry: _backupResult!.isSuccess
+                ? null
+                : () {
+                    if (_backupResult!.isExport) {
+                      _handleExportBackup();
+                    } else {
+                      _handlePickImportBackup();
+                    }
+                  },
+          ),
         const FixtureHeading('开放许可与来源署名'),
         FixturePanel(
           children: [
