@@ -70,8 +70,8 @@
 | `FE-10` | 对话 02（前端） | `feat/frontend-word-alpha-bar`（已合入并清理隐藏 worktree） | 依赖 `BE-06` 与对话 01 装配的新 provider | 已完成并集成（`4ce17a4` 已合入，228/228 全量通过，Drift 警告 0；单词 Tab 右侧原生 A–Z 字母索引条、滑动快选、触感反馈与大字号/VoiceOver 适配落地） |
 | `BE-07` | 对话 03（后端） | `feat/backend-et09d-backup`（已合入并清理隐藏 worktree） | 遵循 `docs/CONTRACTS_V0_2.md` 第 7 节与 ADR-033 | 已完成并集成（`cb2c0fe` 已合入并完成备份 provider 与原生 iOS Files 桥接装配，241/241 全量通过，Drift 警告 0） |
 | `FE-11` | 对话 02（前端） | `feat/frontend-et09d-backup-ui`（已合入并清理隐藏 worktree） | 遵循 ADR-022/023/033 | 已完成并集成（`133d93e` 已合入，241/241 全量通过，Drift 警告 0） |
-| `FE-12` | 对话 02（前端） | `feat/frontend-et09d-backup-wiring`（`/Users/lovmus/Developer/.etyra-worktrees/fe-et09d-backup-wiring`） | 依赖 `BE-07`、对话 01 装配的备份 provider 与 `backupFileGatewayProvider`（均已就绪）；不改 `lib/app/**` 或后端 | 待用户手动转发任务消息（在 `SettingsPage` 接入完整离线导出、预检确认、单事务合并恢复与 iOS Files 交互闭环及端到端 Widget 测试） |
-| `PM-01` | 对话 01（项目管理） | `feat/app-composition`（主工作树） | `BE-07` + `FE-11` + 原生 iOS `UIDocumentPickerViewController` 桥接已完成验证；已生成 `FE-12` 转发消息 | 进行中（待 `FE-12` 合入后 ET-09D-1 全线贯通；ET-09D-2 `fsrs-rs` 待用户确认是否安装 Rust 工具链） |
+| `FE-12` | 对话 02（前端） | `feat/frontend-et09d-backup-wiring`（已合入并清理隐藏 worktree） | 依赖 `BE-07`、对话 01 装配的备份 provider 与 `backupFileGatewayProvider` | 已完成并集成（`991ff79` 已合入，246/246 全量通过，Drift 警告 0；ET-09D-1 离线导出/预检/只合并恢复全链路在设置页贯通，待模拟器/真机原生 Files 联调验收） |
+| `PM-01` | 对话 01（项目管理） | `feat/app-composition`（主工作树） | `BE-07` + `FE-11` + `FE-12` + 原生 iOS `UIDocumentPickerViewController` 桥接均已合入并通过 246/246 全量测试 | 进行中（ET-09D-1 离线备份与合并恢复代码全线贯通，待模拟器/真机体验验收；ET-09D-2 `fsrs-rs` 待用户确认是否安装 Rust 工具链） |
 
 ---
 
