@@ -689,6 +689,7 @@ class WordCatalogDetailPage extends ConsumerWidget {
             ),
           );
           ref.invalidate(_wordLearningStateProvider(word.id));
+          ref.read(studyDataRevisionProvider.notifier).bump();
         },
       ),
       const FixtureHeading('单词来源'),
