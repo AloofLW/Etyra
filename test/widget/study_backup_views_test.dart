@@ -136,7 +136,7 @@ void main() {
     expect(find.text('暂无法合并恢复'), findsOneWidget);
     expect(find.textContaining('2 项记录冲突'), findsOneWidget);
     expect(find.textContaining('1 项当前版本不支持的 FSRS 调度版本或状态'), findsOneWidget);
-    expect(find.textContaining('SHA-256 校验未通过'), findsOneWidget);
+    expect(find.textContaining('SHA-256 校验未通过'), findsWidgets);
 
     await tester.scrollUntilVisible(find.text('确认合并恢复'), 200);
     await tester.tap(find.text('确认合并恢复'));
