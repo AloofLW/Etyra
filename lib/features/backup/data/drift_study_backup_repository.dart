@@ -31,10 +31,17 @@ final class DriftStudyBackupRepository implements StudyBackupRepository {
   static const checksumAlgorithm = 'sha256';
   static const maxReportedIssues = 200;
 
-  static const _supportedEngines = {DartFsrsEngineAdapter.engineNameValue};
+  static const _supportedSchedulerEngines = {
+    DartFsrsEngineAdapter.engineNameValue,
+  };
+  static const _supportedProfileEngines = {
+    DartFsrsEngineAdapter.engineNameValue,
+    'fsrs-rs',
+  };
   static const _supportedVersions = {
     DartFsrsEngineAdapter.algorithmVersionValue,
   };
+  static const _expectedFsrsWeightCount = 21;
   static final _sha256Pattern = RegExp(r'^[0-9a-f]{64}$');
   static final _tzPattern = RegExp(r'(Z|[+-]\d{2}:\d{2})$');
 
@@ -227,7 +234,8 @@ final class DriftStudyBackupRepository implements StudyBackupRepository {
             payloadSha256: parsed.payloadSha256!,
             importedAtUtc: importedAt,
             applied: plan.preview,
-            alreadyApplied: plan.preview.totalChanges == 0,
+            alreadyApplied:
+                plan.preview.totalChanges == 0 && !plan.needsActiveProfileSync,
           ),
         );
       });
@@ -351,7 +359,8 @@ final class DriftStudyBackupRepository implements StudyBackupRepository {
     final insertLearningStates = <Map<String, Object?>>[];
     final updateLearningStates = <Map<String, Object?>>[];
 
-    // 1. fsrs_parameter_profiles (immutable by id)
+    // 1. fsrs_parameter_profiles (immutable parameters by id; single active
+    //    profile invariant enforced deterministically across devices).
     for (var i = 0; i < payload.fsrsParameterProfiles.length; i++) {
       final incoming = payload.fsrsParameterProfiles[i];
       final id = incoming['id']! as String;
@@ -369,6 +378,28 @@ final class DriftStudyBackupRepository implements StudyBackupRepository {
         );
       }
     }
+
+    final localActiveProfiles = localProfiles.values
+        .where((p) => p['isActive'] == true)
+        .toList();
+    final localActive = localActiveProfiles.isEmpty
+        ? null
+        : localActiveProfiles.first;
+    Map<String, Object?>? incomingActive;
+    for (final p in payload.fsrsParameterProfiles) {
+      if (p['isActive'] == true) {
+        incomingActive = p;
+        break;
+      }
+    }
+    final desiredActiveProfileId = _resolveActiveProfileId(
+      localActive: localActive,
+      incomingActive: incomingActive,
+    );
+    final needsActiveProfileSync =
+        desiredActiveProfileId != null &&
+        (localActiveProfiles.length != 1 ||
+            localActiveProfiles.single['id'] != desiredActiveProfileId);
 
     // 2. study_preferences (allowlisted key, newer updated_at wins)
     for (final incoming in payload.studyPreferences) {
@@ -562,6 +593,8 @@ final class DriftStudyBackupRepository implements StudyBackupRepository {
       preview: preview,
       issues: issues,
       insertProfiles: insertProfiles,
+      desiredActiveProfileId: desiredActiveProfileId,
+      needsActiveProfileSync: needsActiveProfileSync,
       upsertPrefs: upsertPrefs,
       insertSessions: insertSessions,
       insertSessionItems: insertSessionItems,
@@ -574,7 +607,15 @@ final class DriftStudyBackupRepository implements StudyBackupRepository {
 
   Future<void> _applyMergePlan(_MergePlan plan) async {
     // Strict FK dependency order inside the enclosing single transaction.
+    if (plan.needsActiveProfileSync) {
+      await database.customStatement(
+        'UPDATE fsrs_parameter_profiles SET is_active = 0 WHERE is_active = 1',
+      );
+    }
     for (final p in plan.insertProfiles) {
+      final isActive = plan.desiredActiveProfileId == null
+          ? (p['isActive']! as bool)
+          : p['id'] == plan.desiredActiveProfileId;
       await database.customStatement(
         'INSERT INTO fsrs_parameter_profiles ('
         'id, engine_name, engine_version, params_version, weights_json, '
@@ -590,9 +631,16 @@ final class DriftStudyBackupRepository implements StudyBackupRepository {
           p['sampleCount'],
           p['evalMetricJson'],
           (p['isDefault']! as bool) ? 1 : 0,
-          (p['isActive']! as bool) ? 1 : 0,
+          isActive ? 1 : 0,
           p['createdAt'],
         ],
+      );
+    }
+    if (plan.needsActiveProfileSync && plan.desiredActiveProfileId != null) {
+      await database.customStatement(
+        'UPDATE fsrs_parameter_profiles SET is_active = 1 '
+        'WHERE id = ? AND is_active = 0',
+        [plan.desiredActiveProfileId],
       );
     }
 
@@ -1291,7 +1339,7 @@ final class DriftStudyBackupRepository implements StudyBackupRepository {
       if (rating != null && knownEnum(FsrsRating.values, rating) == null) {
         addIssue('$path.rating', 'backup.invalid_enum');
       }
-      if ((engine != null && !_supportedEngines.contains(engine)) ||
+      if ((engine != null && !_supportedSchedulerEngines.contains(engine)) ||
           (version != null && !_supportedVersions.contains(version))) {
         unknownSchedulerCount++;
         addIssue(path, 'backup.unsupported_scheduler');
@@ -1322,6 +1370,7 @@ final class DriftStudyBackupRepository implements StudyBackupRepository {
     // 6. fsrsParameterProfiles
     final profiles = <Map<String, Object?>>[];
     final profileIds = <String>{};
+    var activeIncomingProfileCount = 0;
     for (var i = 0; i < rawProfiles!.length; i++) {
       final path = '\$.payload.fsrsParameterProfiles[$i]';
       final m = rawProfiles[i];
@@ -1358,9 +1407,19 @@ final class DriftStudyBackupRepository implements StudyBackupRepository {
           desiredRetention >= 1) {
         addIssue('$path.desiredRetention', 'backup.invalid_field');
       }
-      if (engineName != null && !_supportedEngines.contains(engineName)) {
+      if (engineName != null &&
+          !_supportedProfileEngines.contains(engineName)) {
         unknownSchedulerCount++;
         addIssue('$path.engineName', 'backup.unsupported_scheduler');
+      }
+      if (weightsJson != null && !_isValidFsrsWeightsJson(weightsJson)) {
+        addIssue('$path.weightsJson', 'backup.invalid_field');
+      }
+      if (evalMetricJson != null && !_isValidJsonText(evalMetricJson)) {
+        addIssue('$path.evalMetricJson', 'backup.invalid_field');
+      }
+      if (isActive == true) {
+        activeIncomingProfileCount++;
       }
       if (id != null && !profileIds.add(id)) {
         addIssue(path, 'backup.duplicate_record');
@@ -1378,6 +1437,9 @@ final class DriftStudyBackupRepository implements StudyBackupRepository {
         'isActive': isActive,
         'createdAt': createdAt,
       });
+    }
+    if (activeIncomingProfileCount > 1) {
+      addIssue(r'$.payload.fsrsParameterProfiles', 'backup.invalid_field');
     }
 
     // 7. studyPreferences (strict allowlist + value range check)
@@ -1442,7 +1504,9 @@ final class DriftStudyBackupRepository implements StudyBackupRepository {
 
   bool _hasSupportedLearningStateScheduler(Map<String, Object?> row) {
     final engine = row['schedulerEngine'] as String?;
-    if (engine != null && !_supportedEngines.contains(engine)) return false;
+    if (engine != null && !_supportedSchedulerEngines.contains(engine)) {
+      return false;
+    }
     final version = row['fsrsVersion'] as String?;
     if (version != null && !_supportedVersions.contains(version)) return false;
     final state = row['fsrsState'] as String?;
@@ -1504,19 +1568,87 @@ final class DriftStudyBackupRepository implements StudyBackupRepository {
         (other['fsrsState'] == null && candidate['fsrsState'] != null);
   }
 
+  bool _isValidFsrsWeightsJson(String raw) {
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is! List || decoded.length != _expectedFsrsWeightCount) {
+        return false;
+      }
+      for (final item in decoded) {
+        if (item is! num || !item.toDouble().isFinite) {
+          return false;
+        }
+      }
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  bool _isValidJsonText(String raw) {
+    try {
+      jsonDecode(raw);
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// Resolves the single active profile ID after merging local and incoming
+  /// `fsrs_parameter_profiles`:
+  /// - If backup has no active profile, keep local active profile.
+  /// - If local has no active profile, activate incoming active profile.
+  /// - If both point to the same ID, keep it (idempotent).
+  /// - If local active is default and incoming active is custom, switch to the
+  ///   incoming custom profile.
+  /// - If both are custom, prefer the newer `createdAt` profile.
+  /// - If local active is custom and incoming active is default, keep local
+  ///   custom so importing an older default-only backup does not regress it.
+  String? _resolveActiveProfileId({
+    required Map<String, Object?>? localActive,
+    required Map<String, Object?>? incomingActive,
+  }) {
+    if (incomingActive == null) {
+      return localActive?['id'] as String?;
+    }
+    if (localActive == null) {
+      return incomingActive['id'] as String;
+    }
+    final localId = localActive['id']! as String;
+    final incomingId = incomingActive['id']! as String;
+    if (localId == incomingId) {
+      return localId;
+    }
+    final localIsDefault = localActive['isDefault'] == true;
+    final incomingIsDefault = incomingActive['isDefault'] == true;
+    if (localIsDefault && !incomingIsDefault) {
+      return incomingId;
+    }
+    if (!localIsDefault && incomingIsDefault) {
+      return localId;
+    }
+    final incomingCreatedAt = incomingActive['createdAt']! as int;
+    final localCreatedAt = localActive['createdAt']! as int;
+    return incomingCreatedAt > localCreatedAt ? incomingId : localId;
+  }
+
   bool _profileMatches(
     Map<String, Object?> local,
     Map<String, Object?> incoming,
   ) {
     if (_mapsEqual(local, incoming)) return true;
-    // Two devices auto-bootstrapping the built-in default profile will have
-    // different `createdAt` timestamps but identical semantic parameters.
+    // `isActive` is a mutable activation pointer reconciled separately under
+    // the single-active invariant; immutable profile parameters must still
+    // match strictly.
+    final localCopy = Map<String, Object?>.of(local)..remove('isActive');
+    final incCopy = Map<String, Object?>.of(incoming)..remove('isActive');
     if (local['isDefault'] == true && incoming['isDefault'] == true) {
-      final localCopy = Map<String, Object?>.of(local)..remove('createdAt');
-      final incCopy = Map<String, Object?>.of(incoming)..remove('createdAt');
-      return _mapsEqual(localCopy, incCopy);
+      // Two devices auto-bootstrapping the built-in default profile have
+      // different `createdAt` timestamps but identical semantic parameters.
+      localCopy.remove('createdAt');
+      incCopy.remove('createdAt');
     }
-    return false;
+    return _mapsEqual(localCopy, incCopy);
   }
 
   bool _mapsEqual(Map<String, Object?> a, Map<String, Object?> b) {
@@ -1717,6 +1849,8 @@ final class _MergePlan {
     required this.preview,
     required this.issues,
     required this.insertProfiles,
+    required this.desiredActiveProfileId,
+    required this.needsActiveProfileSync,
     required this.upsertPrefs,
     required this.insertSessions,
     required this.insertSessionItems,
@@ -1729,6 +1863,8 @@ final class _MergePlan {
   final StudyBackupMergePreview preview;
   final List<StudyBackupIssue> issues;
   final List<Map<String, Object?>> insertProfiles;
+  final String? desiredActiveProfileId;
+  final bool needsActiveProfileSync;
   final List<Map<String, Object?>> upsertPrefs;
   final List<Map<String, Object?>> insertSessions;
   final List<Map<String, Object?>> insertSessionItems;
