@@ -8,6 +8,7 @@ import '../../review/domain/review_models.dart';
 import '../../roots/presentation/widgets/fixture_widgets.dart';
 import '../../shared/domain/catalog_overview.dart';
 import '../../shared/domain/result.dart';
+import 'fsrs_optimizer_views.dart';
 import 'study_backup_views.dart';
 
 /// Honest v0.2 settings, memory model preferences, FSRS status, and
@@ -36,6 +37,11 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
   bool _backupBusy = false;
   String? _backupNotice;
   StudyBackupResultView? _backupResult;
+
+  bool _optimizingBusy = false;
+  String? _optimizerNotice;
+  String? _optimizerError;
+
   int? _lastOwnRevision;
 
   void _bumpStudyDataRevision() {
@@ -158,6 +164,106 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
       }
     }
     return best;
+  }
+
+  Future<void> _handlePreviewOptimization() async {
+    if (_optimizingBusy) return;
+    setState(() {
+      _optimizingBusy = true;
+      _optimizerNotice = null;
+      _optimizerError = null;
+    });
+
+    try {
+      final result = await ref.read(previewFsrsOptimizationProvider)();
+      if (!mounted) return;
+      switch (result) {
+        case Failure<FsrsOptimizationResult>(:final error):
+          setState(() {
+            _optimizingBusy = false;
+            _optimizerError = fsrsOptimizationErrorMessage(error.messageKey);
+          });
+        case Success<FsrsOptimizationResult>(:final value):
+          setState(() => _optimizingBusy = false);
+          final activated = await Navigator.of(context).push<FsrsParameters?>(
+            FixturePageRoute<FsrsParameters?>(
+              context: context,
+              builder: (_) => FsrsOptimizationPreviewPage(optimization: value),
+            ),
+          );
+          if (!mounted || activated == null) return;
+          setState(() {
+            _activeProfile = activated;
+            _optimizerNotice = '已启用本地优化参数（${activated.paramsVersion}）。';
+          });
+          _bumpStudyDataRevision();
+          await _loadMemoryStatus();
+      }
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _optimizingBusy = false;
+        _optimizerError = fsrsOptimizationErrorMessage('fsrs.interrupted');
+      });
+    }
+  }
+
+  Future<void> _handleRollbackParameters() async {
+    if (_optimizingBusy) return;
+    final confirmed = await showCupertinoDialog<bool>(
+      context: context,
+      builder: (context) => CupertinoAlertDialog(
+        title: const Text('恢复官方默认参数？'),
+        content: const Text('将切回 FSRS-6 官方默认参数，不会删除任何历史复习记录。'),
+        actions: [
+          CupertinoDialogAction(
+            isDefaultAction: true,
+            onPressed: () => Navigator.of(context).pop(false),
+            child: Text(
+              '取消',
+              style: TextStyle(color: FixtureTokens.accent(context)),
+            ),
+          ),
+          CupertinoDialogAction(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: const Text('恢复默认'),
+          ),
+        ],
+      ),
+    );
+    if (!mounted || confirmed != true) return;
+
+    setState(() {
+      _optimizingBusy = true;
+      _optimizerNotice = null;
+      _optimizerError = null;
+    });
+
+    try {
+      final result = await ref.read(rollbackFsrsParametersProvider)();
+      if (!mounted) return;
+      switch (result) {
+        case Failure<FsrsParameters>(:final error):
+          setState(() {
+            _optimizingBusy = false;
+            _optimizerError = fsrsOptimizationErrorMessage(error.messageKey);
+          });
+        case Success<FsrsParameters>(:final value):
+          setState(() {
+            _optimizingBusy = false;
+            _activeProfile = value;
+            _optimizerNotice = '已恢复 FSRS-6 官方默认参数。';
+          });
+          _bumpStudyDataRevision();
+          await _loadMemoryStatus();
+      }
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _optimizingBusy = false;
+        _optimizerError = fsrsOptimizationErrorMessage('storage.write_failed');
+      });
+    }
   }
 
   String _suggestedBackupFileName() {
@@ -510,12 +616,58 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
               '已累计有效复习：${_validReviewCount ?? 0} / ${optimizer.minimumReviewCount} 条',
               style: TextStyle(color: secondary),
             ),
-            Text(
-              optimizer.isAvailable
-                  ? '离线参数微调引擎已就绪。'
-                  : '本地离线参数微调引擎将在后续版本启用。',
-              style: TextStyle(color: secondary),
-            ),
+            if (!optimizer.isAvailable)
+              Text(
+                '当前设备未启用本地离线参数微调引擎。',
+                style: TextStyle(color: secondary),
+              )
+            else if ((_validReviewCount ?? 0) < optimizer.minimumReviewCount) ...[
+              Text(
+                '还差 ${optimizer.minimumReviewCount - (_validReviewCount ?? 0)} 条有效复习记录即可开启本地离线微调（所有计算均在本机完成，不上传数据）。',
+                style: TextStyle(color: secondary),
+              ),
+              const FixtureAction(label: '开始本地离线微调', onPressed: null),
+            ] else ...[
+              if (_optimizingBusy) ...[
+                if (!MediaQuery.disableAnimationsOf(context))
+                  const ExcludeSemantics(child: CupertinoActivityIndicator()),
+                Semantics(
+                  liveRegion: true,
+                  child: Text('正在本机离线计算参数…', style: TextStyle(color: secondary)),
+                ),
+              ],
+              FixtureAction(
+                label: '开始本地离线微调',
+                primary: true,
+                onPressed: _optimizingBusy ? null : _handlePreviewOptimization,
+              ),
+            ],
+            if (_activeProfile != null && !_activeProfile!.isDefault)
+              FixtureAction(
+                label: '恢复官方默认参数',
+                onPressed: _optimizingBusy ? null : _handleRollbackParameters,
+              ),
+            if (_optimizerNotice != null)
+              Semantics(
+                liveRegion: true,
+                child: Text(
+                  _optimizerNotice!,
+                  style: TextStyle(
+                    color: FixtureTokens.accent(context),
+                    fontWeight: FixtureTypography.bodyWeight,
+                  ),
+                ),
+              ),
+            if (_optimizerError != null)
+              Semantics(
+                liveRegion: true,
+                child: Text(
+                  _optimizerError!,
+                  style: TextStyle(
+                    color: CupertinoColors.systemRed.resolveFrom(context),
+                  ),
+                ),
+              ),
           ],
         ),
         const FixtureHeading('本地词库与数据'),
@@ -601,6 +753,22 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
             ),
             Text(
               '提供基于 Wiktionary 的结构化词典抽取与署名参考。',
+              style: TextStyle(color: secondary),
+            ),
+            const Text(
+              'fsrs-rs',
+              style: TextStyle(fontWeight: FixtureTypography.headingWeight),
+            ),
+            Text(
+              'Open Spaced Repetition（BSD-3-Clause），用于本地离线 FSRS-6 参数微调与评估。',
+              style: TextStyle(color: secondary),
+            ),
+            const Text(
+              'dart-fsrs',
+              style: TextStyle(fontWeight: FixtureTypography.headingWeight),
+            ),
+            Text(
+              'Open Spaced Repetition（MIT），用于日常复习调度计算。',
               style: TextStyle(color: secondary),
             ),
           ],
