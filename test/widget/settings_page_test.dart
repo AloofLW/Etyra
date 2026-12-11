@@ -1,6 +1,7 @@
 import 'package:etyra/app/composition/providers.dart';
 import 'package:etyra/features/content_import/data/seed_importer.dart';
 import 'package:etyra/features/content_import/data/seed_package.dart';
+import 'package:etyra/features/review/data/dart_fsrs_engine_adapter.dart';
 import 'package:etyra/features/roots/domain/root.dart';
 import 'package:etyra/features/settings/presentation/settings_page.dart';
 import 'package:etyra/features/shared/domain/catalog_overview.dart';
@@ -74,7 +75,12 @@ void main() {
 
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [appDatabaseProvider.overrideWithValue(db)],
+        overrides: [
+          appDatabaseProvider.overrideWithValue(db),
+          localFsrsOptimizerAdapterProvider.overrideWithValue(
+            const UnavailableFsrsOptimizerAdapter(),
+          ),
+        ],
         child: const CupertinoApp(home: SettingsPage()),
       ),
     );
@@ -83,19 +89,23 @@ void main() {
     await tester.scrollUntilVisible(find.text('本地词库尚未导入。'), 200);
     expect(find.text('本地词库尚未导入。'), findsOneWidget);
     expect(find.text('所有词库与学习记录仅保存在本机，无需联网或账号。'), findsOneWidget);
-    await tester.scrollUntilVisible(find.text('Kaikki.org / Wiktextract'), 200);
+    await tester.scrollUntilVisible(find.text('dart-fsrs'), 200);
     expect(find.text('English Wiktionary'), findsOneWidget);
     expect(find.textContaining('CC BY-SA 4.0'), findsOneWidget);
     expect(find.text('Open English WordNet (OEWN)'), findsOneWidget);
     expect(find.textContaining('CC BY 4.0'), findsOneWidget);
     expect(find.textContaining('Princeton WordNet'), findsOneWidget);
     expect(find.text('Kaikki.org / Wiktextract'), findsOneWidget);
+    expect(find.text('fsrs-rs'), findsOneWidget);
+    expect(find.textContaining('BSD-3-Clause'), findsOneWidget);
+    expect(find.text('dart-fsrs'), findsOneWidget);
+    expect(find.textContaining('MIT'), findsOneWidget);
     await tester.scrollUntilVisible(find.text('当前版本：v0.2 记忆模型版（FSRS-6）'), 200);
     expect(find.text('当前版本：v0.2 记忆模型版（FSRS-6）'), findsOneWidget);
     await tester.scrollUntilVisible(find.text('FSRS 参数与离线微调'), -200);
     expect(find.textContaining('FSRS-6 官方默认参数'), findsOneWidget);
     expect(find.text('已累计有效复习：0 / 400 条'), findsOneWidget);
-    expect(find.text('本地离线参数微调引擎将在后续版本启用。'), findsOneWidget);
+    expect(find.text('当前设备未启用本地离线参数微调引擎。'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
