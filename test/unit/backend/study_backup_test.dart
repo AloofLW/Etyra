@@ -9,7 +9,10 @@ import 'package:etyra/features/backup/data/drift_study_backup_repository.dart';
 import 'package:etyra/features/backup/domain/study_backup_models.dart';
 import 'package:etyra/features/content_import/data/seed_importer.dart';
 import 'package:etyra/features/content_import/data/seed_package.dart';
+import 'package:etyra/features/review/application/fsrs_optimization_use_cases.dart';
 import 'package:etyra/features/review/application/review_use_cases.dart';
+import 'package:etyra/features/review/data/dart_fsrs_engine_adapter.dart';
+import 'package:etyra/features/review/data/drift_fsrs_optimization_repository.dart';
 import 'package:etyra/features/review/data/drift_review_repository.dart';
 import 'package:etyra/features/review/data/drift_study_preferences_repository.dart';
 import 'package:etyra/features/review/domain/review_models.dart';
@@ -666,5 +669,300 @@ void main() {
       await targetDb?.close();
       await dir.delete(recursive: true);
     }
+  });
+
+  test('exports and merges fsrs-rs custom profile cleanly across devices with single-active invariant and idempotency', () async {
+    allowIntentionalMultipleDatabases();
+    final sourceDb = AppDatabase(NativeDatabase.memory());
+    final targetDb = AppDatabase(NativeDatabase.memory());
+    addTearDown(() async {
+      await sourceDb.close();
+      await targetDb.close();
+    });
+
+    await _seedSampleCatalog(sourceDb, t0);
+    await _seedSampleCatalog(targetDb, t0);
+
+    // Device A bootstraps fsrs-6-default at t0, then activates a locally
+    // optimized fsrs-rs 6.6.2 21-weight profile at t0 + 10m.
+    final tOpt = t0.add(const Duration(minutes: 10));
+    final sourceReviewRepo = DriftReviewRepository(sourceDb, clock: () => t0);
+    final sourceDefault = _value(
+      await GetActiveFsrsProfile(sourceReviewRepo)(),
+    );
+    expect(sourceDefault.isDefault, isTrue);
+
+    final customWeights = List<double>.of(sourceDefault.weights);
+    customWeights[0] = 0.3125;
+    customWeights[2] = 2.8450;
+
+    final optResult = FsrsOptimizationResult(
+      engineInfo: const FsrsEngineInfo(
+        engineName: 'fsrs-rs',
+        engineVersion: '6.6.2',
+        algorithmVersion: 'fsrs-6',
+      ),
+      optimizedWeights: customWeights,
+      baselineMetrics: const FsrsEvaluationMetrics(
+        logLoss: 0.44,
+        rmseBins: 0.055,
+        sampleCount: 420,
+      ),
+      optimizedMetrics: const FsrsEvaluationMetrics(
+        logLoss: 0.39,
+        rmseBins: 0.041,
+        sampleCount: 420,
+      ),
+      improvedOverBaseline: true,
+      elapsedMilliseconds: 185,
+    );
+
+    final sourceOptRepo = DriftFsrsOptimizationRepository(
+      sourceDb,
+      optimizer: const UnavailableFsrsOptimizerAdapter(),
+      clock: () => tOpt,
+    );
+    final activated = _value(
+      await ActivateFsrsOptimization(sourceOptRepo)(optResult),
+    );
+    expect(activated.isDefault, isFalse);
+
+    // Record a review on Device A using the activated fsrs-rs profile.
+    _value(
+      await SubmitReviewRating(
+        DriftReviewRepository(sourceDb, clock: () => tOpt),
+      )(
+        ReviewSubmissionInput(
+          contentType: ContentType.word,
+          contentId: 'word-export',
+          rating: FsrsRating.good,
+          localUtcOffset: const Duration(hours: 8),
+        ),
+      ),
+    );
+
+    // Export from Device A (has fsrs-6-default[inactive] + fsrs-6-opt[active]).
+    final exported = _value(
+      await ExportStudyBackup(
+        DriftStudyBackupRepository(sourceDb, clock: () => tOpt),
+      )(),
+    );
+    expect(exported.counts.fsrsParameterProfiles, 2);
+
+    // Device B bootstraps its own fsrs-6-default at a DIFFERENT timestamp
+    // (t0 + 1h), with is_active = 1.
+    final tDeviceB = t0.add(const Duration(hours: 1));
+    final targetReviewRepo = DriftReviewRepository(
+      targetDb,
+      clock: () => tDeviceB,
+    );
+    final targetInitial = _value(
+      await GetActiveFsrsProfile(targetReviewRepo)(),
+    );
+    expect(targetInitial.isDefault, isTrue);
+
+    final targetBackupRepo = DriftStudyBackupRepository(
+      targetDb,
+      clock: () => tDeviceB,
+    );
+
+    // 1. Read-only inspect on Device B: 0 conflicts, 1 new profile, zero writes.
+    final inspected = _value(
+      await InspectStudyBackup(targetBackupRepo)(exported.json),
+    );
+    expect(inspected.isValid, isTrue);
+    expect(inspected.issues, isEmpty);
+    expect(inspected.preview.conflictCount, 0);
+    expect(inspected.preview.newProfiles, 1);
+    expect(await _tableCount(targetDb, 'fsrs_parameter_profiles'), 1);
+
+    // 2. Import merges cleanly and switches Device B to the custom fsrs-rs profile.
+    final firstImport = _value(
+      await ImportStudyBackup(targetBackupRepo)(exported.json),
+    );
+    expect(firstImport.alreadyApplied, isFalse);
+    expect(firstImport.applied.newProfiles, 1);
+
+    final activeCount =
+        (await targetDb
+                .customSelect(
+                  'SELECT COUNT(*) AS n FROM fsrs_parameter_profiles WHERE is_active = 1',
+                )
+                .getSingle())
+            .read<int>('n');
+    expect(activeCount, 1);
+    expect(await _tableCount(targetDb, 'fsrs_parameter_profiles'), 2);
+
+    final defaultRow = await targetDb
+        .customSelect(
+          'SELECT is_active FROM fsrs_parameter_profiles WHERE is_default = 1',
+        )
+        .getSingle();
+    expect(defaultRow.read<int>('is_active'), 0);
+
+    final restoredProfile = _value(
+      await GetActiveFsrsProfile(targetReviewRepo)(),
+    );
+    expect(restoredProfile.profileId, activated.profileId);
+    expect(restoredProfile.isDefault, isFalse);
+    expect(restoredProfile.weights, orderedEquals(customWeights));
+
+    // Device B can immediately schedule reviews using the restored fsrs-rs profile.
+    final postRestoreReview = _value(
+      await SubmitReviewRating(targetReviewRepo)(
+        ReviewSubmissionInput(
+          contentType: ContentType.word,
+          contentId: 'word-import',
+          rating: FsrsRating.good,
+          localUtcOffset: const Duration(hours: 8),
+        ),
+      ),
+    );
+    expect(postRestoreReview.updatedState.reps, 1);
+
+    // 3. Re-importing the exact same backup is 100% idempotent (zero changes).
+    final profilesBeforeRepeat =
+        (await targetDb
+                .customSelect(
+                  'SELECT * FROM fsrs_parameter_profiles ORDER BY id ASC',
+                )
+                .get())
+            .map((r) => r.data)
+            .toList();
+    final repeatImport = _value(
+      await ImportStudyBackup(targetBackupRepo)(exported.json),
+    );
+    expect(repeatImport.alreadyApplied, isTrue);
+    expect(repeatImport.applied.totalChanges, 0);
+    final profilesAfterRepeat =
+        (await targetDb
+                .customSelect(
+                  'SELECT * FROM fsrs_parameter_profiles ORDER BY id ASC',
+                )
+                .get())
+            .map((r) => r.data)
+            .toList();
+    expect(profilesAfterRepeat, equals(profilesBeforeRepeat));
+
+    // 4. Same-ID non-default custom profile with altered weights still conflicts.
+    final mutated = jsonDecode(exported.json) as Map<String, dynamic>;
+    for (final p in mutated['payload']['fsrsParameterProfiles'] as List) {
+      if (p['isDefault'] == false) {
+        final badWeights = List<double>.of(customWeights)..[0] = 0.9999;
+        p['weightsJson'] = jsonEncode(badWeights);
+      }
+    }
+    final conflictJson = _resign(mutated);
+    expect(
+      _value(await targetBackupRepo.inspectBackup(conflictJson)).isValid,
+      isFalse,
+    );
+    expect(
+      _failure(
+        await targetBackupRepo.importBackup(conflictJson),
+        FailureKind.conflict,
+      ).messageKey,
+      'backup.record_conflict',
+    );
+  });
+
+  test('fails closed on unknown profile engine (sm2-legacy), invalid weightsJson, and multiple active profiles with zero writes', () async {
+    final db = AppDatabase(NativeDatabase.memory());
+    addTearDown(db.close);
+    final repo = DriftStudyBackupRepository(db, clock: () => t0);
+    final emptyJson = _value(await repo.exportBackup()).json;
+    final defaultWeightsJson = jsonEncode(
+      const DartFsrsEngineAdapter().defaultParameters().weights,
+    );
+
+    // 1. Unknown profile engine_name == 'sm2-legacy' -> Unsupported, zero writes.
+    final unknownEngine = jsonDecode(emptyJson) as Map<String, dynamic>;
+    (unknownEngine['payload']['fsrsParameterProfiles'] as List).add({
+      'id': 'sm2-profile-1',
+      'engineName': 'sm2-legacy',
+      'engineVersion': '1.0.0',
+      'paramsVersion': 'sm2-1',
+      'weightsJson': defaultWeightsJson,
+      'desiredRetention': 0.90,
+      'sampleCount': 0,
+      'evalMetricJson': null,
+      'isDefault': false,
+      'isActive': true,
+      'createdAt': t0.millisecondsSinceEpoch,
+    });
+    final unknownEngineJson = _resign(unknownEngine);
+    final unknownInspect = _value(await repo.inspectBackup(unknownEngineJson));
+    expect(unknownInspect.isValid, isFalse);
+    expect(unknownInspect.preview.unknownSchedulerCount, 1);
+    expect(
+      _failure(
+        await repo.importBackup(unknownEngineJson),
+        FailureKind.unsupported,
+      ).messageKey,
+      'backup.unsupported_scheduler',
+    );
+
+    // 2. fsrs-rs profile with non-21 weight vector -> Validation, zero writes.
+    final shortWeights = jsonDecode(emptyJson) as Map<String, dynamic>;
+    (shortWeights['payload']['fsrsParameterProfiles'] as List).add({
+      'id': 'fsrs-6-opt-bad',
+      'engineName': 'fsrs-rs',
+      'engineVersion': '6.6.2',
+      'paramsVersion': 'fsrs-6-local-bad',
+      'weightsJson': jsonEncode([0.2, 1.1, 2.3]),
+      'desiredRetention': 0.90,
+      'sampleCount': 420,
+      'evalMetricJson': null,
+      'isDefault': false,
+      'isActive': true,
+      'createdAt': t0.millisecondsSinceEpoch,
+    });
+    expect(
+      _failure(
+        await repo.importBackup(_resign(shortWeights)),
+        FailureKind.validation,
+      ).messageKey,
+      'backup.invalid_field',
+    );
+
+    // 3. Backup declaring two simultaneously active profiles -> Validation, zero writes.
+    final multiActive = jsonDecode(emptyJson) as Map<String, dynamic>;
+    (multiActive['payload']['fsrsParameterProfiles'] as List).addAll([
+      {
+        'id': 'fsrs-6-default',
+        'engineName': 'dart-fsrs',
+        'engineVersion': '2.0.1',
+        'paramsVersion': 'fsrs-6-default',
+        'weightsJson': defaultWeightsJson,
+        'desiredRetention': 0.90,
+        'sampleCount': 0,
+        'evalMetricJson': null,
+        'isDefault': true,
+        'isActive': true,
+        'createdAt': t0.millisecondsSinceEpoch,
+      },
+      {
+        'id': 'fsrs-6-opt-2',
+        'engineName': 'fsrs-rs',
+        'engineVersion': '6.6.2',
+        'paramsVersion': 'fsrs-6-local-2',
+        'weightsJson': defaultWeightsJson,
+        'desiredRetention': 0.90,
+        'sampleCount': 420,
+        'evalMetricJson': null,
+        'isDefault': false,
+        'isActive': true,
+        'createdAt': t0.add(const Duration(minutes: 5)).millisecondsSinceEpoch,
+      },
+    ]);
+    expect(
+      _failure(
+        await repo.importBackup(_resign(multiActive)),
+        FailureKind.validation,
+      ).messageKey,
+      'backup.invalid_field',
+    );
+
+    expect(await _tableCount(db, 'fsrs_parameter_profiles'), 0);
   });
 }
