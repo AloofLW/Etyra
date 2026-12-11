@@ -13,6 +13,7 @@ import '../../features/review/data/dart_fsrs_engine_adapter.dart';
 import '../../features/review/data/drift_fsrs_optimization_repository.dart';
 import '../../features/review/data/drift_review_repository.dart';
 import '../../features/review/data/drift_study_preferences_repository.dart';
+import '../../features/review/data/ffi_local_fsrs_optimizer_adapter.dart';
 import '../../features/review/domain/daily_queue_planner.dart';
 import '../../features/review/domain/fsrs_adapter.dart';
 import '../../features/review/domain/fsrs_optimization_repository.dart';
@@ -154,7 +155,7 @@ final fsrsEngineAdapterProvider = Provider<FsrsEngineAdapter>(
 );
 
 final localFsrsOptimizerAdapterProvider = Provider<LocalFsrsOptimizerAdapter>(
-  (ref) => const UnavailableFsrsOptimizerAdapter(),
+  (ref) => FfiLocalFsrsOptimizerAdapter(),
 );
 
 final dailyQueuePlannerProvider = Provider<DailyQueuePlanner>(
@@ -203,9 +204,6 @@ final updateStudyPreferencesProvider = Provider<UpdateStudyPreferences>(
 );
 
 // --- v0.2 (ET-09D-2) Local Offline FSRS-6 Optimization & Rollback ---
-// Note: `localFsrsOptimizerAdapterProvider` switches from
-// `UnavailableFsrsOptimizerAdapter` to `FfiLocalFsrsOptimizerAdapter` once
-// FE-14 wires the Settings UI & updates `settings_page_test.dart`.
 
 final fsrsOptimizationRepositoryProvider = Provider<FsrsOptimizationRepository>(
   (ref) => DriftFsrsOptimizationRepository(

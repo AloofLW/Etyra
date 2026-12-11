@@ -73,9 +73,9 @@
 | `FE-12` | 对话 02（前端） | `feat/frontend-et09d-backup-wiring`（已合入并清理隐藏 worktree） | 依赖 `BE-07`、对话 01 装配的备份 provider 与 `backupFileGatewayProvider` | 已完成并集成（`991ff79` 已合入，246/246 全量通过，Drift 警告 0；ET-09D-1 离线导出/预检/只合并恢复全链路在设置页贯通，模拟器人工体验通过） |
 | `FE-13` | 对话 02（前端） | `feat/frontend-cross-tab-refresh`（已合入并清理隐藏 worktree） | 依赖对话 01 在 `providers.dart` 新增的 `studyDataRevisionProvider` | 已完成并集成（`287bd18` 已合入，248/248 全量通过，Drift 警告 0；Tab 0 ↔ Tab 1/2/3 学习与备份变更即时同步） |
 | `BE-08` | 对话 03（后端） | `feat/backend-et09d2-fsrs-optimizer`（已合入并清理隐藏 worktree） | 依赖对话 01 已落地的 `native/etyra_fsrs_ffi`、ADR-034 与 `docs/CONTRACTS_V0_2.md` §8 | 已完成并集成（`382afa3` 已合入并完成 4 个优化/激活/回退 provider 装配，256/256 全量通过，Drift 警告 0；跨引擎实测误差已记录） |
-| `BE-09` | 对话 03（后端） | `feat/backend-et09d2-backup-compat`（`/Users/lovmus/Developer/.etyra-worktrees/be-et09d2-backup-compat`） | 基于 `BE-08`；遵循 ADR-033 / ADR-034 | 待用户手动转发任务消息（将 `DriftStudyBackupRepository` 参数档允许引擎白名单扩展至 `{'dart-fsrs', 'fsrs-rs'}`，核对多自定义档案/单激活档合并规则，并补充“优化激活→备份导出→合并恢复”单测） |
-| `FE-14` | 对话 02（前端） | `feat/frontend-et09d2-optimizer-ui`（`/Users/lovmus/Developer/.etyra-worktrees/fe-et09d2-optimizer-ui`） | 依赖 `BE-08` 与对话 01 装配的 4 个新 provider（已就绪）；与 `BE-09` 并行，不改 `lib/app/**` 或后端 | 待用户手动转发任务消息（设置页 FSRS 离线微调按钮、后台计算状态、评估对比确认启用、一键恢复默认参数、跨 Tab 刷新与 `fsrs-rs` BSD-3-Clause 署名） |
-| `PM-01` | 对话 01（项目管理） | `feat/app-composition` / `main`（主工作树） | `BE-08` 已合入并完成优化用例 provider 装配；已并行派发 `BE-09` 与 `FE-14` | 进行中（待 `BE-09` + `FE-14` 合入后正式将 `localFsrsOptimizerAdapterProvider` 切换为 `FfiLocalFsrsOptimizerAdapter()` 并跑通全量测试与真机/模拟器验收） |
+| `BE-09` | 对话 03（后端） | `feat/backend-et09d2-backup-compat`（已合入并清理隐藏 worktree） | 基于 `BE-08`；遵循 ADR-033 / ADR-034 | 已完成并集成（`a06c27c` 已合入，263/263 全量通过，Drift 警告 0；备份恢复兼容 `'fsrs-rs'` 参数档与单激活档裁决） |
+| `FE-14` | 对话 02（前端） | `feat/frontend-et09d2-optimizer-ui`（已合入并清理隐藏 worktree） | 依赖 `BE-08` 与对话 01 装配的优化 provider | 已完成并集成（`c5df81f` 已合入，263/263 全量通过，Drift 警告 0；设置页离线微调、只读评估对比确认、一键恢复默认参数与 `fsrs-rs` 署名落地） |
+| `PM-01` | 对话 01（项目管理） | `feat/app-composition`（主工作树） | `BE-08` + `BE-09` + `FE-14` 已全线合入，且 `localFsrsOptimizerAdapterProvider` 已正式切换为 `FfiLocalFsrsOptimizerAdapter()` | ET-09D-2 离线 FSRS-6 优化器全线贯通（待模拟器/真机验收及决定是否合入 `main`） |
 
 ---
 
