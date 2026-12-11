@@ -7,12 +7,15 @@ import '../../database/app_database.dart';
 import '../../features/backup/application/study_backup_use_cases.dart';
 import '../../features/backup/data/drift_study_backup_repository.dart';
 import '../../features/backup/domain/study_backup_repository.dart';
+import '../../features/review/application/fsrs_optimization_use_cases.dart';
 import '../../features/review/application/review_use_cases.dart';
 import '../../features/review/data/dart_fsrs_engine_adapter.dart';
+import '../../features/review/data/drift_fsrs_optimization_repository.dart';
 import '../../features/review/data/drift_review_repository.dart';
 import '../../features/review/data/drift_study_preferences_repository.dart';
 import '../../features/review/domain/daily_queue_planner.dart';
 import '../../features/review/domain/fsrs_adapter.dart';
+import '../../features/review/domain/fsrs_optimization_repository.dart';
 import '../../features/review/domain/review_repository.dart';
 import '../../features/roots/application/root_queries.dart';
 import 'backup_file_gateway.dart';
@@ -197,6 +200,32 @@ final getStudyPreferencesProvider = Provider<GetStudyPreferences>(
 final updateStudyPreferencesProvider = Provider<UpdateStudyPreferences>(
   (ref) =>
       UpdateStudyPreferences(ref.watch(studyPreferencesRepositoryProvider)),
+);
+
+// --- v0.2 (ET-09D-2) Local Offline FSRS-6 Optimization & Rollback ---
+// Note: `localFsrsOptimizerAdapterProvider` switches from
+// `UnavailableFsrsOptimizerAdapter` to `FfiLocalFsrsOptimizerAdapter` once
+// FE-14 wires the Settings UI & updates `settings_page_test.dart`.
+
+final fsrsOptimizationRepositoryProvider = Provider<FsrsOptimizationRepository>(
+  (ref) => DriftFsrsOptimizationRepository(
+    ref.watch(appDatabaseProvider),
+    optimizer: ref.watch(localFsrsOptimizerAdapterProvider),
+    engine: ref.watch(fsrsEngineAdapterProvider),
+  ),
+);
+
+final previewFsrsOptimizationProvider = Provider<PreviewFsrsOptimization>(
+  (ref) => PreviewFsrsOptimization(ref.watch(fsrsOptimizationRepositoryProvider)),
+);
+
+final activateFsrsOptimizationProvider = Provider<ActivateFsrsOptimization>(
+  (ref) =>
+      ActivateFsrsOptimization(ref.watch(fsrsOptimizationRepositoryProvider)),
+);
+
+final rollbackFsrsParametersProvider = Provider<RollbackFsrsParameters>(
+  (ref) => RollbackFsrsParameters(ref.watch(fsrsOptimizationRepositoryProvider)),
 );
 
 // --- v0.2 (ET-09D-1) Offline Study Progress Backup & Merge Restore ---
