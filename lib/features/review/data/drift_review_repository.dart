@@ -434,21 +434,24 @@ final class DriftReviewRepository implements ReviewRepository {
       }
     }
 
+    final initialCardState = _engine.initialState();
     final candidateRoots = <DailyPlanCandidateRoot>[];
     for (final row in rootRows) {
       final rootId = row.read<String>('id');
       final entry = statesByKey[(ContentType.root.name, rootId)];
-      final state = entry?.$1 ?? _engine.initialState();
+      final state = entry?.$1 ?? initialCardState;
       final v1Stage = entry?.$2;
       final isAnchored =
           v1Stage == LearningStage.learned.storageValue ||
           state.state == FsrsMemoryState.review ||
           rootsWithGoodReview.contains(rootId);
-      final r = _engine.retrievability(
-        state: state,
-        asOfUtc: nowUtc,
-        parameters: profile,
-      );
+      final r = entry == null
+          ? null
+          : _engine.retrievability(
+              state: state,
+              asOfUtc: nowUtc,
+              parameters: profile,
+            );
       candidateRoots.add(
         DailyPlanCandidateRoot(
           rootId: rootId,
@@ -464,12 +467,14 @@ final class DriftReviewRepository implements ReviewRepository {
       final wordId = row.read<String>('id');
       final normalized = row.read<String>('normalized_word');
       final entry = statesByKey[(ContentType.word.name, wordId)];
-      final state = entry?.$1 ?? _engine.initialState();
-      final r = _engine.retrievability(
-        state: state,
-        asOfUtc: nowUtc,
-        parameters: profile,
-      );
+      final state = entry?.$1 ?? initialCardState;
+      final r = entry == null
+          ? null
+          : _engine.retrievability(
+              state: state,
+              asOfUtc: nowUtc,
+              parameters: profile,
+            );
       candidateWords.add(
         DailyPlanCandidateWord(
           wordId: wordId,

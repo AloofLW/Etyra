@@ -78,9 +78,7 @@ final class SeedImporter {
         }
         final now = _clock().toUtc().millisecondsSinceEpoch;
         for (final group in groups.entries) {
-          for (final row in group.value) {
-            await _insertUnchangedOrNew(group.key, row, now);
-          }
+          await _insertTableGroup(group.key, group.value, now);
         }
         await database.customStatement(
           'INSERT INTO seed_imports (package_id, version, payload_json, reviewed_by, review_reference, reviewed_at, imported_at, item_count) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
@@ -113,38 +111,94 @@ final class SeedImporter {
     }
   }
 
-  Future<void> _insertUnchangedOrNew(
+  static const _maxBindParamsPerStatement = 900;
+
+  Future<void> _insertTableGroup(
     String table,
-    Map<String, Object?> row,
+    List<Map<String, Object?>> rows,
     int now,
   ) async {
-    final keys = table == 'word_components'
-        ? ['word_id', 'component_type', 'component_id', 'role']
-        : ['id'];
-    final existing = await database
-        .customSelect(
-          'SELECT * FROM $table WHERE ${keys.map((k) => '$k = ?').join(' AND ')}',
-          variables: [
-            for (final key in keys) Variable<String>(row[key]! as String),
-          ],
-        )
+    if (rows.isEmpty) return;
+
+    final isComponentTable = table == 'word_components';
+    final existingRows = await database
+        .customSelect('SELECT * FROM $table')
         .get();
-    if (existing.isNotEmpty) {
-      if (row.entries.any((e) => existing.single.data[e.key] != e.value)) {
-        throw const _ImportRejected(
-          DomainFailure(FailureKind.conflict, 'seed.existing_content_changed'),
-        );
-      }
-      return;
+    final existingByKey = <Object, Map<String, Object?>>{};
+    for (final existing in existingRows) {
+      final data = existing.data;
+      final key = isComponentTable
+          ? (
+              data['word_id']! as String,
+              data['component_type']! as String,
+              data['component_id']! as String,
+              data['role']! as String,
+            )
+          : data['id']! as String;
+      existingByKey[key] = data;
     }
-    final values = <String, Object?>{
-      ...row,
-      if (table == 'roots') ...{'created_at': now, 'updated_at': now},
-    };
-    await database.customStatement(
-      'INSERT INTO $table (${values.keys.join(', ')}) VALUES (${List.filled(values.length, '?').join(', ')})',
-      values.values.toList(),
+
+    final toInsert = <Map<String, Object?>>[];
+    for (final row in rows) {
+      final key = isComponentTable
+          ? (
+              row['word_id']! as String,
+              row['component_type']! as String,
+              row['component_id']! as String,
+              row['role']! as String,
+            )
+          : row['id']! as String;
+      final existing = existingByKey[key];
+      if (existing != null) {
+        if (row.entries.any((e) => existing[e.key] != e.value)) {
+          throw const _ImportRejected(
+            DomainFailure(
+              FailureKind.conflict,
+              'seed.existing_content_changed',
+            ),
+          );
+        }
+        continue;
+      }
+      toInsert.add(
+        table == 'roots'
+            ? <String, Object?>{...row, 'created_at': now, 'updated_at': now}
+            : row,
+      );
+    }
+
+    if (toInsert.isEmpty) return;
+
+    final columns = toInsert.first.keys.toList(growable: false);
+    final columnListSql = columns.join(', ');
+    final singleRowPlaceholder =
+        '(${List.filled(columns.length, '?').join(', ')})';
+    final chunkSize = (_maxBindParamsPerStatement ~/ columns.length).clamp(
+      1,
+      toInsert.length,
     );
+
+    for (var start = 0; start < toInsert.length; start += chunkSize) {
+      final end = (start + chunkSize) > toInsert.length
+          ? toInsert.length
+          : start + chunkSize;
+      final batchCount = end - start;
+      final valuesPlaceholder = List.filled(
+        batchCount,
+        singleRowPlaceholder,
+      ).join(', ');
+      final args = <Object?>[];
+      for (var i = start; i < end; i++) {
+        final row = toInsert[i];
+        for (final col in columns) {
+          args.add(row[col]);
+        }
+      }
+      await database.customStatement(
+        'INSERT INTO $table ($columnListSql) VALUES $valuesPlaceholder',
+        args,
+      );
+    }
   }
 
   DomainFailure? _validate(SeedPackage package) {
@@ -171,9 +225,11 @@ final class SeedImporter {
       return invalid('seed.invalid_or_duplicate_id');
     }
     final sourcesById = <String, String>{};
+    final validatedInstances = Set<SourceRef>.identity();
     DomainFailure? validateSources(List<SourceRef> sources) {
       if (sources.isEmpty) return invalid('seed.source_or_license_missing');
       for (final source in sources) {
+        if (validatedInstances.contains(source)) continue;
         final licenseName = (source.licenseName ?? '').trim();
         if (source.id.trim().isEmpty ||
             source.title.trim().isEmpty ||
@@ -192,6 +248,7 @@ final class SeedImporter {
           return invalid('seed.source_or_license_missing');
         }
         sourcesById[source.id] = serialized;
+        validatedInstances.add(source);
       }
       return null;
     }
@@ -262,11 +319,28 @@ final class SeedImporter {
   Map<String, List<Map<String, Object?>>> _rows(SeedPackage package) {
     // Stable list ordering, including source IDs, makes equivalent packages
     // independent of the order in which their content records were supplied.
-    String sources(List<SourceRef> values) => _mapper.sourcesToJson(
-      values.toList()..sort((a, b) => a.id.compareTo(b.id)),
-    );
-    List<Map<String, Object?>> sorted(Iterable<Map<String, Object?>> values) =>
-        values.toList()..sort((a, b) => jsonEncode(a).compareTo(jsonEncode(b)));
+    // Cache single-source JSON by identity and precompute row sort keys once
+    // (O(N) jsonEncode instead of O(N log N)) with identical canonical output.
+    final singleSourceJsonCache = Map<SourceRef, String>.identity();
+    String sources(List<SourceRef> values) {
+      if (values.length == 1) {
+        final single = values.first;
+        return singleSourceJsonCache.putIfAbsent(
+          single,
+          () => _mapper.sourcesToJson(values),
+        );
+      }
+      return _mapper.sourcesToJson(
+        values.toList()..sort((a, b) => a.id.compareTo(b.id)),
+      );
+    }
+
+    List<Map<String, Object?>> sorted(Iterable<Map<String, Object?>> values) {
+      final keyed = [for (final row in values) (row, jsonEncode(row))];
+      keyed.sort((a, b) => a.$2.compareTo(b.$2));
+      return [for (final entry in keyed) entry.$1];
+    }
+
     return {
       'roots': sorted(
         package.roots.map(
