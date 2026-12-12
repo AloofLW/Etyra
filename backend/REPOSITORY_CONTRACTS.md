@@ -75,6 +75,10 @@ Repository 是 domain 定义的抽象，返回领域模型或不可变结果，�
   - `features/content_import/domain/content_package_models.dart` & `content_package_repository.dart`：纯 Dart 不可变模型 `ContentPackageStatus`、`ContentPackageIssue`、`ContentPackageSourceSummary`、`ContentPackageDiffSummary`、`ContentPackageInspection`、`ContentPackageImportReceipt`、`InstalledContentPackage` 与接口 `ContentPackageRepository`（`listInstalledPackages()`、`inspectPackageJson(rawJson)`、`importPackageJson(rawJson)`）。
   - `features/content_import/application/content_package_use_cases.dart`：`ListInstalledContentPackages`、`InspectContentPackage`、`ImportContentPackage`。
   - `features/content_import/data/drift_content_package_repository.dart`：复用 `SeedPackageLoader` 严格格式/审核/许可/署名/引用门禁与 `SeedImporter` 规范序列化及分块批量写入；基于规范载荷以 `package:crypto` 计算 64 位小写 SHA-256；`inspectPackageJson` 全程只读零写库，精确返回 `newPackage`/`upgrade`/`alreadyImported`/`versionPayloadConflict`/`downgradeRejected`/`contentConflict`/`invalid` 与逐表差异/冲突定位；`importPackageJson` 在单 SQLite 事务内原子应用新增行与 `seed_imports` 收据，任何校验/冲突/写入异常完整回滚，且绝不触碰任何用户学习表。
+- **BE-12 / ET-11（复习统计与难点词回顾只读聚合，遵循 `docs/CONTRACTS_V0_4.md` §5 与 ADR-036）**：
+  - `features/review/domain/review_stats_models.dart` & `review_stats_repository.dart`：纯 Dart 不可变模型 `MasteryBreakdown`、`DailyStudyActivity`、`RetentionSummary`、`LeechReviewItem`、`ReviewStatsSnapshot` 与只读接口 `ReviewStatsRepository`（`getReviewStats({DateTime? now})`）。
+  - `features/review/application/get_review_stats.dart`：`GetReviewStats`。
+  - `features/review/data/drift_review_stats_repository.dart`：全程只读零写库；基于 `StudyPreferences.learningDayStartHour` 与 `computeLearningDay` 聚合连续 30 天本地学习日历；通过 `LEFT JOIN` / `INNER JOIN` 词库主表过滤孤儿 `learning_states` 并按 `stability >= 21.0` 互斥划分 `learning`/`reviewing`/`stable`；仅以 30 天内 `elapsed_days > 0` 跨天记录计算 `observedRetention`（无样本返回 `null`）；难点词按 `lapses DESC, last_studied_at DESC, content_id ASC` 排序，单词主词根锚点仅从已验证 `roots` 解析，绝不臆造词根。
 - 本轮未开放任意 `upsertState`、设置、备份、FSRS 调度和到期列表接口；这些不属于冻结的 v0.1 前端命令。
 
 ## 后续离线导入导出契约规划（未冻结 Dart 签名）
