@@ -25,7 +25,6 @@ const bundledV01SeedAssetPaths = <String>[
 ];
 
 /// Full ordered list of all approved bundled seed packages (currently: 109 roots, 811 words).
-/// Enabled in `EtyraApp` once FE-15 updates `app_launch_test.dart` to verify counts dynamically.
 const bundledAllSeedAssetPaths = <String>[
   bundledPilotSeedAssetPath,
   bundledCoreBatch2SeedAssetPath,
@@ -103,13 +102,13 @@ Future<Result<SeedImportReceipt>> ensureBundledSeedAssetImported(
   }
 }
 
-/// Loads and idempotently imports all bundled approved v0.1 seed packages
-/// (Pilot Batch 1 + Core Batch 2 = 50 Latin roots + 446 words) into [database].
-/// Never overwrites existing content or user learning progress.
+/// Loads and idempotently imports all bundled approved seed packages
+/// (Pilot Batch 1 + Core Batch 2 + Roots Batch 3 = 109 roots + 811 words) into
+/// [database]. Never overwrites existing content or user learning progress.
 Future<Result<List<SeedImportReceipt>>> ensureBundledV01SeedsImported(
   AppDatabase database, {
   AssetBundle? bundle,
-  List<String> assetPaths = bundledV01SeedAssetPaths,
+  List<String> assetPaths = bundledAllSeedAssetPaths,
 }) async {
   final receipts = <SeedImportReceipt>[];
   for (final path in assetPaths) {
