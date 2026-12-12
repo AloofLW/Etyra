@@ -78,7 +78,8 @@
 | `PM-01` | 对话 01（项目管理） | `feat/app-composition` / `main`（主工作树） | `BE-10` + `FE-15` + ET-10D Batch 3/4 全线通过 265/265 全量测试与 iOS 模拟器验收 | **Etyra v0.3（ET-10D 5,000+ 词库里程碑）已封版合入 `main`**（**109 词根 / 5,095 开放许可单词** + 5,000 词性能加固 + FSRS-6 原生离线优化器 + 离线备份合并恢复） |
 | `BE-10` | 对话 03（后端） | `feat/backend-et10d-scale-bench`（已合入并清理隐藏 worktree） | 基于 `9690761`；不改 schema | 已完成并集成（`8db6258` 已合入，265/265 全量通过，Drift 警告 0；5,200 词冷启动导入 483 ms、增量 4,800 词 219 ms、A–Z 检索 1–5 ms、每日队列 55 ms；对话 01 同步补齐 `seed_bootstrap.dart` 二次启动 `< 1 ms` 快路径） |
 | `FE-15` | 对话 02（前端） | `feat/frontend-et10d-launch-test`（已合入并清理隐藏 worktree） | 基于 `c8a91a2`；仅更新 `test/widget/app_launch_test.dart` | 已完成并集成（`3c28890` 已合入，265/265 全量通过，Drift 警告 0；`seed_bootstrap.dart` 已正式启用 Batch 3，启动即导入 **109 词根 / 811 单词**） |
-| `ET10D-B4` | 对话 01（项目管理） | `feat/app-composition` | `LovMus` 已签核 Batch 4（`2026-12-12T12:45:08Z`） | 已导出 `assets/seed/etyra_v0_3_words_batch4.json`（+4,284 词，SHA-256 `61c1f7db...`）并接入 `seed_bootstrap.dart`；全仓 **265/265 实测通过（0 Drift 警告）**，总正式开放许可词库正式跨过 5,000+ 目标达 **109 词根 / 5,095 单词** |
+| `ET10D-B4` | 对话 01（项目管理） | `feat/app-composition` | `LovMus` 已签核 Batch 4（`2026-12-12T12:45:08Z`） | 已导出 `assets/seed/etyra_v0_3_words_batch4.json`（+4,284 词，SHA-256 `61c1f7db...`）并封版合入 `main`（`8c48595`）；总正式开放许可词库达 **109 词根 / 5,095 单词** |
+| `ET10D-B5` | 对话 01（项目管理） | `feat/app-composition` | 基于 v0.3 `main`（`8c48595`） | 已生成 Batch 5 缺口补齐审校报告（`docs/ET10D_BATCH5_REVIEW.md`：292 个零污染开放许可词，含 `x-ray` 补齐 26/26 A–Z 满格与 `I`/`he`/`the`/`in`/`math`/`mom`/`biologist` 等核心词 → 合计 **109 词根 / 5,387 词**；228 条 Cambridge 词因 raw COW 噪音继续严格隔离），待 `LovMus` 签核 |
 
 ---
 
