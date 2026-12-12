@@ -71,6 +71,10 @@ Repository 是 domain 定义的抽象，返回领域模型或不可变结果，�
 - **BE-09（学习备份恢复兼容 `fsrs-rs` 参数档与单激活档合并规则）**：
   - `DriftStudyBackupRepository` 将 `fsrs_parameter_profiles.engine_name` 白名单扩展为 `{'dart-fsrs', 'fsrs-rs'}` 并校验 21 维有限 `weightsJson` 及合法 `evalMetricJson`（对未知引擎如 `sm2-legacy` 保持 fail-closed 返回 `Unsupported`，对非法权重或备份内多激活档返回 `Validation`，`learning_states` / `review_logs` 保持仅接受运行时引擎 `dart-fsrs` + `fsrs-6`）。
   - 跨设备合并 `fsrs_parameter_profiles` 时，`is_active` 作为可变激活指针单独按单激活档不变量裁决（双端同 ID 不可变参数仍严格比对，不一致返回 `Conflict`；默认档忽略 `created_at` 与 `is_active` 避免跨设备误冲突）；合并后始终保证表内恰好 1 条 `is_active = 1`（自定义档优先于仅默认档，双自定义档取较新 `created_at`，旧默认备份不回退本机活跃自定义档），且重复导入保持 100% 幂等（`alreadyApplied == true`）。
+- **BE-11 / ET-10C（手动词库包清单、只读差异预检与单事务增量导入，遵循 `docs/CONTRACTS_V0_4.md` 与 ADR-035）**：
+  - `features/content_import/domain/content_package_models.dart` & `content_package_repository.dart`：纯 Dart 不可变模型 `ContentPackageStatus`、`ContentPackageIssue`、`ContentPackageSourceSummary`、`ContentPackageDiffSummary`、`ContentPackageInspection`、`ContentPackageImportReceipt`、`InstalledContentPackage` 与接口 `ContentPackageRepository`（`listInstalledPackages()`、`inspectPackageJson(rawJson)`、`importPackageJson(rawJson)`）。
+  - `features/content_import/application/content_package_use_cases.dart`：`ListInstalledContentPackages`、`InspectContentPackage`、`ImportContentPackage`。
+  - `features/content_import/data/drift_content_package_repository.dart`：复用 `SeedPackageLoader` 严格格式/审核/许可/署名/引用门禁与 `SeedImporter` 规范序列化及分块批量写入；基于规范载荷以 `package:crypto` 计算 64 位小写 SHA-256；`inspectPackageJson` 全程只读零写库，精确返回 `newPackage`/`upgrade`/`alreadyImported`/`versionPayloadConflict`/`downgradeRejected`/`contentConflict`/`invalid` 与逐表差异/冲突定位；`importPackageJson` 在单 SQLite 事务内原子应用新增行与 `seed_imports` 收据，任何校验/冲突/写入异常完整回滚，且绝不触碰任何用户学习表。
 - 本轮未开放任意 `upsertState`、设置、备份、FSRS 调度和到期列表接口；这些不属于冻结的 v0.1 前端命令。
 
 ## 后续离线导入导出契约规划（未冻结 Dart 签名）

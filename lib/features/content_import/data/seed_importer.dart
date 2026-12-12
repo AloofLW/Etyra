@@ -20,19 +20,12 @@ final class SeedImporter {
   static const _mapper = ContentMapper();
 
   Future<Result<SeedImportReceipt>> importPackage(SeedPackage package) async {
-    final invalid = _validate(package);
+    final invalid = validatePackage(package);
     if (invalid != null) return Failure(invalid);
     try {
-      final groups = _rows(package);
+      final groups = canonicalTableRows(package);
       // The canonical payload includes human-review metadata as audit evidence.
-      final payload = jsonEncode({
-        'packageId': package.packageId,
-        'version': package.version,
-        'reviewedBy': package.reviewedBy,
-        'reviewReference': package.reviewReference,
-        'reviewedAt': package.reviewedAt.toIso8601String(),
-        'tables': groups,
-      });
+      final payload = encodeCanonicalPayload(package, groups);
       final count = groups.values.fold<int>(0, (n, rows) => n + rows.length);
       return await database.transaction(() async {
         final previous = await database
@@ -168,19 +161,30 @@ final class SeedImporter {
     }
 
     if (toInsert.isEmpty) return;
+    await insertRowsChunked(database, table, toInsert);
+  }
 
-    final columns = toInsert.first.keys.toList(growable: false);
+  /// Inserts [rows] into [table] using chunked multi-row `INSERT` statements
+  /// respecting SQLite's bind-variable ceiling. Caller must hold a transaction.
+  static Future<void> insertRowsChunked(
+    GeneratedDatabase database,
+    String table,
+    List<Map<String, Object?>> rows,
+  ) async {
+    if (rows.isEmpty) return;
+
+    final columns = rows.first.keys.toList(growable: false);
     final columnListSql = columns.join(', ');
     final singleRowPlaceholder =
         '(${List.filled(columns.length, '?').join(', ')})';
     final chunkSize = (_maxBindParamsPerStatement ~/ columns.length).clamp(
       1,
-      toInsert.length,
+      rows.length,
     );
 
-    for (var start = 0; start < toInsert.length; start += chunkSize) {
-      final end = (start + chunkSize) > toInsert.length
-          ? toInsert.length
+    for (var start = 0; start < rows.length; start += chunkSize) {
+      final end = (start + chunkSize) > rows.length
+          ? rows.length
           : start + chunkSize;
       final batchCount = end - start;
       final valuesPlaceholder = List.filled(
@@ -189,7 +193,7 @@ final class SeedImporter {
       ).join(', ');
       final args = <Object?>[];
       for (var i = start; i < end; i++) {
-        final row = toInsert[i];
+        final row = rows[i];
         for (final col in columns) {
           args.add(row[col]);
         }
@@ -201,7 +205,19 @@ final class SeedImporter {
     }
   }
 
-  DomainFailure? _validate(SeedPackage package) {
+  static String encodeCanonicalPayload(
+    SeedPackage package,
+    Map<String, List<Map<String, Object?>>> groups,
+  ) => jsonEncode({
+    'packageId': package.packageId,
+    'version': package.version,
+    'reviewedBy': package.reviewedBy,
+    'reviewReference': package.reviewReference,
+    'reviewedAt': package.reviewedAt.toIso8601String(),
+    'tables': groups,
+  });
+
+  static DomainFailure? validatePackage(SeedPackage package) {
     DomainFailure invalid(String key) =>
         DomainFailure(FailureKind.validation, key);
     if (package.packageId.trim().isEmpty || package.version <= 0) {
@@ -316,7 +332,9 @@ final class SeedImporter {
     return null;
   }
 
-  Map<String, List<Map<String, Object?>>> _rows(SeedPackage package) {
+  static Map<String, List<Map<String, Object?>>> canonicalTableRows(
+    SeedPackage package,
+  ) {
     // Stable list ordering, including source IDs, makes equivalent packages
     // independent of the order in which their content records were supplied.
     // Cache single-source JSON by identity and precompute row sort keys once
