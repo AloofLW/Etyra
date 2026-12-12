@@ -27,7 +27,9 @@ final class DailyPlanCandidateWord {
     required this.state,
     Iterable<String> verifiedRootIds = const [],
     this.retrievability,
-  }) : verifiedRootIds = List.unmodifiable(verifiedRootIds);
+  }) : verifiedRootIds = verifiedRootIds.isEmpty
+           ? const []
+           : List.unmodifiable(verifiedRootIds);
 
   final String wordId;
   final String normalizedWord;
@@ -261,18 +263,32 @@ final class DefaultDailyQueuePlanner implements DailyQueuePlanner {
         input.preferences.dailyNewLimit - input.newWordsStudiedToday,
       );
 
-      final newWords =
-          input.words
-              .where(
-                (w) =>
-                    w.state.state == FsrsMemoryState.newCard &&
-                    !scheduledWords.contains(w.wordId),
-              )
-              .toList()
-            ..sort((a, b) {
-              final byWord = a.normalizedWord.compareTo(b.normalizedWord);
-              return byWord != 0 ? byWord : a.wordId.compareTo(b.wordId);
-            });
+      final newWords = <DailyPlanCandidateWord>[];
+      var isAlreadySorted = true;
+      DailyPlanCandidateWord? previousWord;
+      for (final w in input.words) {
+        if (w.state.state != FsrsMemoryState.newCard ||
+            scheduledWords.contains(w.wordId)) {
+          continue;
+        }
+        if (isAlreadySorted && previousWord != null) {
+          final byWord = previousWord.normalizedWord.compareTo(
+            w.normalizedWord,
+          );
+          if (byWord > 0 ||
+              (byWord == 0 && previousWord.wordId.compareTo(w.wordId) > 0)) {
+            isAlreadySorted = false;
+          }
+        }
+        previousWord = w;
+        newWords.add(w);
+      }
+      if (!isAlreadySorted) {
+        newWords.sort((a, b) {
+          final byWord = a.normalizedWord.compareTo(b.normalizedWord);
+          return byWord != 0 ? byWord : a.wordId.compareTo(b.wordId);
+        });
+      }
 
       // 3a. Anchored new words grouped by verified anchored root (2-4 per family).
       final anchoredFamilies = <String, List<DailyPlanCandidateWord>>{};
