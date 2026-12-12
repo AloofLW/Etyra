@@ -1,6 +1,85 @@
 import 'package:flutter/cupertino.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../app/composition/content_package_file_gateway.dart';
+import '../../../app/composition/providers.dart';
+import '../../content_import/domain/content_package_models.dart';
 import '../../roots/presentation/widgets/fixture_widgets.dart';
+import '../../shared/domain/result.dart';
+
+/// Maps domain `InstalledContentPackage` to presentation view model.
+InstalledContentPackageView installedContentPackageViewFromDomain(
+  InstalledContentPackage package,
+) => InstalledContentPackageView(
+  packageId: package.packageId,
+  version: package.version,
+  reviewedBy: package.reviewedBy,
+  reviewReference: package.reviewReference,
+  reviewedAt: package.reviewedAt,
+  importedAt: package.importedAt,
+  itemCount: package.itemCount,
+);
+
+/// Maps domain `ContentPackageDiffSummary` to presentation view model.
+ContentPackageDiffView contentPackageDiffViewFromDomain(
+  ContentPackageDiffSummary diff,
+) => ContentPackageDiffView(
+  newRoots: diff.newRoots,
+  unchangedRoots: diff.unchangedRoots,
+  newAffixes: diff.newAffixes,
+  unchangedAffixes: diff.unchangedAffixes,
+  newWords: diff.newWords,
+  unchangedWords: diff.unchangedWords,
+  newComponents: diff.newComponents,
+  unchangedComponents: diff.unchangedComponents,
+  newExamples: diff.newExamples,
+  unchangedExamples: diff.unchangedExamples,
+  conflictCount: diff.conflictCount,
+);
+
+ContentPackageViewStatus _viewStatusFromDomain(ContentPackageStatus status) =>
+    switch (status) {
+      ContentPackageStatus.newPackage => ContentPackageViewStatus.newPackage,
+      ContentPackageStatus.upgrade => ContentPackageViewStatus.upgrade,
+      ContentPackageStatus.alreadyImported =>
+        ContentPackageViewStatus.alreadyImported,
+      ContentPackageStatus.versionPayloadConflict =>
+        ContentPackageViewStatus.versionPayloadConflict,
+      ContentPackageStatus.downgradeRejected =>
+        ContentPackageViewStatus.downgradeRejected,
+      ContentPackageStatus.contentConflict =>
+        ContentPackageViewStatus.contentConflict,
+      ContentPackageStatus.invalid => ContentPackageViewStatus.invalid,
+    };
+
+/// Maps domain `ContentPackageInspection` to presentation view model.
+ContentPackageInspectionView contentPackageInspectionViewFromDomain(
+  ContentPackageInspection inspection, {
+  String? fileName,
+}) => ContentPackageInspectionView(
+  status: _viewStatusFromDomain(inspection.status),
+  diff: contentPackageDiffViewFromDomain(inspection.diff),
+  sources: [
+    for (final source in inspection.sources)
+      ContentPackageSourceView(
+        sourceName: source.sourceName,
+        licenseName: source.licenseName,
+        attributionText: source.attributionText,
+      ),
+  ],
+  issues: [
+    for (final issue in inspection.issues)
+      ContentPackageIssueView(path: issue.path, code: issue.code),
+  ],
+  packageId: inspection.packageId,
+  version: inspection.version,
+  installedVersion: inspection.installedVersion,
+  reviewedBy: inspection.reviewedBy,
+  reviewReference: inspection.reviewReference,
+  reviewedAt: inspection.reviewedAt,
+  payloadSha256: inspection.payloadSha256,
+  fileName: fileName,
+);
 
 /// Maps content-import gateway and seed validation error codes to concise
 /// user-facing Chinese messages without exposing internal stack traces.
@@ -595,6 +674,300 @@ class ContentPackageImportResultCard extends StatelessWidget {
           ),
         if (onDone != null)
           FixtureAction(label: '完成', primary: true, onPressed: onDone),
+      ],
+    );
+  }
+}
+
+/// Interactive Cupertino pre-import confirmation page backed by
+/// `importContentPackageProvider`.
+class ContentPackageInspectionPage extends ConsumerStatefulWidget {
+  const ContentPackageInspectionPage({
+    super.key,
+    required this.rawJson,
+    required this.inspection,
+    this.fileName,
+  });
+
+  final String rawJson;
+  final ContentPackageInspection inspection;
+  final String? fileName;
+
+  @override
+  ConsumerState<ContentPackageInspectionPage> createState() =>
+      _ContentPackageInspectionPageState();
+}
+
+class _ContentPackageInspectionPageState
+    extends ConsumerState<ContentPackageInspectionPage> {
+  bool _busy = false;
+  String? _importError;
+
+  Future<void> _confirmImport() async {
+    final view = contentPackageInspectionViewFromDomain(
+      widget.inspection,
+      fileName: widget.fileName,
+    );
+    if (_busy || !view.canConfirmImport) return;
+    setState(() {
+      _busy = true;
+      _importError = null;
+    });
+
+    try {
+      final result = await ref.read(importContentPackageProvider)(
+        widget.rawJson,
+      );
+      if (!mounted) return;
+      switch (result) {
+        case Success<ContentPackageImportReceipt>(:final value):
+          Navigator.of(context).pop(value);
+        case Failure<ContentPackageImportReceipt>(:final error):
+          setState(() {
+            _busy = false;
+            _importError = contentPackageErrorMessage(error.messageKey);
+          });
+      }
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _busy = false;
+        _importError = contentPackageErrorMessage('seed.import_failed');
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final view = contentPackageInspectionViewFromDomain(
+      widget.inspection,
+      fileName: widget.fileName,
+    );
+    return FixtureScaffold(
+      title: '词库包预检',
+      leading: Semantics(
+        button: true,
+        label: '返回',
+        child: CupertinoButton(
+          padding: EdgeInsets.zero,
+          onPressed: _busy ? null : () => Navigator.of(context).pop(null),
+          child: ExcludeSemantics(
+            child: Text(
+              '返回',
+              style: TextStyle(color: FixtureTokens.accent(context)),
+            ),
+          ),
+        ),
+      ),
+      children: [
+        if (_importError != null)
+          Semantics(
+            liveRegion: true,
+            child: FixturePanel(
+              children: [
+                Text(
+                  _importError!,
+                  style: TextStyle(
+                    color: CupertinoColors.systemRed.resolveFrom(context),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ContentPackageInspectionPanel(
+          inspection: view,
+          busy: _busy,
+          onConfirmImport: _confirmImport,
+          onCancel: () => Navigator.of(context).pop(null),
+        ),
+      ],
+    );
+  }
+}
+
+/// Pushed Settings subpage for viewing installed content packages and
+/// importing local `etyra-seed-package` files without affecting study progress.
+class ContentPackageManagementPage extends ConsumerStatefulWidget {
+  const ContentPackageManagementPage({super.key});
+
+  @override
+  ConsumerState<ContentPackageManagementPage> createState() =>
+      _ContentPackageManagementPageState();
+}
+
+class _ContentPackageManagementPageState
+    extends ConsumerState<ContentPackageManagementPage> {
+  bool _loadingPackages = true;
+  String? _listError;
+  List<InstalledContentPackageView> _packages = const [];
+
+  bool _importBusy = false;
+  String? _notice;
+  ContentPackageImportResultView? _result;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadPackages();
+  }
+
+  Future<void> _loadPackages() async {
+    setState(() {
+      _loadingPackages = true;
+      _listError = null;
+    });
+    try {
+      final result = await ref.read(listInstalledContentPackagesProvider)();
+      if (!mounted) return;
+      setState(() {
+        _loadingPackages = false;
+        switch (result) {
+          case Success<List<InstalledContentPackage>>(:final value):
+            _packages = [
+              for (final pkg in value)
+                installedContentPackageViewFromDomain(pkg),
+            ];
+          case Failure<List<InstalledContentPackage>>(:final error):
+            _listError = contentPackageErrorMessage(error.messageKey);
+        }
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _loadingPackages = false;
+        _listError = contentPackageErrorMessage('storage.read_failed');
+      });
+    }
+  }
+
+  Future<void> _handlePickImportFile() async {
+    if (_importBusy) return;
+    setState(() {
+      _importBusy = true;
+      _notice = null;
+      _result = null;
+    });
+
+    try {
+      final outcome = await ref
+          .read(contentPackageFileGatewayProvider)
+          .pickPackageFile();
+      if (!mounted) return;
+      switch (outcome.status) {
+        case ContentPackageFileStatus.cancelled:
+          setState(() {
+            _importBusy = false;
+            _notice = '已取消选择词库包。';
+          });
+          return;
+        case ContentPackageFileStatus.failed:
+          setState(() {
+            _importBusy = false;
+            _result = ContentPackageImportResultView.failure(
+              errorMessage: contentPackageErrorMessage(outcome.errorCode),
+            );
+          });
+          return;
+        case ContentPackageFileStatus.completed:
+          final rawJson = outcome.content ?? '';
+          final inspectResult = await ref.read(inspectContentPackageProvider)(
+            rawJson,
+          );
+          if (!mounted) return;
+          switch (inspectResult) {
+            case Failure<ContentPackageInspection>(:final error):
+              setState(() {
+                _importBusy = false;
+                _result = ContentPackageImportResultView.failure(
+                  errorMessage: contentPackageErrorMessage(error.messageKey),
+                );
+              });
+            case Success<ContentPackageInspection>(:final value):
+              setState(() => _importBusy = false);
+              final receipt = await Navigator.of(context)
+                  .push<ContentPackageImportReceipt?>(
+                    FixturePageRoute<ContentPackageImportReceipt?>(
+                      context: context,
+                      builder: (_) => ContentPackageInspectionPage(
+                        rawJson: rawJson,
+                        inspection: value,
+                        fileName: outcome.fileName,
+                      ),
+                    ),
+                  );
+              if (!mounted || receipt == null) return;
+              setState(() {
+                _result = ContentPackageImportResultView.success(
+                  packageId: receipt.packageId,
+                  version: receipt.version,
+                  payloadSha256: receipt.payloadSha256,
+                  appliedDiff: contentPackageDiffViewFromDomain(
+                    receipt.appliedDiff,
+                  ),
+                  alreadyImported: receipt.alreadyImported,
+                );
+              });
+              await _loadPackages();
+              if (!receipt.alreadyImported ||
+                  receipt.appliedDiff.totalNewItems > 0) {
+                ref.read(studyDataRevisionProvider.notifier).bump();
+              }
+          }
+      }
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _importBusy = false;
+        _result = ContentPackageImportResultView.failure(
+          errorMessage: contentPackageErrorMessage('content_import.file_read_failed'),
+        );
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final secondary = FixtureTokens.secondary(context);
+    return FixtureScaffold(
+      title: '词库包管理',
+      leading: Semantics(
+        button: true,
+        label: '返回',
+        child: CupertinoButton(
+          padding: EdgeInsets.zero,
+          onPressed: _importBusy ? null : () => Navigator.of(context).pop(),
+          child: ExcludeSemantics(
+            child: Text(
+              '返回',
+              style: TextStyle(color: FixtureTokens.accent(context)),
+            ),
+          ),
+        ),
+      ),
+      children: [
+        ContentPackageManagementCard(
+          packages: _packages,
+          busy: _importBusy,
+          isLoading: _loadingPackages,
+          errorMessage: _listError,
+          onImportFile: _handlePickImportFile,
+          onRetry: _loadPackages,
+        ),
+        if (_notice != null)
+          Semantics(
+            liveRegion: true,
+            child: FixturePanel(
+              children: [
+                Text(_notice!, style: TextStyle(color: secondary)),
+              ],
+            ),
+          ),
+        if (_result != null)
+          ContentPackageImportResultCard(
+            result: _result!,
+            onDone: () => setState(() => _result = null),
+            onRetry: _handlePickImportFile,
+          ),
       ],
     );
   }

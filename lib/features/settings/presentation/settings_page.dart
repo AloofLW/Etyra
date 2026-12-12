@@ -8,6 +8,7 @@ import '../../review/domain/review_models.dart';
 import '../../roots/presentation/widgets/fixture_widgets.dart';
 import '../../shared/domain/catalog_overview.dart';
 import '../../shared/domain/result.dart';
+import 'content_package_views.dart';
 import 'fsrs_optimizer_views.dart';
 import 'study_backup_views.dart';
 
@@ -416,7 +417,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
   Widget build(BuildContext context) {
     ref.listen<int>(studyDataRevisionProvider, (_, next) {
       if (next == _lastOwnRevision) return;
-      _loadMemoryStatus();
+      _loadAll();
     });
     final secondary = FixtureTokens.secondary(context);
     final optimizer = ref.watch(localFsrsOptimizerAdapterProvider);
@@ -697,6 +698,15 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
             Text(
               '所有词库与学习记录仅保存在本机，无需联网或账号。',
               style: TextStyle(color: secondary),
+            ),
+            FixtureAction(
+              label: '词库包管理与手动导入',
+              onPressed: () => Navigator.of(context).push<void>(
+                FixturePageRoute<void>(
+                  context: context,
+                  builder: (_) => const ContentPackageManagementPage(),
+                ),
+              ),
             ),
           ],
         ),

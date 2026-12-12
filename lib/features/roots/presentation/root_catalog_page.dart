@@ -39,6 +39,7 @@ class _RootCatalogPageState extends ConsumerState<RootCatalogPage> {
   bool _loadingMore = false;
   bool _moreFailed = false;
   int _generation = 0;
+  int? _lastOwnRevision;
 
   void _retry() {
     setState(() {
@@ -84,6 +85,11 @@ class _RootCatalogPageState extends ConsumerState<RootCatalogPage> {
 
   @override
   Widget build(BuildContext context) {
+    ref.listen<int>(studyDataRevisionProvider, (prev, next) {
+      if (next == _lastOwnRevision || prev == next) return;
+      _lastOwnRevision = next;
+      _retry();
+    });
     final state = ref.watch(_rootsProvider);
     return FixtureScaffold(
       title: '词根',

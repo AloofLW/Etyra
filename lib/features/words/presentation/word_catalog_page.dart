@@ -57,6 +57,7 @@ class _WordCatalogPageState extends ConsumerState<WordCatalogPage> {
   bool _loadingMore = false;
   bool _moreFailed = false;
   int _generation = 0;
+  int? _lastOwnRevision;
 
   void _retry() {
     setState(() {
@@ -121,6 +122,11 @@ class _WordCatalogPageState extends ConsumerState<WordCatalogPage> {
 
   @override
   Widget build(BuildContext context) {
+    ref.listen<int>(studyDataRevisionProvider, (prev, next) {
+      if (next == _lastOwnRevision || prev == next) return;
+      _lastOwnRevision = next;
+      _retry();
+    });
     final wordsState = ref.watch(_wordsProvider(_selectedInitial));
     final initialsState = ref.watch(_wordInitialLettersProvider);
     final availableInitials = initialsState.when(
