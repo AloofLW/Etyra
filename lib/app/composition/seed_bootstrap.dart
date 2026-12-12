@@ -14,10 +14,22 @@ const bundledPilotSeedAssetPath = 'assets/seed/etyra_v0_1_pilot_batch1.json';
 const bundledCoreBatch2SeedAssetPath =
     'assets/seed/etyra_v0_1_core_batch2.json';
 
+/// Bundled ET-10D Batch 3 seed asset (+59 roots + 365 words, approved by LovMus).
+const bundledRootsBatch3SeedAssetPath =
+    'assets/seed/etyra_v0_3_roots_batch3.json';
+
 /// Ordered list of bundled approved v0.1 seed packages (total: 50 roots, 446 words).
 const bundledV01SeedAssetPaths = <String>[
   bundledPilotSeedAssetPath,
   bundledCoreBatch2SeedAssetPath,
+];
+
+/// Full ordered list of all approved bundled seed packages (currently: 109 roots, 811 words).
+/// Enabled in `EtyraApp` once FE-15 updates `app_launch_test.dart` to verify counts dynamically.
+const bundledAllSeedAssetPaths = <String>[
+  bundledPilotSeedAssetPath,
+  bundledCoreBatch2SeedAssetPath,
+  bundledRootsBatch3SeedAssetPath,
 ];
 
 /// Immutable `(packageId, version)` manifest for bundled app assets so repeat
@@ -30,6 +42,10 @@ const _bundledSeedManifest = <String, ({String packageId, int version})>{
   ),
   bundledCoreBatch2SeedAssetPath: (
     packageId: 'etyra-v0.1-core-batch2',
+    version: 1,
+  ),
+  bundledRootsBatch3SeedAssetPath: (
+    packageId: 'etyra-v0.3-roots-batch3',
     version: 1,
   ),
 };

@@ -1,6 +1,6 @@
 # ET-10D Batch 3 开放许可词根与关联词审校报告
 
-> 状态：**待人工签核（`pending_human_review`）**；本报告由 `tools/content/build_batch3_roots_review.py` 只读生成，未修改 `outputs/etyra-muse-review-20261129/Etyra_总交付_20261129.xlsx`，未导入任何词条。
+> 状态：**已人工签核（`approved`，审校人 `LovMus`，时间 `2026-12-12T11:32:48Z`）**；本报告由 `tools/content/build_batch3_roots_review.py` 只读生成，未修改 `outputs/etyra-muse-review-20261129/Etyra_总交付_20261129.xlsx`，未导入任何词条。
 
 ## 1. 规模与合规统计
 
