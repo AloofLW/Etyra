@@ -78,6 +78,7 @@
 | `PM-01` | 对话 01（项目管理） | `feat/app-composition` / `main`（主工作树） | `BE-08` + `BE-09` + `FE-14` 已全线合入并通过 263/263 全量测试、iOS 模拟器/Release 真机构建与模拟器人工体验验收 | **ET-09D-2（v0.2 全功能收官）已封版合入 `main`**（`bdcb3b6`）；现已启动 **ET-10D 词库扩充**：产出 Batch 3（59 新词根 + 365 开放许可关联词）审校报告待 `LovMus` 签核，并同步派发 `BE-10` 5,000 词规模性能基准 |
 | `BE-10` | 对话 03（后端） | `feat/backend-et10d-scale-bench`（已合入并清理隐藏 worktree） | 基于 `9690761`；不改 schema | 已完成并集成（`8db6258` 已合入，265/265 全量通过，Drift 警告 0；5,200 词冷启动导入 483 ms、增量 4,800 词 219 ms、A–Z 检索 1–5 ms、每日队列 55 ms；对话 01 同步补齐 `seed_bootstrap.dart` 二次启动 `< 1 ms` 快路径） |
 | `FE-15` | 对话 02（前端） | `feat/frontend-et10d-launch-test`（已合入并清理隐藏 worktree） | 基于 `c8a91a2`；仅更新 `test/widget/app_launch_test.dart` | 已完成并集成（`3c28890` 已合入，265/265 全量通过，Drift 警告 0；`seed_bootstrap.dart` 已正式启用 Batch 3，启动即导入 **109 词根 / 811 单词**） |
+| `ET10D-B4` | 对话 01（项目管理） | `feat/app-composition` | Batch 3（109 词根 / 811 词）与 `BE-10` 性能加固均已上线 | 已生成 Batch 4 开放许可审校报告（`docs/ET10D_BATCH4_REVIEW.md`，4,285 纯开放许可新词 → 合计 **109 词根 / 5,096 词**，0 受限来源、0 非英文释义、0 大小写碰撞），待 `LovMus` 签核 |
 
 ---
 
