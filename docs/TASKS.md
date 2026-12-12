@@ -75,7 +75,8 @@
 | `BE-08` | 对话 03（后端） | `feat/backend-et09d2-fsrs-optimizer`（已合入并清理隐藏 worktree） | 依赖对话 01 已落地的 `native/etyra_fsrs_ffi`、ADR-034 与 `docs/CONTRACTS_V0_2.md` §8 | 已完成并集成（`382afa3` 已合入并完成 4 个优化/激活/回退 provider 装配，256/256 全量通过，Drift 警告 0；跨引擎实测误差已记录） |
 | `BE-09` | 对话 03（后端） | `feat/backend-et09d2-backup-compat`（已合入并清理隐藏 worktree） | 基于 `BE-08`；遵循 ADR-033 / ADR-034 | 已完成并集成（`a06c27c` 已合入，263/263 全量通过，Drift 警告 0；备份恢复兼容 `'fsrs-rs'` 参数档与单激活档裁决） |
 | `FE-14` | 对话 02（前端） | `feat/frontend-et09d2-optimizer-ui`（已合入并清理隐藏 worktree） | 依赖 `BE-08` 与对话 01 装配的优化 provider | 已完成并集成（`c5df81f` 已合入，263/263 全量通过，Drift 警告 0；设置页离线微调、只读评估对比确认、一键恢复默认参数与 `fsrs-rs` 署名落地） |
-| `PM-01` | 对话 01（项目管理） | `feat/app-composition` / `main`（主工作树） | `BE-08` + `BE-09` + `FE-14` 已全线合入并通过 263/263 全量测试、iOS 模拟器/Release 真机构建与模拟器人工体验验收 | **ET-09D-2（v0.2 全功能收官）已封版合入 `main`**（含原生 `fsrs-rs 6.6.2` 离线 FSRS-6 参数微调、一键回退、备份兼容与开源署名；下一步可推进真机安装或 `ET-10D` 高中词库扩充） |
+| `PM-01` | 对话 01（项目管理） | `feat/app-composition` / `main`（主工作树） | `BE-08` + `BE-09` + `FE-14` 已全线合入并通过 263/263 全量测试、iOS 模拟器/Release 真机构建与模拟器人工体验验收 | **ET-09D-2（v0.2 全功能收官）已封版合入 `main`**（`bdcb3b6`）；现已启动 **ET-10D 词库扩充**：产出 Batch 3（59 新词根 + 365 开放许可关联词）审校报告待 `LovMus` 签核，并同步派发 `BE-10` 5,000 词规模性能基准 |
+| `BE-10` | 对话 03（后端） | `feat/backend-et10d-scale-bench`（`/Users/lovmus/Developer/.etyra-worktrees/be-et10d-scale-bench`） | 基于 `feat/app-composition` 最新基线；不改 schema | 待用户手动转发任务消息（5,000+ 词库规模下的 `SeedImporter` 冷启动单事务导入、`DailyQueuePlanner`、`WordIndexRepository` A–Z 分页/检索与备份导出性能基准实测与瓶颈加固） |
 
 ---
 
