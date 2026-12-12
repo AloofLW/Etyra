@@ -1,4 +1,7 @@
 import 'package:etyra/app/composition/providers.dart';
+import 'package:etyra/features/shared/data/drift_content_repository.dart';
+import 'package:etyra/features/shared/domain/catalog_overview.dart';
+import 'package:etyra/features/shared/domain/result.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -168,11 +171,21 @@ void main() {
     }
     await tester.pumpAndSettle();
 
+    final overviewResult = await DriftContentRepository(
+      database,
+    ).getCatalogOverview();
+    expect(overviewResult, isA<Success<CatalogOverview>>());
+    final overview = (overviewResult as Success<CatalogOverview>).value;
+    expect(overview.rootCount, greaterThanOrEqualTo(50));
+    expect(overview.wordCount, greaterThanOrEqualTo(446));
+
     // Tab 0 switches automatically to real v0.2 daily plan ready view.
     expect(find.text('今日计划'), findsOneWidget);
     expect(find.text('开始今日学习'), findsOneWidget);
     expect(
-      find.text('本地词库已就绪 · 50 个词根 · 446 个单词 · 学习记录保存在本机。'),
+      find.text(
+        '本地词库已就绪 · ${overview.rootCount} 个词根 · ${overview.wordCount} 个单词 · 学习记录保存在本机。',
+      ),
       findsOneWidget,
     );
     expect(find.text('开始学习演示'), findsNothing);
@@ -180,14 +193,14 @@ void main() {
     expect(find.textContaining('浏览词根'), findsNothing);
     expect(find.textContaining('浏览单词'), findsNothing);
 
-    // Tab 1 shows first page of the 50 bundled v0.1 roots without global CTA.
+    // Tab 1 shows first page of the bundled roots without global CTA.
     await tester.tap(find.text('词根').last);
     await tester.pumpAndSettle();
     expect(find.text('开始词根学习'), findsNothing);
     await tester.scrollUntilVisible(find.text('act- / ag-'), 250);
     expect(find.text('act- / ag-'), findsOneWidget);
 
-    // Tab 2 shows bundled v0.1 words without global CTA.
+    // Tab 2 shows bundled words without global CTA.
     await tester.tap(find.text('单词').last);
     await tester.pumpAndSettle();
     expect(find.text('开始单词学习'), findsNothing);
@@ -202,8 +215,10 @@ void main() {
       250,
     );
     expect(find.textContaining('FSRS-6 官方默认参数'), findsOneWidget);
-    await tester.scrollUntilVisible(find.text('已导入 50 个词根 · 446 个单词'), 250);
-    expect(find.text('已导入 50 个词根 · 446 个单词'), findsOneWidget);
+    final importedSummary =
+        '已导入 ${overview.rootCount} 个词根 · ${overview.wordCount} 个单词';
+    await tester.scrollUntilVisible(find.text(importedSummary), 250);
+    expect(find.text(importedSummary), findsOneWidget);
     await tester.scrollUntilVisible(find.text('English Wiktionary'), 250);
     expect(find.text('English Wiktionary'), findsOneWidget);
 
