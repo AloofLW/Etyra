@@ -1,3 +1,4 @@
+import 'package:drift/drift.dart' show Variable;
 import 'package:flutter/services.dart';
 
 import '../../database/app_database.dart';
@@ -19,6 +20,20 @@ const bundledV01SeedAssetPaths = <String>[
   bundledCoreBatch2SeedAssetPath,
 ];
 
+/// Immutable `(packageId, version)` manifest for bundled app assets so repeat
+/// cold launches can skip decoding multi-megabyte JSON files when the exact
+/// bundled package version is already recorded in `seed_imports`.
+const _bundledSeedManifest = <String, ({String packageId, int version})>{
+  bundledPilotSeedAssetPath: (
+    packageId: 'etyra-v0.1-pilot-batch1',
+    version: 1,
+  ),
+  bundledCoreBatch2SeedAssetPath: (
+    packageId: 'etyra-v0.1-core-batch2',
+    version: 1,
+  ),
+};
+
 /// Loads and idempotently imports a single bundled approved seed package into
 /// [database]. Never overwrites existing content or user learning progress.
 Future<Result<SeedImportReceipt>> ensureBundledSeedAssetImported(
@@ -26,6 +41,34 @@ Future<Result<SeedImportReceipt>> ensureBundledSeedAssetImported(
   required String assetPath,
   AssetBundle? bundle,
 }) async {
+  // Fast-path only for immutable app-bundled assets (never bypass when a
+  // custom test AssetBundle is injected).
+  final manifestEntry = bundle == null ? _bundledSeedManifest[assetPath] : null;
+  if (manifestEntry != null) {
+    try {
+      final rows = await database.customSelect(
+        'SELECT item_count FROM seed_imports '
+        'WHERE package_id = ? AND version = ? LIMIT 1',
+        variables: [
+          Variable<String>(manifestEntry.packageId),
+          Variable<int>(manifestEntry.version),
+        ],
+      ).get();
+      if (rows.isNotEmpty) {
+        return Success(
+          SeedImportReceipt(
+            packageId: manifestEntry.packageId,
+            version: manifestEntry.version,
+            itemCount: rows.single.read<int>('item_count'),
+            alreadyImported: true,
+          ),
+        );
+      }
+    } catch (_) {
+      // Fall through to full loader + importer path on any query error.
+    }
+  }
+
   final String rawJson;
   try {
     rawJson = await (bundle ?? rootBundle).loadString(assetPath);
