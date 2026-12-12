@@ -194,6 +194,14 @@
 - **两步式只读预检 + 单事务原子增量导入**：先只读解析、计算规范载荷 SHA-256 摘要、逐表比对新增/跳过/冲突数并汇总来源与开放许可，经用户确认后于单 SQLite 事务内原子写入；同版本重复导入 100% 幂等，同版本篡改、版本降级或同稳定 ID 字段变更均 fail-closed 整体拒绝并保持原库不变；SHA-256 诚实提示仅用于完整性校验而非发布者身份认证。
 - **原生 iOS 文件选择零第三方依赖**：在 `ios/Runner/AppDelegate.swift` 扩展 `pickContentPackageFile`（支持 `.json`/`.etyra`/纯文本，25 MB 上限与 UTF-8 校验），由 `lib/app/composition/content_package_file_gateway.dart` 封装 `ContentPackageFileGateway` 供设置页「词库包管理」消费。
 
+## ADR-036：v0.4 复习统计与难点词回顾只读聚合契约（ET-11）
+
+状态：接受（用户确认 v0.4 下一优先级为复习统计与难点词回顾，2026-12-12）。依据 `docs/ROADMAP.md`、`docs/MEMORY_MODEL_SPEC.md`、ADR-023、ADR-031 与 `docs/CONTRACTS_V0_4.md` §5 冻结以下边界：
+
+- **保持四 Tab 单一职责，零新增底栏**：在 Tab 0（学习首页）提供温和紧凑的「学习统计与难点词回顾」入口，推入独立页面 `ReviewStatsPage`，不增加第 5 个 Tab，不影响既有 Tab 0 极简主入口层次。
+- **零 Schema 变动，100% 诚实只读聚合**：直接复用既有 v2 表（`roots`、`words`、`word_components`、`learning_states`、`review_logs`、`study_preferences`）单快照只读聚合掌握分布（以 FSRS 稳定性 `stability >= 21.0` 区分长期稳定与巩固复习）、近 30 天遵循 `dayBoundaryHour` 切日的学习日历、仅统计跨天复习（`elapsed_days > 0`）的真实观察保留率（无样本返回 `null`，绝不虚构）与难点词（`is_leech == true`）列表。
+- **温和反焦虑与词根锚点联动**：统计页仅展示近 30 天活跃天数，不展示惩罚性断签红字；难点词若存在已验证的 `word_components(root)` 则提供一键跳转词根详情回看构词逻辑，无已验证词根时不臆造词源（ADR-005）。
+
 ## 待决问题
 
 - 初始词库具体采用的数据集/页面版本、逐条审核清单及词源复核人。

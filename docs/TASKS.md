@@ -83,6 +83,8 @@
 | `BE-11` | 对话 03（后端） | `feat/backend-et10c-content-packages`（已合入并清理隐藏 worktree） | 遵循 ADR-035 与 `docs/CONTRACTS_V0_4.md`；不改 schema（保持 v2） | 已完成并集成（`d67c175` 已合入并完成 4 个词库包 provider 装配，279/279 全量通过，Drift 警告 0） |
 | `FE-16` | 对话 02（前端） | `feat/frontend-et10c-package-views`（已合入并清理隐藏 worktree） | 与 `BE-11` 解耦并行；遵循 ADR-023、ADR-035 与 `docs/CONTRACTS_V0_4.md` | 已完成并集成（`398a50b` 已合入，279/279 全量通过，Drift 警告 0；设置页三大词库管理展示组件与 7 组测试就绪） |
 | `FE-17` | 对话 02（前端） | `feat/frontend-et10c-package-wiring`（已合入并清理隐藏 worktree） | 依赖 `BE-11`、`FE-16` 与对话 01 装配的 5 个 ET-10C provider | 已完成并集成（`2bbafbb` 已合入，283/283 全量通过，Drift 警告 0；设置 → 词库包管理、只读差异预检、单事务增量导入与四 Tab 实时刷新全线贯通，待模拟器/真机体验） |
+| `BE-12` | 对话 03（后端） | `feat/backend-et11-review-stats`（`/Users/lovmus/Developer/.etyra-worktrees/be-et11-review-stats`） | 遵循 ADR-036 与 `docs/CONTRACTS_V0_4.md` §5；不改 schema（保持 v2） | 待派发执行（已冻结契约，尚未收到交付结果） |
+| `FE-18` | 对话 02（前端） | `feat/frontend-et11-stats-views`（`/Users/lovmus/Developer/.etyra-worktrees/fe-et11-stats-views`） | 与 `BE-12` 解耦并行；遵循 ADR-023、ADR-036 与 `docs/CONTRACTS_V0_4.md` §5 | 待派发执行（已冻结契约，尚未收到交付结果） |
 
 ---
 

@@ -297,3 +297,176 @@ abstract interface class ContentPackageFileGateway {
 - `listInstalledContentPackagesProvider` → `ListInstalledContentPackages(...)`
 - `inspectContentPackageProvider` → `InspectContentPackage(...)`
 - `importContentPackageProvider` → `ImportContentPackage(...)`
+
+---
+
+## 5. ET-11：复习统计与难点词回顾（ADR-036）
+
+### 5.1 原则与边界
+
+1. **只读诚实统计，零焦虑、零虚构**：
+   - 所有指标均由本地 SQLite（`roots`、`words`、`word_components`、`learning_states`、`review_logs`、`study_preferences`）只读聚合生成，**零写入数据库**，不修改 schema（保持 `schemaVersion == 2`）。
+   - 遵循 `docs/MEMORY_MODEL_SPEC.md` 与 ADR-023：展示温和活跃天数（近 30 天活跃天数），不展示惩罚性断签红字；无跨天复习样本时 `observedRetention == null`，绝不虚构 0% 或 100%；难点词无已验证词根时 `anchorRootId == null`，绝不臆造词源（ADR-005）。
+   - 仅统计仍在当前词库表中存在的条目，不将备份恢复产生的孤儿进度误计入词库总数。
+2. **学习日边界一致性**：
+   - 近 30 天学习日历严格按 `StudyPreferences.dayBoundaryHour`（默认 `04:00`）与 `computeLearningDay(now, dayBoundaryHour)` 倒推连续 30 个本地学习日（含今日，按 `learningDay` 升序排列，无记录日 `reviewCount == 0`）。
+3. **分层归属**：
+   - 后端（对话 03）：`lib/features/review/domain/review_stats_models.dart`、`domain/review_stats_repository.dart`、`application/get_review_stats.dart`、`data/drift_review_stats_repository.dart`、`test/unit/backend/review_stats_test.dart`（纯 Dart，不依赖 Flutter UI）。
+   - 前端（对话 02）：`lib/features/review/presentation/review_stats_views.dart`（`FE-18` 预制组件）、`ReviewStatsPage` 与 Tab 0 入口接线（`FE-19`）。
+   - 对话 01：在 `BE-12` 合入后于 `lib/app/composition/providers.dart` 装配 `reviewStatsRepositoryProvider` 与 `getReviewStatsProvider`。
+
+### 5.2 冻结领域模型（`lib/features/review/domain/review_stats_models.dart`）
+
+```dart
+/// 词根或单词的互斥掌握阶段分布。
+final class MasteryBreakdown {
+  const MasteryBreakdown({
+    required this.totalCount,
+    required this.learningCount,
+    required this.reviewingCount,
+    required this.stableCount,
+    required this.leechCount,
+  });
+
+  /// 本机词库中该类型的总条目数。
+  final int totalCount;
+
+  /// 初学/重学中：`fsrs_state IN ('learning', 'relearning')`，或仅 v1 `stage == 'learning'`。
+  final int learningCount;
+
+  /// 巩固复习中：`fsrs_state == 'review'` 且 `(stability == null || stability < 21.0)`，或仅 v1 `stage == 'learned'`。
+  final int reviewingCount;
+
+  /// 长期稳定：`fsrs_state == 'review'` 且 `stability >= 21.0`（FSRS 21 天成熟阈值）。
+  final int stableCount;
+
+  /// 当前标记为难点词（`is_leech == true`）的数量（与阶段分布正交）。
+  final int leechCount;
+
+  int get studiedCount => learningCount + reviewingCount + stableCount;
+  int get unstudiedCount => (totalCount - studiedCount).clamp(0, totalCount);
+}
+
+/// 单个学习日（遵循 dayBoundaryHour 切日）的复习活跃统计。
+final class DailyStudyActivity {
+  const DailyStudyActivity({
+    required this.learningDay,
+    required this.reviewCount,
+    required this.recalledCount,
+    required this.againCount,
+  });
+
+  /// `YYYY-MM-DD` 本地学习日标识。
+  final String learningDay;
+  final int reviewCount;
+  final int recalledCount;
+  final int againCount;
+}
+
+/// 近 30 天跨天复习（`elapsed_days > 0`）的真实保留率摘要。
+final class RetentionSummary {
+  const RetentionSummary({
+    required this.crossDayReviewCount,
+    required this.crossDayRecalledCount,
+    required this.targetRetention,
+  });
+
+  final int crossDayReviewCount;
+  final int crossDayRecalledCount;
+  final double targetRetention;
+
+  /// 无跨天样本时为 null，绝不虚构 0% 或 100%。
+  double? get observedRetention => crossDayReviewCount == 0
+      ? null
+      : crossDayRecalledCount / crossDayReviewCount;
+}
+
+/// 难点词（`is_leech == true`）清单项，可选附带已验证主词根锚点。
+final class LeechReviewItem {
+  LeechReviewItem({
+    required this.contentType,
+    required this.contentId,
+    required this.displayText,
+    required this.meaning,
+    required this.lapses,
+    required this.reps,
+    DateTime? lastStudiedAt,
+    this.anchorRootId,
+    this.anchorRootDisplayForm,
+    this.anchorRootMeaning,
+  }) : lastStudiedAt = lastStudiedAt?.toUtc();
+
+  final ContentType contentType;
+  final String contentId;
+  final String displayText;
+  final String meaning;
+  final int lapses;
+  final int reps;
+  final DateTime? lastStudiedAt;
+
+  /// 仅当该单词存在已验证的 `word_components(root)` 时非空；无词根时不臆造。
+  final String? anchorRootId;
+  final String? anchorRootDisplayForm;
+  final String? anchorRootMeaning;
+
+  bool get hasAnchorRoot => anchorRootId != null && anchorRootId!.isNotEmpty;
+}
+
+/// 只读学习统计与难点词回顾完整快照。
+final class ReviewStatsSnapshot {
+  ReviewStatsSnapshot({
+    required DateTime generatedAt,
+    required this.todayLearningDay,
+    required this.rootMastery,
+    required this.wordMastery,
+    required this.retention,
+    required this.totalReviewCount,
+    required this.todayReviewCount,
+    required Iterable<DailyStudyActivity> recent30Days,
+    required Iterable<LeechReviewItem> leechItems,
+  }) : generatedAt = generatedAt.toUtc(),
+       recent30Days = List.unmodifiable(recent30Days),
+       leechItems = List.unmodifiable(leechItems);
+
+  final DateTime generatedAt;
+  final String todayLearningDay;
+  final MasteryBreakdown rootMastery;
+  final MasteryBreakdown wordMastery;
+  final RetentionSummary retention;
+  final int totalReviewCount;
+  final int todayReviewCount;
+
+  /// 固定 30 天，按 `learningDay` 升序（末尾为 `todayLearningDay`）。
+  final List<DailyStudyActivity> recent30Days;
+
+  /// 按 `lapses DESC, last_studied_at DESC, content_id ASC` 排序。
+  final List<LeechReviewItem> leechItems;
+
+  int get activeDaysLast30 =>
+      recent30Days.where((day) => day.reviewCount > 0).length;
+}
+```
+
+### 5.3 仓储与用例契约
+
+- `ReviewStatsRepository`（`lib/features/review/domain/review_stats_repository.dart`）：
+  ```dart
+  abstract interface class ReviewStatsRepository {
+    /// 只读聚合当前学习统计快照；`now` 省略时取本地当前时间。
+    Future<Result<ReviewStatsSnapshot>> getReviewStats({DateTime? now});
+  }
+  ```
+- `GetReviewStats`（`lib/features/review/application/get_review_stats.dart`）：
+  ```dart
+  final class GetReviewStats {
+    const GetReviewStats(this.repository);
+    final ReviewStatsRepository repository;
+
+    Future<Result<ReviewStatsSnapshot>> call({DateTime? now}) =>
+        repository.getReviewStats(now: now);
+  }
+  ```
+- 后续 Provider 装配（待 `BE-12` 合入后由对话 01 在 `lib/app/composition/providers.dart` 启用）：
+  - `reviewStatsRepositoryProvider` → `DriftReviewStatsRepository(ref.watch(appDatabaseProvider))`
+  - `getReviewStatsProvider` → `GetReviewStats(ref.watch(reviewStatsRepositoryProvider))`
+
