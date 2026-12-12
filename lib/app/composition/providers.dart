@@ -7,6 +7,9 @@ import '../../database/app_database.dart';
 import '../../features/backup/application/study_backup_use_cases.dart';
 import '../../features/backup/data/drift_study_backup_repository.dart';
 import '../../features/backup/domain/study_backup_repository.dart';
+import '../../features/content_import/application/content_package_use_cases.dart';
+import '../../features/content_import/data/drift_content_package_repository.dart';
+import '../../features/content_import/domain/content_package_repository.dart';
 import '../../features/review/application/fsrs_optimization_use_cases.dart';
 import '../../features/review/application/review_use_cases.dart';
 import '../../features/review/data/dart_fsrs_engine_adapter.dart';
@@ -252,6 +255,25 @@ final backupFileGatewayProvider = Provider<BackupFileGateway>(
 );
 
 // --- v0.4 (ET-10C) Manual Content Package Management ---
+
+final contentPackageRepositoryProvider = Provider<ContentPackageRepository>(
+  (ref) => DriftContentPackageRepository(ref.watch(appDatabaseProvider)),
+);
+
+final listInstalledContentPackagesProvider =
+    Provider<ListInstalledContentPackages>(
+      (ref) => ListInstalledContentPackages(
+        ref.watch(contentPackageRepositoryProvider),
+      ),
+    );
+
+final inspectContentPackageProvider = Provider<InspectContentPackage>(
+  (ref) => InspectContentPackage(ref.watch(contentPackageRepositoryProvider)),
+);
+
+final importContentPackageProvider = Provider<ImportContentPackage>(
+  (ref) => ImportContentPackage(ref.watch(contentPackageRepositoryProvider)),
+);
 
 final contentPackageFileGatewayProvider = Provider<ContentPackageFileGateway>(
   (ref) => const MethodChannelContentPackageFileGateway(),

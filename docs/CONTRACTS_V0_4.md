@@ -286,7 +286,7 @@ abstract interface class ContentPackageFileGateway {
 | 文件选择网关 | `content_import.file_too_large` | 词库包文件超过 25 MB 上限 |
 | 文件选择网关 | `content_import.invalid_utf8` | 文件不是有效的 UTF-8 文本（如误选 `.xlsx` / `.zip` 等二进制文件） |
 | 文件选择网关 | `content_import.file_read_failed` | 读取所选文件失败 |
-| 包格式与审核门禁 | `seed.malformed_json` / `seed.unsupported_format` / `seed.unsupported_format_version` / `seed.unapproved_record` / `seed.unverified_record` / `seed.unapproved_redistribution` / `seed.missing_attribution` / `seed.missing_reference` / `seed.unknown_field` 等 | 完整沿用 `SeedPackageLoader` 与 `SeedImporter` 冻结错误码 |
+| 包格式与审核门禁 | `seed.malformed_json` / `seed.unsupported_format` / `seed.unsupported_format_version` / `seed.record_not_approved` / `seed.record_not_verified` / `seed.source_not_redistributable` / `seed.attribution_required` / `seed.dangling_component` / `seed.dangling_example` / `seed.unknown_field` 等 | 完整沿用 `SeedPackageLoader` 与 `SeedImporter` 冻结错误码 |
 | 版本与冲突 | `seed.version_payload_changed` / `seed.downgrade_rejected` / `seed.existing_content_changed` | 同版本载荷变更、降级或同稳定 ID 字段冲突 |
 | 存储 | `seed.import_failed` / `storage.read_failed` | SQLite 读写失败（写入失败已自动回滚） |
 
