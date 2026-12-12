@@ -1,6 +1,6 @@
 # ET-10D Batch 5 延后缺口开放许可补齐审校报告
 
-> 状态：**待人工签核（`pending_human_review`）**；本报告由 `tools/content/build_batch5_gaps_review.py` 只读生成，**0 字复制自 Cambridge 等受限词典**，全部候选均严格溯源至 OEWN 2024/2025（CC BY 4.0）、COW 1.1（CC BY 4.0）或 English Wiktionary / Kaikki（CC BY-SA 4.0）。
+> 状态：**已人工签核（`approved`，审校人 `LovMus`，时间 `2026-12-12T13:15:35Z`）**；本报告由 `tools/content/build_batch5_gaps_review.py` 只读生成，**0 字复制自 Cambridge 等受限词典**，全部候选均严格溯源至 OEWN 2024/2025（CC BY 4.0）、COW 1.1（CC BY 4.0）或 English Wiktionary / Kaikki（CC BY-SA 4.0）。
 
 ## 1. 缺口补齐统计
 

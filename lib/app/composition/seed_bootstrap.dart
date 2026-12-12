@@ -22,18 +22,23 @@ const bundledRootsBatch3SeedAssetPath =
 const bundledWordsBatch4SeedAssetPath =
     'assets/seed/etyra_v0_3_words_batch4.json';
 
+/// Bundled ET-10D Batch 5 seed asset (+292 clean open-license gap words, approved by LovMus).
+const bundledWordsBatch5SeedAssetPath =
+    'assets/seed/etyra_v0_3_words_batch5.json';
+
 /// Ordered list of bundled approved v0.1 seed packages (total: 50 roots, 446 words).
 const bundledV01SeedAssetPaths = <String>[
   bundledPilotSeedAssetPath,
   bundledCoreBatch2SeedAssetPath,
 ];
 
-/// Full ordered list of all approved bundled seed packages (total: 109 roots, 5,095 words).
+/// Full ordered list of all approved bundled seed packages (total: 109 roots, 5,387 words).
 const bundledAllSeedAssetPaths = <String>[
   bundledPilotSeedAssetPath,
   bundledCoreBatch2SeedAssetPath,
   bundledRootsBatch3SeedAssetPath,
   bundledWordsBatch4SeedAssetPath,
+  bundledWordsBatch5SeedAssetPath,
 ];
 
 /// Immutable `(packageId, version)` manifest for bundled app assets so repeat
@@ -54,6 +59,10 @@ const _bundledSeedManifest = <String, ({String packageId, int version})>{
   ),
   bundledWordsBatch4SeedAssetPath: (
     packageId: 'etyra-v0.3-words-batch4',
+    version: 1,
+  ),
+  bundledWordsBatch5SeedAssetPath: (
+    packageId: 'etyra-v0.3-words-batch5',
     version: 1,
   ),
 };
@@ -112,9 +121,9 @@ Future<Result<SeedImportReceipt>> ensureBundledSeedAssetImported(
 }
 
 /// Loads and idempotently imports all bundled approved seed packages
-/// (Pilot Batch 1 + Core Batch 2 + Roots Batch 3 + Words Batch 4 = 109 roots +
-/// 5,095 words) into [database]. Never overwrites existing content or user
-/// learning progress.
+/// (Pilot + Batch 2 + Batch 3 + Batch 4 + Batch 5 = 109 roots + 5,387 words,
+/// 26/26 A-Z coverage) into [database]. Never overwrites existing content or
+/// user learning progress.
 Future<Result<List<SeedImportReceipt>>> ensureBundledV01SeedsImported(
   AppDatabase database, {
   AssetBundle? bundle,
