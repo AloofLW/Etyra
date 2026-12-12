@@ -34,6 +34,11 @@ final class DriftReviewRepository implements ReviewRepository {
        _clock = clock ?? DateTime.now;
 
   static const _urgentRetrievabilityThreshold = 0.50;
+  static const _expectedWeightCount = 21;
+  static const _compatibleProfileEngines = {
+    DartFsrsEngineAdapter.engineNameValue,
+    'fsrs-rs',
+  };
 
   final GeneratedDatabase database;
   final FsrsEngineAdapter _engine;
@@ -561,15 +566,22 @@ final class DriftReviewRepository implements ReviewRepository {
     required double desiredRetention,
   }) {
     final engineName = row.read<String>('engine_name');
-    if (engineName != _engine.info.engineName) {
+    if (engineName != _engine.info.engineName &&
+        !_compatibleProfileEngines.contains(engineName)) {
       _fail(FailureKind.unsupported, 'review.unsupported_scheduler_engine');
     }
     final rawWeights = row.read<String>('weights_json');
     final decoded = jsonDecode(rawWeights);
-    if (decoded is! List) {
+    if (decoded is! List || decoded.length != _expectedWeightCount) {
       _fail(FailureKind.storage, 'storage.invalid_fsrs_profile');
     }
-    final weights = decoded.map((e) => (e as num).toDouble()).toList();
+    final weights = <double>[];
+    for (final entry in decoded) {
+      if (entry is! num || !entry.toDouble().isFinite) {
+        _fail(FailureKind.storage, 'storage.invalid_fsrs_profile');
+      }
+      weights.add(entry.toDouble());
+    }
     return FsrsParameters(
       profileId: row.read<String>('id'),
       paramsVersion: row.read<String>('params_version'),

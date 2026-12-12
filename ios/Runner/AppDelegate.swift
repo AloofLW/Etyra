@@ -14,6 +14,7 @@ import UniformTypeIdentifiers
   }
 
   func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
+    _ = etyra_fsrs_keep_symbols()
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "EtyraBackupFiles") {
       let channel = FlutterMethodChannel(

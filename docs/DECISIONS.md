@@ -176,6 +176,15 @@
 - **只合并与 Fail-Closed**：先只读预检预览差异再单事务原子合并，重复导入 100% 幂等；同 ID 不同载荷的不可变记录或不可归并分叉返回 `Conflict` 整体拒绝；遇到未知 FSRS 引擎/版本/状态返回 `Unsupported` 不静默重算。
 - **ET-09D-2（`fsrs-rs` 离线参数微调）前置说明**：经核查本机当前未安装 Rust 工具链（`rustc`/`cargo`），`ET-09D-1`（备份恢复）先行零阻塞落地，`ET-09D-2` 待用户确认是否在本机安装 Rust + iOS targets 后启动。
 
+## ADR-034：ET-09D-2 原生 `fsrs-rs` 薄 C-FFI 基建、版本锁定与链接边界
+
+状态：接受（用户授权安装 Rust 工具链并启动 ET-09D-2，2026-12-06）。
+
+- **上游版本与许可锁定**：锁定官方 Rust crate **`fsrs = "=6.6.2"`**（`open-spaced-repetition/fsrs-rs`，**BSD-3-Clause** 许可）。该版本对应 **FSRS-6（21 权重）**，与 `dart-fsrs 2.0.1` 默认权重与算法模型完全对齐，且生产依赖已移除重型 `burn` 框架（纯解析梯度实现，无机器学习大框架包体负担）。许可署名将在 `FE-14` 同步补充至设置页开源许可区域。
+- **薄 C-FFI 边界（零 `flutter_rust_bridge`）**：在 `native/etyra_fsrs_ffi/` 提供约 360 行纯 C-ABI 封装（`etyra_fsrs_version_json`、`etyra_fsrs_evaluate_json`、`etyra_fsrs_optimize_json`、`etyra_fsrs_next_states_json`、`etyra_fsrs_free_string`、`etyra_fsrs_keep_symbols`），统一采用 JSON 编解码与配对释放，避免复杂跨语言代码生成栈。
+- **iOS 链接与体积实测**：通过 `tools/native/build_fsrs_ffi.sh` 产出多架构 `ios/Frameworks/EtyraFsrsFfi.xcframework`（`aarch64-apple-ios` 真机 + `x86_64-apple-ios` / `aarch64-apple-ios-sim` 模拟器通用静态库）及 macOS 宿主测试动态库（`553 KB`）。`ios/Runner/AppDelegate.swift` 调用 `etyra_fsrs_keep_symbols()` 保证链接器在 Release 死代码裁剪下仍完整导出 6 个 C-FFI 符号；实测 Release 真机 `Runner` 可执行文件总计 `752 KB`（整包 `Runner.app` 仅 `21.3 MB`）。编译产物列入 `.gitignore`，由已提交的 `Cargo.toml` + `Cargo.lock` + `tools/native/build_fsrs_ffi.sh` 可复现构建。
+- **业务与线程约束**：Dart 侧须通过 `dart:ffi` + `Isolate.run` 在后台 Isolate 执行优化与评估，严禁阻塞 UI 线程；执行优化先只读预览评估指标（`logLoss`、`rmseBins`、`improvedOverBaseline`），经用户显式确认后再单事务激活新参数档，保留一键回退官方默认权重能力，绝不改写历史 `review_logs`。
+
 ## 待决问题
 
 - 初始词库具体采用的数据集/页面版本、逐条审核清单及词源复核人。

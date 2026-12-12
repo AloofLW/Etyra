@@ -62,6 +62,15 @@ Repository 是 domain 定义的抽象，返回领域模型或不可变结果，�
   - `features/backup/domain/study_backup_models.dart` & `study_backup_repository.dart`：不可变模型 `StudyBackupCounts`、`StudyBackupIssue`、`StudyBackupMergePreview`、`StudyBackupExportResult`、`StudyBackupInspection`、`StudyBackupImportReceipt` 与纯字符串接口 `StudyBackupRepository`（`exportBackup()`、`inspectBackup(json)`、`importBackup(json)`）。
   - `features/backup/data/drift_study_backup_repository.dart`：仅导出 7 张用户表 + `seed_imports(package_id, version)` 轻量引用，严禁携带任何词库正文；以 `package:crypto` 计算规范载荷 SHA-256；`inspectBackup` 全程只读零写入；`importBackup` 在单 SQLite 事务内执行只合并恢复（不可变记录幂等跳过/冲突拒绝、`learning_states` 单调进展合入/分叉拒绝/未知调度 fail-closed、`study_preferences` 白名单按较新 `updated_at` 合入、缺失词条保留进度并统计 `missingContentCount`）。
   - `features/backup/application/study_backup_use_cases.dart`：`ExportStudyBackup`、`InspectStudyBackup`、`ImportStudyBackup`。
+- **BE-08 / ET-09D-2（`fsrs-rs 6.6.2` 本地离线 FFI 优化器、参数档激活与一键回退，遵循 `docs/CONTRACTS_V0_2.md` §8 与 ADR-034）**：
+  - `features/review/domain/fsrs_optimization_repository.dart`：新增独立接口 `FsrsOptimizationRepository`（`loadTrainingItems()`、`previewOptimization()`、`activateOptimizedParameters(optimization)`、`rollbackToDefaultParameters()`），不破坏既有 `ReviewRepository` 与 `FsrsEngineAdapter` 签名。
+  - `features/review/application/fsrs_optimization_use_cases.dart`：`PreviewFsrsOptimization`、`ActivateFsrsOptimization`、`RollbackFsrsParameters`。
+  - `features/review/data/ffi_local_fsrs_optimizer_adapter.dart`：`FfiLocalFsrsOptimizerAdapter`（唯一允许引入 `dart:ffi` / `package:ffi` 的文件），通过 `DynamicLibrary.process()`（iOS）或 `ETYRA_FSRS_FFI_LIB` / 宿主相对路径（macOS 单测）探测 `etyra_fsrs_version_json` 并在库缺失时诚实降级为 `isAvailable == false`；所有 `optimize` / `evaluate` / `queryNextStates` 重计算均在独立 `Isolate.run` 中执行并在 `try/finally` 内释放全部原生内存（`etyra_fsrs_free_string` + `calloc.free`）。
+  - `features/review/data/drift_fsrs_optimization_repository.dart`：`DriftFsrsOptimizationRepository`，严格只读构造按卡片时间序前缀训练样本、`previewOptimization()` 执行 400 条有效 `review_logs` 门槛且零写库；`activateOptimizedParameters()` 先用运行时调度器校验 21 权重合法性，再于单 SQLite 事务内置旧档 `is_active = 0` 并写入激活新档（`eval_metric_json` 持久化评估摘要，绝不篡改 `review_logs` / `learning_states`）；`rollbackToDefaultParameters()` 单事务幂等切回 `is_default = 1` 默认档并保留历史自定义档记录。
+  - `DriftReviewRepository._decodeProfile` 同步允许读取由 `fsrs-rs` 产出的 21 权重 FSRS-6 参数档，对未知调度引擎继续 fail-closed 返回 `Unsupported`。
+- **BE-09（学习备份恢复兼容 `fsrs-rs` 参数档与单激活档合并规则）**：
+  - `DriftStudyBackupRepository` 将 `fsrs_parameter_profiles.engine_name` 白名单扩展为 `{'dart-fsrs', 'fsrs-rs'}` 并校验 21 维有限 `weightsJson` 及合法 `evalMetricJson`（对未知引擎如 `sm2-legacy` 保持 fail-closed 返回 `Unsupported`，对非法权重或备份内多激活档返回 `Validation`，`learning_states` / `review_logs` 保持仅接受运行时引擎 `dart-fsrs` + `fsrs-6`）。
+  - 跨设备合并 `fsrs_parameter_profiles` 时，`is_active` 作为可变激活指针单独按单激活档不变量裁决（双端同 ID 不可变参数仍严格比对，不一致返回 `Conflict`；默认档忽略 `created_at` 与 `is_active` 避免跨设备误冲突）；合并后始终保证表内恰好 1 条 `is_active = 1`（自定义档优先于仅默认档，双自定义档取较新 `created_at`，旧默认备份不回退本机活跃自定义档），且重复导入保持 100% 幂等（`alreadyApplied == true`）。
 - 本轮未开放任意 `upsertState`、设置、备份、FSRS 调度和到期列表接口；这些不属于冻结的 v0.1 前端命令。
 
 ## 后续离线导入导出契约规划（未冻结 Dart 签名）

@@ -72,7 +72,10 @@
 | `FE-11` | 对话 02（前端） | `feat/frontend-et09d-backup-ui`（已合入并清理隐藏 worktree） | 遵循 ADR-022/023/033 | 已完成并集成（`133d93e` 已合入，241/241 全量通过，Drift 警告 0） |
 | `FE-12` | 对话 02（前端） | `feat/frontend-et09d-backup-wiring`（已合入并清理隐藏 worktree） | 依赖 `BE-07`、对话 01 装配的备份 provider 与 `backupFileGatewayProvider` | 已完成并集成（`991ff79` 已合入，246/246 全量通过，Drift 警告 0；ET-09D-1 离线导出/预检/只合并恢复全链路在设置页贯通，模拟器人工体验通过） |
 | `FE-13` | 对话 02（前端） | `feat/frontend-cross-tab-refresh`（已合入并清理隐藏 worktree） | 依赖对话 01 在 `providers.dart` 新增的 `studyDataRevisionProvider` | 已完成并集成（`287bd18` 已合入，248/248 全量通过，Drift 警告 0；Tab 0 ↔ Tab 1/2/3 学习与备份变更即时同步） |
-| `PM-01` | 对话 01（项目管理） | `feat/app-composition` / `main`（主工作树） | `BE-05..07` + `FE-09..13` + 原生 iOS Files 桥接全部合入并通过 248/248 全量测试与模拟器验证 | v0.2 核心基线已封版合入 `main`（含 FSRS-6 记忆模型、单词右侧 A–Z 字母索引、离线 JSON 备份与只合并恢复、跨 Tab 实时刷新；后续按需推进 `ET-09D-2` `fsrs-rs` 或 `ET-10D` 词库扩充） |
+| `BE-08` | 对话 03（后端） | `feat/backend-et09d2-fsrs-optimizer`（已合入并清理隐藏 worktree） | 依赖对话 01 已落地的 `native/etyra_fsrs_ffi`、ADR-034 与 `docs/CONTRACTS_V0_2.md` §8 | 已完成并集成（`382afa3` 已合入并完成 4 个优化/激活/回退 provider 装配，256/256 全量通过，Drift 警告 0；跨引擎实测误差已记录） |
+| `BE-09` | 对话 03（后端） | `feat/backend-et09d2-backup-compat`（已合入并清理隐藏 worktree） | 基于 `BE-08`；遵循 ADR-033 / ADR-034 | 已完成并集成（`a06c27c` 已合入，263/263 全量通过，Drift 警告 0；备份恢复兼容 `'fsrs-rs'` 参数档与单激活档裁决） |
+| `FE-14` | 对话 02（前端） | `feat/frontend-et09d2-optimizer-ui`（已合入并清理隐藏 worktree） | 依赖 `BE-08` 与对话 01 装配的优化 provider | 已完成并集成（`c5df81f` 已合入，263/263 全量通过，Drift 警告 0；设置页离线微调、只读评估对比确认、一键恢复默认参数与 `fsrs-rs` 署名落地） |
+| `PM-01` | 对话 01（项目管理） | `feat/app-composition` / `main`（主工作树） | `BE-08` + `BE-09` + `FE-14` 已全线合入并通过 263/263 全量测试、iOS 模拟器/Release 真机构建与模拟器人工体验验收 | **ET-09D-2（v0.2 全功能收官）已封版合入 `main`**（含原生 `fsrs-rs 6.6.2` 离线 FSRS-6 参数微调、一键回退、备份兼容与开源署名；下一步可推进真机安装或 `ET-10D` 高中词库扩充） |
 
 ---
 
