@@ -82,7 +82,7 @@
 | `ET10D-B5` | 对话 01（项目管理） | `feat/app-composition` | `LovMus` 已签核 Batch 5（`2026-12-12T13:15:35Z`） | 已导出 `assets/seed/etyra_v0_3_words_batch5.json`（+292 词，SHA-256 `c57ecbdd...`）并封版合入 `main`（`c55a9c0`）；总正式开放许可词库达 **109 词根 / 5,387 单词**，A–Z **26/26 全满覆盖** |
 | `BE-11` | 对话 03（后端） | `feat/backend-et10c-content-packages`（已合入并清理隐藏 worktree） | 遵循 ADR-035 与 `docs/CONTRACTS_V0_4.md`；不改 schema（保持 v2） | 已完成并集成（`d67c175` 已合入并完成 4 个词库包 provider 装配，279/279 全量通过，Drift 警告 0） |
 | `FE-16` | 对话 02（前端） | `feat/frontend-et10c-package-views`（已合入并清理隐藏 worktree） | 与 `BE-11` 解耦并行；遵循 ADR-023、ADR-035 与 `docs/CONTRACTS_V0_4.md` | 已完成并集成（`398a50b` 已合入，279/279 全量通过，Drift 警告 0；设置页三大词库管理展示组件与 7 组测试就绪） |
-| `FE-17` | 对话 02（前端） | `feat/frontend-et10c-package-wiring`（`/Users/lovmus/Developer/.etyra-worktrees/fe-et10c-package-wiring`） | 依赖 `BE-11`、`FE-16` 与对话 01 装配的 5 个 ET-10C provider | 待派发执行（尚未收到交付结果） |
+| `FE-17` | 对话 02（前端） | `feat/frontend-et10c-package-wiring`（已合入并清理隐藏 worktree） | 依赖 `BE-11`、`FE-16` 与对话 01 装配的 5 个 ET-10C provider | 已完成并集成（`2bbafbb` 已合入，283/283 全量通过，Drift 警告 0；设置 → 词库包管理、只读差异预检、单事务增量导入与四 Tab 实时刷新全线贯通，待模拟器/真机体验） |
 
 ---
 
