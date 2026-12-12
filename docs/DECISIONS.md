@@ -185,6 +185,15 @@
 - **iOS 链接与体积实测**：通过 `tools/native/build_fsrs_ffi.sh` 产出多架构 `ios/Frameworks/EtyraFsrsFfi.xcframework`（`aarch64-apple-ios` 真机 + `x86_64-apple-ios` / `aarch64-apple-ios-sim` 模拟器通用静态库）及 macOS 宿主测试动态库（`553 KB`）。`ios/Runner/AppDelegate.swift` 调用 `etyra_fsrs_keep_symbols()` 保证链接器在 Release 死代码裁剪下仍完整导出 6 个 C-FFI 符号；实测 Release 真机 `Runner` 可执行文件总计 `752 KB`（整包 `Runner.app` 仅 `21.3 MB`）。编译产物列入 `.gitignore`，由已提交的 `Cargo.toml` + `Cargo.lock` + `tools/native/build_fsrs_ffi.sh` 可复现构建。
 - **业务与线程约束**：Dart 侧须通过 `dart:ffi` + `Isolate.run` 在后台 Isolate 执行优化与评估，严禁阻塞 UI 线程；执行优化先只读预览评估指标（`logLoss`、`rmseBins`、`improvedOverBaseline`），经用户显式确认后再单事务激活新参数档，保留一键回退官方默认权重能力，绝不改写历史 `review_logs`。
 
+## ADR-035：v0.4 手动词库包管理与离线增量导入契约（ET-10C）
+
+状态：接受（用户确认 v0.4 优先推进 ET-10C，2026-12-12）。依据 `docs/ROADMAP.md`、`docs/FEATURE_PLAN.md` 与 `docs/CONTRACTS_V0_4.md` 冻结以下边界：
+
+- **统一合规格式与门禁零降级**：手动导入复用经生产验证的 `etyra-seed-package` v1 UTF-8 JSON 格式（兼容 `.json` 与 `.etyra` 扩展名），强制通过 `SeedPackageLoader` 与 `SeedImporter` 的全部审核、验证、再分发许可、CC BY/BY-SA 署名、非空释义与引用完整性检查；拒绝 `.xlsx`、二进制文件与任何可执行代码。
+- **零 Schema 变动与用户进度绝对隔离**：继续保持 `AppDatabase.schemaVersion == 2`，复用现有 `seed_imports` 与 5 张内容表；任何预检或导入操作均不得写入或修改任何用户表（`learning_states`、`study_sessions`、`study_session_items`、`study_logs`、`review_logs`、`fsrs_parameter_profiles`、`study_preferences`）。
+- **两步式只读预检 + 单事务原子增量导入**：先只读解析、计算规范载荷 SHA-256 摘要、逐表比对新增/跳过/冲突数并汇总来源与开放许可，经用户确认后于单 SQLite 事务内原子写入；同版本重复导入 100% 幂等，同版本篡改、版本降级或同稳定 ID 字段变更均 fail-closed 整体拒绝并保持原库不变；SHA-256 诚实提示仅用于完整性校验而非发布者身份认证。
+- **原生 iOS 文件选择零第三方依赖**：在 `ios/Runner/AppDelegate.swift` 扩展 `pickContentPackageFile`（支持 `.json`/`.etyra`/纯文本，25 MB 上限与 UTF-8 校验），由 `lib/app/composition/content_package_file_gateway.dart` 封装 `ContentPackageFileGateway` 供设置页「词库包管理」消费。
+
 ## 待决问题
 
 - 初始词库具体采用的数据集/页面版本、逐条审核清单及词源复核人。

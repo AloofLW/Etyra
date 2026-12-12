@@ -31,7 +31,8 @@ import UniformTypeIdentifiers
 private final class BackupFileChannelHandler: NSObject, UIDocumentPickerDelegate {
   private enum Mode {
     case export(tempUrl: URL)
-    case pick
+    case pickBackup
+    case pickContentPackage
   }
 
   private static let maxImportBytes = 25 * 1024 * 1024
@@ -40,7 +41,10 @@ private final class BackupFileChannelHandler: NSObject, UIDocumentPickerDelegate
 
   func handle(_ call: FlutterMethodCall, result: @escaping FlutterResult) {
     if pendingResult != nil {
-      result(["status": "failed", "errorCode": "backup.file_picker_busy"])
+      let busyCode = call.method == "pickContentPackageFile"
+        ? "content_import.file_picker_busy"
+        : "backup.file_picker_busy"
+      result(["status": "failed", "errorCode": busyCode])
       return
     }
     switch call.method {
@@ -56,7 +60,19 @@ private final class BackupFileChannelHandler: NSObject, UIDocumentPickerDelegate
       }
       startExport(suggestedName: suggestedName, data: data, result: result)
     case "pickJsonFile":
-      startPick(result: result)
+      startPick(
+        mode: .pickBackup,
+        contentTypes: [UTType.json, UTType.plainText],
+        errorPrefix: "backup",
+        result: result
+      )
+    case "pickContentPackageFile":
+      startPick(
+        mode: .pickContentPackage,
+        contentTypes: [UTType.json, UTType.plainText, UTType.data],
+        errorPrefix: "content_import",
+        result: result
+      )
     default:
       result(FlutterMethodNotImplemented)
     }
@@ -88,15 +104,20 @@ private final class BackupFileChannelHandler: NSObject, UIDocumentPickerDelegate
     presenter.present(picker, animated: true)
   }
 
-  private func startPick(result: @escaping FlutterResult) {
+  private func startPick(
+    mode: Mode,
+    contentTypes: [UTType],
+    errorPrefix: String,
+    result: @escaping FlutterResult
+  ) {
     guard let presenter = Self.topViewController() else {
-      result(["status": "failed", "errorCode": "backup.no_presenter"])
+      result(["status": "failed", "errorCode": "\(errorPrefix).no_presenter"])
       return
     }
     pendingResult = result
-    activeMode = .pick
+    activeMode = mode
     let picker = UIDocumentPickerViewController(
-      forOpeningContentTypes: [UTType.json, UTType.plainText],
+      forOpeningContentTypes: contentTypes,
       asCopy: true
     )
     picker.allowsMultipleSelection = false
@@ -113,36 +134,46 @@ private final class BackupFileChannelHandler: NSObject, UIDocumentPickerDelegate
     case .export(let tempUrl):
       try? FileManager.default.removeItem(at: tempUrl.deletingLastPathComponent())
       result(["status": "completed"])
-    case .pick:
-      guard let url = urls.first else {
-        result(["status": "cancelled"])
+    case .pickBackup:
+      handlePickedFile(urls: urls, errorPrefix: "backup", result: result)
+    case .pickContentPackage:
+      handlePickedFile(urls: urls, errorPrefix: "content_import", result: result)
+    }
+  }
+
+  private func handlePickedFile(
+    urls: [URL],
+    errorPrefix: String,
+    result: @escaping FlutterResult
+  ) {
+    guard let url = urls.first else {
+      result(["status": "cancelled"])
+      return
+    }
+    let scoped = url.startAccessingSecurityScopedResource()
+    defer {
+      if scoped {
+        url.stopAccessingSecurityScopedResource()
+      }
+    }
+    do {
+      let attributes = try FileManager.default.attributesOfItem(atPath: url.path)
+      if let size = attributes[.size] as? Int, size > Self.maxImportBytes {
+        result(["status": "failed", "errorCode": "\(errorPrefix).file_too_large"])
         return
       }
-      let scoped = url.startAccessingSecurityScopedResource()
-      defer {
-        if scoped {
-          url.stopAccessingSecurityScopedResource()
-        }
+      let data = try Data(contentsOf: url)
+      guard let content = String(data: data, encoding: .utf8) else {
+        result(["status": "failed", "errorCode": "\(errorPrefix).invalid_utf8"])
+        return
       }
-      do {
-        let attributes = try FileManager.default.attributesOfItem(atPath: url.path)
-        if let size = attributes[.size] as? Int, size > Self.maxImportBytes {
-          result(["status": "failed", "errorCode": "backup.file_too_large"])
-          return
-        }
-        let data = try Data(contentsOf: url)
-        guard let content = String(data: data, encoding: .utf8) else {
-          result(["status": "failed", "errorCode": "backup.invalid_utf8"])
-          return
-        }
-        result([
-          "status": "completed",
-          "content": content,
-          "fileName": url.lastPathComponent,
-        ])
-      } catch {
-        result(["status": "failed", "errorCode": "backup.file_read_failed"])
-      }
+      result([
+        "status": "completed",
+        "content": content,
+        "fileName": url.lastPathComponent,
+      ])
+    } catch {
+      result(["status": "failed", "errorCode": "\(errorPrefix).file_read_failed"])
     }
   }
 

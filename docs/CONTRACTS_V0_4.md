@@ -1,0 +1,299 @@
+# Etyra v0.4 共享契约（ET-10C 手动词库包管理与增量导入）
+
+本契约基于 `docs/CONTRACTS_V0_1.md`、`docs/CONTRACTS_V0_2.md`、`docs/FEATURE_PLAN.md`（“手动词库导入与更新边界”）与 **ADR-035** 冻结，供对话 01（项目管理与集成）、对话 02（前端）与对话 03（后端）共同遵守。
+
+---
+
+## 1. 架构边界与铁律
+
+1. **格式与来源门禁零降级**：
+   - 手动导入仅接受严格合规的 `etyra-seed-package` v1 UTF-8 JSON 文件（支持 `.json` 或 `.etyra` 扩展名；严禁 `.xlsx`、二进制压缩包或可执行代码）。
+   - 完整复用 `SeedPackageLoader` 的全部审核/许可/引用/未知字段门禁：仅允许 `reviewStatus == "approved"`、词根/词缀 `verificationStatus == "verified"`、`redistributionDecision == "approved_for_redistribution"`、CC BY/BY-SA 非空 `attributionText`、非空释义与完整内部引用。
+   - **SHA-256 完整性校验**：后端基于规范化包载荷计算 SHA-256 摘要供用户核对文件是否损坏或被中途改动；前端须诚实说明“校验值仅用于发现文件损坏，不代表发布者身份认证”。
+2. **内容与用户进度绝对隔离**：
+   - 手动词库导入/预览**严禁写入或修改任何用户表**（`learning_states`、`study_sessions`、`study_session_items`、`study_logs`、`review_logs`、`fsrs_parameter_profiles`、`study_preferences` 100% 保持原样）。
+   - 保持现有 `AppDatabase.schemaVersion == 2` 不变，无需数据库迁移或 `build_runner`。
+3. **只读预检 + 单事务原子增量应用（Fail-Closed）**：
+   - 预检（`inspectPackageJson`）**零写入数据库**，准确计算新增数、完全相同跳过数、冲突数、版本状态与来源许可摘要。
+   - 首版延续 `SeedImporter` 的安全增量策略：允许全新 `packageId` 或更高 `version` 的增量包；重复相同 `(packageId, version)` 且载荷字节一致时 100% 幂等跳过；相同 `(packageId, version)` 但载荷变更（`seed.version_payload_changed`）、版本降级（`seed.downgrade_rejected`）或同稳定 ID 字段变化（`seed.existing_content_changed`）一律在预检和事务阶段阻断，绝不静默覆盖或部分写入。
+4. **分层与文件归属**：
+   - 后端（对话 03）拥有 `lib/features/content_import/{domain,application,data}/`（纯 Dart，不依赖 Flutter UI 或平台文件选择器）与 `test/unit/backend/`。
+   - 平台文件选择网关 `ContentPackageFileGateway` 由对话 01 维护于 `lib/app/composition/content_package_file_gateway.dart` 与 `ios/Runner/AppDelegate.swift`。
+   - 前端（对话 02）仅消费 `domain`/`application` 契约与 `lib/app/composition/providers.dart` 暴露的 provider，不直接解析词库包 JSON 或访问数据库。
+
+---
+
+## 2. 冻结领域模型（`lib/features/content_import/domain/content_package_models.dart`）
+
+### 2.1 `ContentPackageStatus`
+
+```dart
+enum ContentPackageStatus {
+  /// 全新 packageId，校验通过且无冲突，可导入。
+  newPackage,
+
+  /// 已有同 packageId 且 version 高于当前已安装最高版本，无冲突，可增量导入。
+  upgrade,
+
+  /// 相同 (packageId, version) 且规范载荷完全一致，幂等跳过（无新增）。
+  alreadyImported,
+
+  /// 相同 (packageId, version) 但载荷不同，拒绝导入。
+  versionPayloadConflict,
+
+  /// 已有同 packageId 且 version 低于已安装最高版本，拒绝降级。
+  downgradeRejected,
+
+  /// 包内至少一条记录与库中同稳定 ID 既有记录字段不一致，拒绝静默覆盖。
+  contentConflict,
+
+  /// JSON、格式版本、审核状态、许可、署名、释义或引用校验失败。
+  invalid,
+}
+```
+
+### 2.2 `ContentPackageIssue`
+
+```dart
+final class ContentPackageIssue {
+  const ContentPackageIssue({required this.path, required this.code});
+
+  /// 精确 JSON/记录定位（如 `words[3].translation`、`root:root.act`、`$`），不含正文内容。
+  final String path;
+
+  /// 稳定错误码（如 `seed.malformed_json`、`seed.unapproved_record`、`seed.existing_content_changed`）。
+  final String code;
+}
+```
+
+### 2.3 `ContentPackageSourceSummary`
+
+```dart
+final class ContentPackageSourceSummary {
+  const ContentPackageSourceSummary({
+    required this.sourceName,
+    required this.licenseName,
+    this.attributionText,
+  });
+
+  final String sourceName;
+  final String licenseName;
+  final String? attributionText;
+}
+```
+
+### 2.4 `ContentPackageDiffSummary`
+
+```dart
+final class ContentPackageDiffSummary {
+  const ContentPackageDiffSummary({
+    this.newRoots = 0,
+    this.unchangedRoots = 0,
+    this.newAffixes = 0,
+    this.unchangedAffixes = 0,
+    this.newWords = 0,
+    this.unchangedWords = 0,
+    this.newComponents = 0,
+    this.unchangedComponents = 0,
+    this.newExamples = 0,
+    this.unchangedExamples = 0,
+    this.conflictCount = 0,
+  });
+
+  final int newRoots;
+  final int unchangedRoots;
+  final int newAffixes;
+  final int unchangedAffixes;
+  final int newWords;
+  final int unchangedWords;
+  final int newComponents;
+  final int unchangedComponents;
+  final int newExamples;
+  final int unchangedExamples;
+  final int conflictCount;
+
+  int get totalNewItems =>
+      newRoots + newAffixes + newWords + newComponents + newExamples;
+
+  int get totalUnchangedItems =>
+      unchangedRoots +
+      unchangedAffixes +
+      unchangedWords +
+      unchangedComponents +
+      unchangedExamples;
+
+  int get totalPackageItems => totalNewItems + totalUnchangedItems + conflictCount;
+}
+```
+
+### 2.5 `ContentPackageInspection`（只读预检结果）
+
+```dart
+final class ContentPackageInspection {
+  ContentPackageInspection({
+    required this.status,
+    required this.diff,
+    Iterable<ContentPackageSourceSummary> sources = const [],
+    Iterable<ContentPackageIssue> issues = const [],
+    this.packageId,
+    this.version,
+    this.installedVersion,
+    this.reviewedBy,
+    this.reviewReference,
+    DateTime? reviewedAt,
+    this.payloadSha256,
+  }) : reviewedAt = reviewedAt?.toUtc(),
+       sources = List.unmodifiable(sources),
+       issues = List.unmodifiable(issues);
+
+  final ContentPackageStatus status;
+  final ContentPackageDiffSummary diff;
+  final List<ContentPackageSourceSummary> sources;
+  final List<ContentPackageIssue> issues;
+
+  final String? packageId;
+  final int? version;
+
+  /// 若本机已安装过同一 packageId，记录当前本机已安装的最高版本号；否则为 null。
+  final int? installedVersion;
+
+  final String? reviewedBy;
+  final String? reviewReference;
+  final DateTime? reviewedAt;
+
+  /// 基于规范化载荷计算的 64 位小写十六进制 SHA-256（仅格式解析有效时非空）。
+  final String? payloadSha256;
+
+  /// 允许提交导入（含幂等重入；前端对 `alreadyImported` 可给出明确幂等提示）。
+  bool get canImport =>
+      issues.isEmpty &&
+      diff.conflictCount == 0 &&
+      (status == ContentPackageStatus.newPackage ||
+          status == ContentPackageStatus.upgrade ||
+          status == ContentPackageStatus.alreadyImported);
+}
+```
+
+### 2.6 `ContentPackageImportReceipt`（单事务导入回执）
+
+```dart
+final class ContentPackageImportReceipt {
+  const ContentPackageImportReceipt({
+    required this.packageId,
+    required this.version,
+    required this.payloadSha256,
+    required this.appliedDiff,
+    required this.alreadyImported,
+  });
+
+  final String packageId;
+  final int version;
+  final String payloadSha256;
+  final ContentPackageDiffSummary appliedDiff;
+  final bool alreadyImported;
+}
+```
+
+### 2.7 `InstalledContentPackage`（已导入词库包清单项）
+
+```dart
+final class InstalledContentPackage {
+  InstalledContentPackage({
+    required this.packageId,
+    required this.version,
+    required this.reviewedBy,
+    required this.reviewReference,
+    required DateTime reviewedAt,
+    required DateTime importedAt,
+    required this.itemCount,
+  }) : reviewedAt = reviewedAt.toUtc(),
+       importedAt = importedAt.toUtc();
+
+  final String packageId;
+  final int version;
+  final String reviewedBy;
+  final String reviewReference;
+  final DateTime reviewedAt;
+  final DateTime importedAt;
+  final int itemCount;
+}
+```
+
+---
+
+## 3. 仓储与用例契约
+
+### 3.1 `ContentPackageRepository`（`lib/features/content_import/domain/content_package_repository.dart`）
+
+```dart
+abstract interface class ContentPackageRepository {
+  /// 按 `imported_at DESC, package_id ASC, version DESC` 返回全部已导入词库包。
+  Future<Result<List<InstalledContentPackage>>> listInstalledPackages();
+
+  /// 纯只读预检：解析、严格门禁校验、计算规范 SHA-256、与本机内容库逐行比对差异与冲突。
+  /// 严禁写入任何表。
+  Future<Result<ContentPackageInspection>> inspectPackageJson(String rawJson);
+
+  /// 单事务导入：复核全部校验与冲突，原子写入新增内容与 `seed_imports` 收据；
+  /// 任一失败自动回滚，绝不触碰任何用户学习表。
+  Future<Result<ContentPackageImportReceipt>> importPackageJson(String rawJson);
+}
+```
+
+### 3.2 Application 用例（`lib/features/content_import/application/content_package_use_cases.dart`）
+
+- `ListInstalledContentPackages(ContentPackageRepository)` → `Future<Result<List<InstalledContentPackage>>> call()`
+- `InspectContentPackage(ContentPackageRepository)` → `Future<Result<ContentPackageInspection>> call(String rawJson)`
+- `ImportContentPackage(ContentPackageRepository)` → `Future<Result<ContentPackageImportReceipt>> call(String rawJson)`
+
+---
+
+## 4. 平台文件网关与 Provider 装配（对话 01 维护）
+
+### 4.1 `ContentPackageFileGateway`（`lib/app/composition/content_package_file_gateway.dart`）
+
+```dart
+enum ContentPackageFileStatus { completed, cancelled, failed }
+
+final class ContentPackageFilePickOutcome {
+  const ContentPackageFilePickOutcome({
+    required this.status,
+    this.content,
+    this.fileName,
+    this.errorCode,
+  });
+
+  final ContentPackageFileStatus status;
+  final String? content;
+  final String? fileName;
+  final String? errorCode;
+}
+
+abstract interface class ContentPackageFileGateway {
+  Future<ContentPackageFilePickOutcome> pickPackageFile();
+}
+```
+
+- 原生 iOS `MethodChannel` 复用 `com.lovmus.etyra/backup_files` 通道的新增方法 `pickContentPackageFile`，调用 `UIDocumentPickerViewController(forOpeningContentTypes: [UTType.json, UTType.plainText, UTType.data], asCopy: true)` 以兼容 `.json` 与 `.etyra` 文件；限制最大体积 `25 MB` 并校验 UTF-8 文本解码。
+
+### 4.2 稳定错误码
+
+| 类别 | 错误码 | 含义 |
+| --- | --- | --- |
+| 文件选择网关 | `content_import.file_picker_busy` | 文件选择器已打开，禁止并发重入 |
+| 文件选择网关 | `content_import.file_picker_unavailable` | 当前运行环境不支持原生文件选择器 |
+| 文件选择网关 | `content_import.no_presenter` | 无法获取当前 iOS 顶层视图控制器 |
+| 文件选择网关 | `content_import.file_too_large` | 词库包文件超过 25 MB 上限 |
+| 文件选择网关 | `content_import.invalid_utf8` | 文件不是有效的 UTF-8 文本（如误选 `.xlsx` / `.zip` 等二进制文件） |
+| 文件选择网关 | `content_import.file_read_failed` | 读取所选文件失败 |
+| 包格式与审核门禁 | `seed.malformed_json` / `seed.unsupported_format` / `seed.unsupported_format_version` / `seed.unapproved_record` / `seed.unverified_record` / `seed.unapproved_redistribution` / `seed.missing_attribution` / `seed.missing_reference` / `seed.unknown_field` 等 | 完整沿用 `SeedPackageLoader` 与 `SeedImporter` 冻结错误码 |
+| 版本与冲突 | `seed.version_payload_changed` / `seed.downgrade_rejected` / `seed.existing_content_changed` | 同版本载荷变更、降级或同稳定 ID 字段冲突 |
+| 存储 | `seed.import_failed` / `storage.read_failed` | SQLite 读写失败（写入失败已自动回滚） |
+
+### 4.3 后续 Provider 装配（待 `BE-11` 合入后由对话 01 在 `lib/app/composition/providers.dart` 启用）
+
+- `contentPackageFileGatewayProvider`（对话 01 先行就位）
+- `contentPackageRepositoryProvider` → `DriftContentPackageRepository(ref.watch(appDatabaseProvider))`
+- `listInstalledContentPackagesProvider` → `ListInstalledContentPackages(...)`
+- `inspectContentPackageProvider` → `InspectContentPackage(...)`
+- `importContentPackageProvider` → `ImportContentPackage(...)`

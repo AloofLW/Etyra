@@ -20,6 +20,7 @@ import '../../features/review/domain/fsrs_optimization_repository.dart';
 import '../../features/review/domain/review_repository.dart';
 import '../../features/roots/application/root_queries.dart';
 import 'backup_file_gateway.dart';
+import 'content_package_file_gateway.dart';
 import '../../features/roots/domain/root_repository.dart';
 import '../../features/shared/application/get_catalog_overview.dart';
 import '../../features/shared/data/drift_content_repository.dart';
@@ -214,7 +215,8 @@ final fsrsOptimizationRepositoryProvider = Provider<FsrsOptimizationRepository>(
 );
 
 final previewFsrsOptimizationProvider = Provider<PreviewFsrsOptimization>(
-  (ref) => PreviewFsrsOptimization(ref.watch(fsrsOptimizationRepositoryProvider)),
+  (ref) =>
+      PreviewFsrsOptimization(ref.watch(fsrsOptimizationRepositoryProvider)),
 );
 
 final activateFsrsOptimizationProvider = Provider<ActivateFsrsOptimization>(
@@ -223,7 +225,8 @@ final activateFsrsOptimizationProvider = Provider<ActivateFsrsOptimization>(
 );
 
 final rollbackFsrsParametersProvider = Provider<RollbackFsrsParameters>(
-  (ref) => RollbackFsrsParameters(ref.watch(fsrsOptimizationRepositoryProvider)),
+  (ref) =>
+      RollbackFsrsParameters(ref.watch(fsrsOptimizationRepositoryProvider)),
 );
 
 // --- v0.2 (ET-09D-1) Offline Study Progress Backup & Merge Restore ---
@@ -246,6 +249,12 @@ final importStudyBackupProvider = Provider<ImportStudyBackup>(
 
 final backupFileGatewayProvider = Provider<BackupFileGateway>(
   (ref) => const MethodChannelBackupFileGateway(),
+);
+
+// --- v0.4 (ET-10C) Manual Content Package Management ---
+
+final contentPackageFileGatewayProvider = Provider<ContentPackageFileGateway>(
+  (ref) => const MethodChannelContentPackageFileGateway(),
 );
 
 /// Monotonic in-memory revision signal bumped whenever study progress, review

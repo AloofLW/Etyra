@@ -79,7 +79,9 @@
 | `BE-10` | 对话 03（后端） | `feat/backend-et10d-scale-bench`（已合入并清理隐藏 worktree） | 基于 `9690761`；不改 schema | 已完成并集成（`8db6258` 已合入，265/265 全量通过，Drift 警告 0；5,200 词冷启动导入 483 ms、增量 4,800 词 219 ms、A–Z 检索 1–5 ms、每日队列 55 ms；对话 01 同步补齐 `seed_bootstrap.dart` 二次启动 `< 1 ms` 快路径） |
 | `FE-15` | 对话 02（前端） | `feat/frontend-et10d-launch-test`（已合入并清理隐藏 worktree） | 基于 `c8a91a2`；仅更新 `test/widget/app_launch_test.dart` | 已完成并集成（`3c28890` 已合入，265/265 全量通过，Drift 警告 0；`seed_bootstrap.dart` 已正式启用 Batch 3，启动即导入 **109 词根 / 811 单词**） |
 | `ET10D-B4` | 对话 01（项目管理） | `feat/app-composition` | `LovMus` 已签核 Batch 4（`2026-12-12T12:45:08Z`） | 已导出 `assets/seed/etyra_v0_3_words_batch4.json`（+4,284 词，SHA-256 `61c1f7db...`）并封版合入 `main`（`8c48595`）；总正式开放许可词库达 **109 词根 / 5,095 单词** |
-| `ET10D-B5` | 对话 01（项目管理） | `feat/app-composition` | `LovMus` 已签核 Batch 5（`2026-12-12T13:15:35Z`） | 已导出 `assets/seed/etyra_v0_3_words_batch5.json`（+292 词，SHA-256 `c57ecbdd...`）并接入 `seed_bootstrap.dart`；总正式开放许可词库达 **109 词根 / 5,387 单词**，A–Z **26/26 全满覆盖** |
+| `ET10D-B5` | 对话 01（项目管理） | `feat/app-composition` | `LovMus` 已签核 Batch 5（`2026-12-12T13:15:35Z`） | 已导出 `assets/seed/etyra_v0_3_words_batch5.json`（+292 词，SHA-256 `c57ecbdd...`）并封版合入 `main`（`c55a9c0`）；总正式开放许可词库达 **109 词根 / 5,387 单词**，A–Z **26/26 全满覆盖** |
+| `BE-11` | 对话 03（后端） | `feat/backend-et10c-content-packages`（`/Users/lovmus/Developer/.etyra-worktrees/be-et10c-content-packages`） | 遵循 ADR-035 与 `docs/CONTRACTS_V0_4.md`；不改 schema（保持 v2） | 待派发执行（已冻结契约，尚未收到交付结果） |
+| `FE-16` | 对话 02（前端） | `feat/frontend-et10c-package-views`（`/Users/lovmus/Developer/.etyra-worktrees/fe-et10c-package-views`） | 与 `BE-11` 解耦并行；遵循 ADR-023、ADR-035 与 `docs/CONTRACTS_V0_4.md` | 待派发执行（已冻结契约，尚未收到交付结果） |
 
 ---
 
