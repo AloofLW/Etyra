@@ -1,6 +1,6 @@
 # ET-10D Batch 4 开放许可高频大词库审校报告（冲刺 5,000+）
 
-> 状态：**待人工签核（`pending_human_review`）**；本报告由 `tools/content/build_batch4_words_review.py` 只读生成，未修改 `outputs/etyra-muse-review-20261129/Etyra_总交付_20261129.xlsx`，未导入任何词条。
+> 状态：**已人工签核（`approved`，审校人 `LovMus`，时间 `2026-12-12T12:45:08Z`）**；本报告由 `tools/content/build_batch4_words_review.py` 只读生成，未修改 `outputs/etyra-muse-review-20261129/Etyra_总交付_20261129.xlsx`，未导入任何词条。
 
 ## 1. 规模与合规统计
 
