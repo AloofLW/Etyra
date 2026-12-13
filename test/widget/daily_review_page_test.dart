@@ -149,6 +149,9 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.textContaining('-vis-（看）'), findsOneWidget);
 
+    await tester.scrollUntilVisible(find.text('显示答案'), 200);
+    await tester.ensureVisible(find.text('显示答案'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('显示答案'));
     await tester.pumpAndSettle();
 
@@ -158,6 +161,9 @@ void main() {
     expect(find.text('忘了'), findsOneWidget);
 
     // Tapping 忘了 keeps the card in learning state and re-queues it.
+    await tester.scrollUntilVisible(find.text('忘了'), 200);
+    await tester.ensureVisible(find.text('忘了'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('忘了'));
     await tester.pumpAndSettle();
 

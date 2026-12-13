@@ -1,9 +1,15 @@
+import 'dart:async';
+
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../app/composition/pronunciation_gateway.dart';
 import '../../../app/composition/providers.dart';
+import '../../review/domain/review_models.dart';
 import '../../roots/presentation/widgets/fixture_widgets.dart';
+import '../../shared/domain/content_types.dart';
 import '../../shared/domain/result.dart';
+import '../../words/presentation/pronunciation_views.dart';
 import '../domain/study_models.dart';
 
 /// Real offline study session wired to Drift/SQLite study commands.
@@ -49,12 +55,18 @@ class _StudySessionPageState extends ConsumerState<StudySessionPage> {
   int _skippedCount = 0;
   int _totalCount = 0;
 
+  late final PronunciationGateway _pronunciationGateway;
+  bool _pronunciationBusy = false;
+  String _accentTag = PronunciationAccent.enUs.bcp47Tag;
+  String? _pronunciationError;
+
   String get _pageTitle =>
       widget.title ?? (widget.mode == StudyMode.roots ? '词根学习' : '单词学习');
 
   @override
   void initState() {
     super.initState();
+    _pronunciationGateway = ref.read(pronunciationGatewayProvider);
     final resumed = widget.resumableSession;
     if (resumed != null) {
       _loading = false;
@@ -68,6 +80,51 @@ class _StudySessionPageState extends ConsumerState<StudySessionPage> {
         ..start();
     } else {
       _startSession();
+    }
+  }
+
+  @override
+  void dispose() {
+    unawaited(_pronunciationGateway.stop());
+    super.dispose();
+  }
+
+  Future<void> _speakWord(String wordText) async {
+    if (_pronunciationBusy) return;
+    setState(() {
+      _pronunciationBusy = true;
+      _pronunciationError = null;
+    });
+
+    var accentTag = _accentTag;
+    try {
+      final prefsResult = await ref.read(getStudyPreferencesProvider)();
+      if (prefsResult is Success<StudyPreferences>) {
+        accentTag = prefsResult.value.pronunciationAccent.bcp47Tag;
+      }
+    } catch (_) {}
+
+    try {
+      final outcome = await _pronunciationGateway.speak(
+        text: wordText,
+        languageTag: accentTag,
+      );
+      if (!mounted) return;
+      setState(() {
+        _pronunciationBusy = false;
+        _accentTag = accentTag;
+        if (outcome.status != PronunciationStatus.completed) {
+          _pronunciationError = pronunciationErrorMessage(outcome.errorCode);
+        }
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _pronunciationBusy = false;
+        _pronunciationError = pronunciationErrorMessage(
+          'pronunciation.speak_failed',
+        );
+      });
     }
   }
 
@@ -237,6 +294,7 @@ class _StudySessionPageState extends ConsumerState<StudySessionPage> {
   }
 
   Future<void> _advance() async {
+    unawaited(_pronunciationGateway.stop());
     final feedback = _feedback;
     final session = _session;
     if (_busy || feedback == null || session == null) return;
@@ -250,6 +308,8 @@ class _StudySessionPageState extends ConsumerState<StudySessionPage> {
         _feedback = null;
         _revealed = false;
         _actionError = null;
+        _pronunciationBusy = false;
+        _pronunciationError = null;
       });
       return;
     }
@@ -495,6 +555,28 @@ class _StudySessionPageState extends ConsumerState<StudySessionPage> {
                     .copyWith(fontWeight: FixtureTypography.headingWeight),
               ),
             ),
+            if (card.contentType == ContentType.word) ...[
+              Align(
+                alignment: Alignment.centerLeft,
+                child: WordPronunciationButton(
+                  word: card.prompt,
+                  accentTag: _accentTag,
+                  busy: _pronunciationBusy,
+                  compact: true,
+                  onPressed: _pronunciationBusy
+                      ? null
+                      : () => _speakWord(card.prompt),
+                ),
+              ),
+              if (_pronunciationError != null)
+                Semantics(
+                  liveRegion: true,
+                  child: Text(
+                    _pronunciationError!,
+                    style: TextStyle(color: FixtureTokens.secondary(context)),
+                  ),
+                ),
+            ],
             if (card.hints.isNotEmpty)
               for (final hint in card.hints)
                 Text(

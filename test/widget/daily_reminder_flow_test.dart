@@ -2,6 +2,7 @@ import 'package:etyra/app/composition/daily_reminder_gateway.dart';
 import 'package:etyra/app/composition/providers.dart';
 import 'package:etyra/features/review/data/drift_study_preferences_repository.dart';
 import 'package:etyra/features/review/domain/review_models.dart';
+import 'package:etyra/features/settings/presentation/daily_reminder_views.dart';
 import 'package:etyra/features/settings/presentation/settings_page.dart';
 import 'package:etyra/features/shared/domain/result.dart';
 import 'package:flutter/cupertino.dart';
@@ -74,12 +75,16 @@ final class _FakeDailyReminderGateway implements DailyReminderGateway {
   }
 }
 
+Finder _reminderSwitchFinder() => find.descendant(
+  of: find.byType(DailyReminderCard),
+  matching: find.byType(CupertinoSwitch),
+);
+
 Future<CupertinoSwitch> _scrollToReminderSwitch(WidgetTester tester) async {
   await tester.scrollUntilVisible(find.text('每日温和复习提醒').first, 250);
-  await tester.ensureVisible(find.text('每日温和复习提醒').first);
+  await tester.ensureVisible(_reminderSwitchFinder());
   await tester.pumpAndSettle();
-  final switches = find.byType(CupertinoSwitch);
-  return tester.widget<CupertinoSwitch>(switches.last);
+  return tester.widget<CupertinoSwitch>(_reminderSwitchFinder());
 }
 
 void main() {
@@ -106,7 +111,7 @@ void main() {
 
     // 1. Enable reminder -> requests permission -> schedules 20:00 -> persists.
     await _scrollToReminderSwitch(tester);
-    await tester.tap(find.byType(CupertinoSwitch).last);
+    await tester.tap(_reminderSwitchFinder());
     await tester.pumpAndSettle();
 
     expect(gateway.requestCalls, 1);
@@ -142,7 +147,7 @@ void main() {
 
     // 3. Disable reminder -> cancels schedule and persists false.
     await _scrollToReminderSwitch(tester);
-    await tester.tap(find.byType(CupertinoSwitch).last);
+    await tester.tap(_reminderSwitchFinder());
     await tester.pumpAndSettle();
 
     expect(gateway.cancelCalls, 1);
@@ -172,7 +177,7 @@ void main() {
     await tester.pumpAndSettle();
 
     await _scrollToReminderSwitch(tester);
-    await tester.tap(find.byType(CupertinoSwitch).last);
+    await tester.tap(_reminderSwitchFinder());
     await tester.pumpAndSettle();
 
     expect(gateway.requestCalls, 1);

@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../app/composition/pronunciation_gateway.dart';
 import '../../../app/composition/providers.dart';
 import '../../roots/domain/root.dart';
 import '../../roots/presentation/root_catalog_page.dart';
@@ -8,6 +11,7 @@ import '../../roots/presentation/widgets/fixture_widgets.dart';
 import '../../shared/domain/content_types.dart';
 import '../../shared/domain/result.dart';
 import '../../words/domain/word_detail.dart';
+import '../../words/presentation/pronunciation_views.dart';
 import '../domain/review_models.dart';
 
 /// v0.2 daily memory review flow:
@@ -19,10 +23,14 @@ class DailyReviewPage extends ConsumerStatefulWidget {
     super.key,
     required this.initialItems,
     required this.ratingMode,
+    this.pronunciationAccent = PronunciationAccent.enUs,
+    this.autoPlayPronunciation = false,
   });
 
   final List<PlannedStudyItem> initialItems;
   final ReviewRatingMode ratingMode;
+  final PronunciationAccent pronunciationAccent;
+  final bool autoPlayPronunciation;
 
   @override
   ConsumerState<DailyReviewPage> createState() => _DailyReviewPageState();
@@ -52,9 +60,14 @@ class _DailyReviewPageState extends ConsumerState<DailyReviewPage> {
   RootDetail? _rootDetail;
   WordDetail? _wordDetail;
 
+  late final PronunciationGateway _pronunciationGateway;
+  bool _pronunciationBusy = false;
+  String? _pronunciationError;
+
   @override
   void initState() {
     super.initState();
+    _pronunciationGateway = ref.read(pronunciationGatewayProvider);
     if (_queue.isEmpty) {
       _loadingCard = false;
       _finished = true;
@@ -63,17 +76,26 @@ class _DailyReviewPageState extends ConsumerState<DailyReviewPage> {
     }
   }
 
+  @override
+  void dispose() {
+    unawaited(_pronunciationGateway.stop());
+    super.dispose();
+  }
+
   String _itemKey(PlannedStudyItem item) =>
       '${item.contentType.name}:${item.contentId}';
 
   PlannedStudyItem get _currentItem => _queue[_index];
 
   Future<void> _loadCurrentCard() async {
+    unawaited(_pronunciationGateway.stop());
     final item = _currentItem;
     setState(() {
       _loadingCard = true;
       _loadError = null;
       _submitError = null;
+      _pronunciationBusy = false;
+      _pronunciationError = null;
       _revealed = false;
       _hintExpanded = false;
       _usedHint = false;
@@ -161,6 +183,45 @@ class _DailyReviewPageState extends ConsumerState<DailyReviewPage> {
       _revealed = true;
       _submitError = null;
     });
+    if (widget.autoPlayPronunciation &&
+        _currentItem.contentType == ContentType.word &&
+        _wordDetail != null) {
+      unawaited(_speakCurrentWord(silentOnUnavailable: true));
+    }
+  }
+
+  Future<void> _speakCurrentWord({bool silentOnUnavailable = false}) async {
+    final word = _wordDetail?.word.word;
+    if (word == null || _pronunciationBusy) return;
+    setState(() {
+      _pronunciationBusy = true;
+      _pronunciationError = null;
+    });
+    try {
+      final outcome = await _pronunciationGateway.speak(
+        text: word,
+        languageTag: widget.pronunciationAccent.bcp47Tag,
+      );
+      if (!mounted) return;
+      setState(() {
+        _pronunciationBusy = false;
+        if (outcome.status != PronunciationStatus.completed &&
+            !(silentOnUnavailable &&
+                outcome.status == PronunciationStatus.unavailable)) {
+          _pronunciationError = pronunciationErrorMessage(outcome.errorCode);
+        }
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _pronunciationBusy = false;
+        if (!silentOnUnavailable) {
+          _pronunciationError = pronunciationErrorMessage(
+            'pronunciation.speak_failed',
+          );
+        }
+      });
+    }
   }
 
   Future<void> _submitRating(FsrsRating rating) async {
@@ -486,6 +547,24 @@ class _DailyReviewPageState extends ConsumerState<DailyReviewPage> {
           ),
           if (word.partOfSpeech != null && word.partOfSpeech!.trim().isNotEmpty)
             Text(word.partOfSpeech!, style: TextStyle(color: secondary)),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: WordPronunciationButton(
+              word: word.word,
+              accentTag: widget.pronunciationAccent.bcp47Tag,
+              busy: _pronunciationBusy,
+              compact: true,
+              onPressed: _pronunciationBusy ? null : _speakCurrentWord,
+            ),
+          ),
+          if (_pronunciationError != null)
+            Semantics(
+              liveRegion: true,
+              child: Text(
+                _pronunciationError!,
+                style: TextStyle(color: secondary),
+              ),
+            ),
           if (showHintButton)
             FixtureAction(
               label: '查看构词线索',

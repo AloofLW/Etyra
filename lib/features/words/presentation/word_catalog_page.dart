@@ -1,8 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter/cupertino.dart' hide Page;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../app/composition/pronunciation_gateway.dart';
 import '../../../app/composition/providers.dart';
+import '../../review/domain/review_models.dart';
 import '../../roots/domain/root.dart';
 import '../../roots/presentation/root_catalog_page.dart';
 import '../../roots/presentation/widgets/fixture_widgets.dart';
@@ -15,6 +19,7 @@ import '../../study/presentation/study_session_page.dart';
 import '../domain/word.dart';
 import '../domain/word_detail.dart';
 import '../domain/word_repository.dart';
+import 'pronunciation_views.dart';
 
 final _wordsProvider = FutureProvider.autoDispose
     .family<Result<Page<Word>>, String?>(
@@ -612,17 +617,79 @@ class _IndexSlot extends StatelessWidget {
   }
 }
 
-class WordCatalogDetailPage extends ConsumerWidget {
+class WordCatalogDetailPage extends ConsumerStatefulWidget {
   const WordCatalogDetailPage({super.key, required this.wordId});
   final String wordId;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    void retry() => ref.invalidate(_wordDetailProvider(wordId));
+  ConsumerState<WordCatalogDetailPage> createState() =>
+      _WordCatalogDetailPageState();
+}
+
+class _WordCatalogDetailPageState extends ConsumerState<WordCatalogDetailPage> {
+  late final PronunciationGateway _pronunciationGateway;
+  bool _pronunciationBusy = false;
+  String _accentTag = PronunciationAccent.enUs.bcp47Tag;
+  String? _pronunciationError;
+
+  @override
+  void initState() {
+    super.initState();
+    _pronunciationGateway = ref.read(pronunciationGatewayProvider);
+  }
+
+  @override
+  void dispose() {
+    unawaited(_pronunciationGateway.stop());
+    super.dispose();
+  }
+
+  Future<void> _speakWord(String wordText) async {
+    if (_pronunciationBusy) return;
+    setState(() {
+      _pronunciationBusy = true;
+      _pronunciationError = null;
+    });
+
+    var accentTag = _accentTag;
+    try {
+      final prefsResult = await ref.read(getStudyPreferencesProvider)();
+      if (prefsResult is Success<StudyPreferences>) {
+        accentTag = prefsResult.value.pronunciationAccent.bcp47Tag;
+      }
+    } catch (_) {}
+
+    try {
+      final outcome = await _pronunciationGateway.speak(
+        text: wordText,
+        languageTag: accentTag,
+      );
+      if (!mounted) return;
+      setState(() {
+        _pronunciationBusy = false;
+        _accentTag = accentTag;
+        if (outcome.status != PronunciationStatus.completed) {
+          _pronunciationError = pronunciationErrorMessage(outcome.errorCode);
+        }
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _pronunciationBusy = false;
+        _pronunciationError = pronunciationErrorMessage(
+          'pronunciation.speak_failed',
+        );
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    void retry() => ref.invalidate(_wordDetailProvider(widget.wordId));
     return FixtureScaffold(
       title: '单词详情',
       children: ref
-          .watch(_wordDetailProvider(wordId))
+          .watch(_wordDetailProvider(widget.wordId))
           .when(
             skipLoadingOnRefresh: false,
             loading: () => const [
@@ -644,13 +711,13 @@ class WordCatalogDetailPage extends ConsumerWidget {
               Failure<WordDetail>() => [
                 _WordMessage(title: '单词详情暂时无法加载', onRetry: retry),
               ],
-              Success<WordDetail>(:final value) => _detail(context, ref, value),
+              Success<WordDetail>(:final value) => _detail(context, value),
             },
           ),
     );
   }
 
-  List<Widget> _detail(BuildContext context, WidgetRef ref, WordDetail detail) {
+  List<Widget> _detail(BuildContext context, WordDetail detail) {
     final word = detail.word;
     final components = detail.components
         .where((item) => item.wordId == word.id)
@@ -672,6 +739,23 @@ class WordCatalogDetailPage extends ConsumerWidget {
         ),
       ),
       if (_hasText(word.partOfSpeech)) Text(word.partOfSpeech!),
+      Align(
+        alignment: Alignment.centerLeft,
+        child: WordPronunciationButton(
+          word: word.word,
+          accentTag: _accentTag,
+          busy: _pronunciationBusy,
+          onPressed: _pronunciationBusy ? null : () => _speakWord(word.word),
+        ),
+      ),
+      if (_pronunciationError != null)
+        Semantics(
+          liveRegion: true,
+          child: Text(
+            _pronunciationError!,
+            style: TextStyle(color: FixtureTokens.secondary(context)),
+          ),
+        ),
       Text(word.definition),
       if (_hasText(word.translation)) Text(word.translation!),
       if (stageText != null)

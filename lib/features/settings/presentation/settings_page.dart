@@ -1,14 +1,18 @@
+import 'dart:async';
+
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/composition/backup_file_gateway.dart';
 import '../../../app/composition/daily_reminder_gateway.dart';
+import '../../../app/composition/pronunciation_gateway.dart';
 import '../../../app/composition/providers.dart';
 import '../../backup/domain/study_backup_models.dart';
 import '../../review/domain/review_models.dart';
 import '../../roots/presentation/widgets/fixture_widgets.dart';
 import '../../shared/domain/catalog_overview.dart';
 import '../../shared/domain/result.dart';
+import '../../words/presentation/pronunciation_views.dart';
 import 'content_package_views.dart';
 import 'daily_reminder_views.dart';
 import 'fsrs_optimizer_views.dart';
@@ -51,6 +55,11 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
   String? _reminderStatus;
   String? _reminderError;
 
+  late final PronunciationGateway _pronunciationGateway;
+  bool _pronunciationBusy = false;
+  String? _pronunciationStatus;
+  String? _pronunciationError;
+
   int? _lastOwnRevision;
 
   void _bumpStudyDataRevision() {
@@ -61,7 +70,14 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
   @override
   void initState() {
     super.initState();
+    _pronunciationGateway = ref.read(pronunciationGatewayProvider);
     _loadAll();
+  }
+
+  @override
+  void dispose() {
+    unawaited(_pronunciationGateway.stop());
+    super.dispose();
   }
 
   Future<void> _loadAll() async {
@@ -655,6 +671,72 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
     } catch (_) {}
   }
 
+  Future<void> _handleSelectPronunciationAccent(String accentTag) async {
+    final accent = PronunciationAccent.fromStorage(accentTag);
+    if (accent == null || accent == _preferences.pronunciationAccent) return;
+    setState(() {
+      _pronunciationStatus = null;
+      _pronunciationError = null;
+    });
+    await _savePreferences(_preferences.copyWith(pronunciationAccent: accent));
+    if (!mounted || _preferencesError != null) return;
+    setState(() {
+      _pronunciationStatus =
+          '默认口音已切换为${pronunciationAccentLabel(accent.bcp47Tag)}。';
+    });
+  }
+
+  Future<void> _handleToggleAutoPlayPronunciation(bool enabled) async {
+    if (enabled == _preferences.autoPlayPronunciation) return;
+    setState(() {
+      _pronunciationStatus = null;
+      _pronunciationError = null;
+    });
+    await _savePreferences(
+      _preferences.copyWith(autoPlayPronunciation: enabled),
+    );
+    if (!mounted || _preferencesError != null) return;
+    setState(() {
+      _pronunciationStatus = enabled
+          ? '已开启显示答案时自动朗读单词。'
+          : '已关闭显示答案时自动朗读单词。';
+    });
+  }
+
+  Future<void> _handleTestSpeakPronunciation() async {
+    if (_pronunciationBusy) return;
+    final accentTag = _preferences.pronunciationAccent.bcp47Tag;
+    setState(() {
+      _pronunciationBusy = true;
+      _pronunciationStatus = null;
+      _pronunciationError = null;
+    });
+    try {
+      final outcome = await _pronunciationGateway.speak(
+        text: 'action',
+        languageTag: accentTag,
+      );
+      if (!mounted) return;
+      setState(() {
+        _pronunciationBusy = false;
+        if (outcome.status == PronunciationStatus.completed) {
+          _pronunciationStatus =
+              '已试听示例单词 action（${pronunciationAccentLabel(accentTag)}）。';
+        } else {
+          _pronunciationError = pronunciationErrorMessage(outcome.errorCode);
+        }
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _pronunciationBusy = false;
+        _pronunciationError = pronunciationErrorMessage(
+          'pronunciation.speak_failed',
+        );
+      });
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     ref.listen<int>(studyDataRevisionProvider, (_, next) {
@@ -855,6 +937,16 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
           onToggleEnabled: _handleToggleReminder,
           onPickTime: _handlePickReminderTime,
           onOpenSystemSettings: _handleOpenSystemSettings,
+        ),
+        PronunciationSettingsCard(
+          accentTag: _preferences.pronunciationAccent.bcp47Tag,
+          autoPlayOnReveal: _preferences.autoPlayPronunciation,
+          busy: _pronunciationBusy || _savingPreferences,
+          statusMessage: _pronunciationStatus,
+          errorMessage: _pronunciationError,
+          onSelectAccent: _handleSelectPronunciationAccent,
+          onToggleAutoPlay: _handleToggleAutoPlayPronunciation,
+          onTestSpeak: _handleTestSpeakPronunciation,
         ),
         const FixtureHeading('FSRS 参数与离线微调'),
         FixturePanel(

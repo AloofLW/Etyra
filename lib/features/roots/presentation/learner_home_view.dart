@@ -243,6 +243,8 @@ class LearnerHomeView extends StatelessWidget {
                     builder: (_) => DailyReviewPage(
                       initialItems: dailyPlan.items,
                       ratingMode: preferences.ratingMode,
+                      pronunciationAccent: preferences.pronunciationAccent,
+                      autoPlayPronunciation: preferences.autoPlayPronunciation,
                     ),
                   ),
                 );

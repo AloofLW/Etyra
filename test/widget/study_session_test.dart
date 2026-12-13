@@ -95,7 +95,12 @@ Future<AppDatabase> _seededDb() async {
 }
 
 Future<void> _tap(WidgetTester tester, String text) async {
+  if (find.text(text).evaluate().isEmpty &&
+      find.byType(Scrollable).evaluate().length == 1) {
+    await tester.scrollUntilVisible(find.text(text), 200);
+  }
   await tester.ensureVisible(find.text(text));
+  await tester.pumpAndSettle();
   await tester.tap(find.text(text));
   await tester.pumpAndSettle();
 }
