@@ -88,7 +88,7 @@
 | `FE-19` | 对话 02（前端） | `feat/frontend-et11-stats-wiring`（已合入并清理隐藏 worktree） | 依赖 `BE-12`、`FE-18` 与对话 01 装配的 `getReviewStatsProvider` | 已完成并集成（`03825ae` 已合入，295/295 全量通过，Drift 警告 0；Tab 0「学习统计与难点词回顾」入口、`ReviewStatsPage`、近 30 天日历、跨天保留率与难点词直达词根回看全线贯通，待模拟器/真机体验） |
 | `BE-13` | 对话 03（后端） | `feat/backend-et13-daily-reminder`（已合入并清理隐藏 worktree） | 遵循 ADR-037 与 `docs/CONTRACTS_V0_4.md` §6；不改 schema（保持 v2） | 已完成并集成（`8a6bb14` 已合入，306/306 全量通过，Drift 警告 0；`StudyPreferences` 提醒偏好与备份双向兼容落地） |
 | `FE-20` | 对话 02（前端） | `feat/frontend-et13-reminder-views`（已合入并清理隐藏 worktree） | 与 `BE-13` 解耦并行；遵循 ADR-023、ADR-037 与 `docs/CONTRACTS_V0_4.md` §6 | 已完成并集成（`cefa51e` 已合入，306/306 全量通过，Drift 警告 0；`DailyReminderCard` 展示组件与 7 组测试就绪） |
-| `FE-21` | 对话 02（前端） | `feat/frontend-et13-reminder-wiring`（`/Users/lovmus/Developer/.etyra-worktrees/fe-et13-reminder-wiring`） | 依赖 `BE-13`、`FE-20` 与对话 01 装配的 `dailyReminderGatewayProvider` | 待派发执行（尚未收到交付结果） |
+| `FE-21` | 对话 02（前端） | `feat/frontend-et13-reminder-wiring`（已合入并清理隐藏 worktree） | 依赖 `BE-13`、`FE-20` 与对话 01 装配的 `dailyReminderGatewayProvider` | 已完成并集成（`eb6c09b` 已合入，310/310 全量通过，Drift 警告 0；设置页每日温和提醒授权、调度/改时/关闭与备份恢复静默对齐全线贯通，待模拟器/真机体验） |
 
 ---
 
