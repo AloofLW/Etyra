@@ -470,3 +470,90 @@ final class ReviewStatsSnapshot {
   - `reviewStatsRepositoryProvider` → `DriftReviewStatsRepository(ref.watch(appDatabaseProvider))`
   - `getReviewStatsProvider` → `GetReviewStats(ref.watch(reviewStatsRepositoryProvider))`
 
+---
+
+## 6. ET-13：本地每日温和复习提醒（ADR-037）
+
+### 6.1 原则与边界
+
+1. **纯本地离线、反焦虑、零第三方插件**：
+   - 仅使用 iOS 原生 `UserNotifications`（`UNUserNotificationCenter` + `UNCalendarNotificationTrigger`）实现每日固定时间重复本地提醒，不引入第三方通知插件、不依赖网络推送、不申请角标红点（仅申请 `.alert` 与 `.sound`，不申请 `.badge`）。
+   - **默认关闭、按需授权**：冷启动绝不主动弹出系统通知权限窗；仅当用户在「设置 → 每日复习提醒」主动开启开关时才请求系统授权。
+   - **固定覆盖标识**：使用唯一请求 ID `com.lovmus.etyra.daily_review_reminder`；修改时间自动覆盖旧计划，关闭立即取消计划，避免通知重复堆积。
+   - **权限诚实降级**：系统权限为 `denied` 时不伪装已开启，明确提示用户并可跳转系统设置；非 iOS 或缺少原生通道时诚实返回 `unavailable`。
+2. **零 Schema 变动与备份双向兼容**：
+   - 保持 `AppDatabase.schemaVersion == 2` 不变，复用现有 `study_preferences` 白名单表与 `StudyPreferences` 模型新增 3 个向后兼容字段：
+     - `dailyReminderEnabled`（键名 `daily_reminder_enabled`，`bool`，默认 `false`）
+     - `dailyReminderHour`（键名 `daily_reminder_hour`，`int`，范围 `0..23`，默认 `20`）
+     - `dailyReminderMinute`（键名 `daily_reminder_minute`，`int`，范围 `0..59`，默认 `0`）
+   - `DriftStudyBackupRepository` 同步允许导出/校验/合并恢复这 3 个偏好键；不含这 3 个键的旧版 v1 备份文件继续无损导入并回退默认值。
+
+### 6.2 `StudyPreferences` 增量字段（`lib/features/review/domain/review_models.dart`）
+
+```dart
+// 在既有 StudyPreferences 上向后兼容新增（全部带默认值，不破坏既有构造调用）：
+static const defaultDailyReminderEnabled = false;
+static const defaultDailyReminderHour = 20;
+static const minDailyReminderHour = 0;
+static const maxDailyReminderHour = 23;
+static const defaultDailyReminderMinute = 0;
+static const minDailyReminderMinute = 0;
+static const maxDailyReminderMinute = 59;
+
+final bool dailyReminderEnabled;
+final int dailyReminderHour;
+final int dailyReminderMinute;
+```
+
+- `isValid` 同步校验 `0 <= dailyReminderHour <= 23` 且 `0 <= dailyReminderMinute <= 59`。
+- `DriftStudyPreferencesRepository` 新增白名单键常量：
+  - `keyDailyReminderEnabled = 'daily_reminder_enabled'`
+  - `keyDailyReminderHour = 'daily_reminder_hour'`
+  - `keyDailyReminderMinute = 'daily_reminder_minute'`
+
+### 6.3 平台提醒网关（`lib/app/composition/daily_reminder_gateway.dart`，对话 01 维护）
+
+```dart
+enum DailyReminderPermissionStatus {
+  notDetermined,
+  authorized,
+  denied,
+  unavailable,
+}
+
+enum DailyReminderActionStatus {
+  completed,
+  permissionDenied,
+  unavailable,
+  failed,
+}
+
+final class DailyReminderActionOutcome {
+  const DailyReminderActionOutcome({
+    required this.status,
+    this.errorCode,
+  });
+
+  final DailyReminderActionStatus status;
+  final String? errorCode;
+}
+
+abstract interface class DailyReminderGateway {
+  Future<DailyReminderPermissionStatus> getPermissionStatus();
+  Future<DailyReminderPermissionStatus> requestPermission();
+  Future<DailyReminderActionOutcome> scheduleDailyReminder({
+    required int hour,
+    required int minute,
+    required String title,
+    required String body,
+  });
+  Future<DailyReminderActionOutcome> cancelDailyReminder();
+  Future<bool> openSystemSettings();
+}
+```
+
+- 原生 iOS `MethodChannel` 名称：`com.lovmus.etyra/daily_reminder`。
+- 稳定错误码：`reminder.invalid_time`、`reminder.permission_denied`、`reminder.schedule_failed`、`reminder.cancel_failed`、`reminder.unavailable`。
+- Provider 装配：`dailyReminderGatewayProvider`（对话 01 在 `lib/app/composition/providers.dart` 装配）。
+
+

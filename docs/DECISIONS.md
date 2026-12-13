@@ -202,6 +202,14 @@
 - **零 Schema 变动，100% 诚实只读聚合**：直接复用既有 v2 表（`roots`、`words`、`word_components`、`learning_states`、`review_logs`、`study_preferences`）单快照只读聚合掌握分布（以 FSRS 稳定性 `stability >= 21.0` 区分长期稳定与巩固复习）、近 30 天遵循 `dayBoundaryHour` 切日的学习日历、仅统计跨天复习（`elapsed_days > 0`）的真实观察保留率（无样本返回 `null`，绝不虚构）与难点词（`is_leech == true`）列表。
 - **温和反焦虑与词根锚点联动**：统计页仅展示近 30 天活跃天数，不展示惩罚性断签红字；难点词若存在已验证的 `word_components(root)` 则提供一键跳转词根详情回看构词逻辑，无已验证词根时不臆造词源（ADR-005）。
 
+## ADR-037：v0.4 本地每日温和复习提醒契约与原生通知网关（ET-13）
+
+状态：接受（用户确认 v0.4 下一步优先推进 ET-13 本地每日温和复习提醒，2026-12-13）。依据 `docs/ROADMAP.md`、`docs/MEMORY_MODEL_SPEC.md`、ADR-023 与 `docs/CONTRACTS_V0_4.md` §6 冻结以下边界：
+
+- **纯本地离线、反焦虑、零第三方插件**：采用 iOS 原生 `UserNotifications`（`UNUserNotificationCenter` + `UNCalendarNotificationTrigger`）经 `MethodChannel('com.lovmus.etyra/daily_reminder')` 调度每日温和本地提醒，仅申请 `.alert` 与 `.sound`（不申请焦虑小红点 `.badge`）；默认关闭，仅在用户主动开启时请求系统授权，使用唯一固定标识 `com.lovmus.etyra.daily_review_reminder` 覆盖式调度与取消。
+- **零 Schema 变动与备份双向兼容**：在既有 `StudyPreferences`、`DriftStudyPreferencesRepository` 与 `DriftStudyBackupRepository` 白名单中向后兼容扩展 `daily_reminder_enabled`（默认 `false`）、`daily_reminder_hour`（`0..23`，默认 `20`）与 `daily_reminder_minute`（`0..59`，默认 `0`），保持 `schemaVersion == 2` 不变。
+- **诚实降级**：系统权限被拒绝时明确提示并提供跳转系统通知设置入口；非 iOS 或通道缺失环境返回 `unavailable`，绝不伪造开启状态。
+
 ## 待决问题
 
 - 初始词库具体采用的数据集/页面版本、逐条审核清单及词源复核人。

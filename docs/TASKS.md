@@ -86,6 +86,8 @@
 | `BE-12` | 对话 03（后端） | `feat/backend-et11-review-stats`（已合入并清理隐藏 worktree） | 遵循 ADR-036 与 `docs/CONTRACTS_V0_4.md` §5；不改 schema（保持 v2） | 已完成并集成（`e045d1d` 已合入并完成 `reviewStatsRepositoryProvider` / `getReviewStatsProvider` 装配，292/292 全量通过，Drift 警告 0） |
 | `FE-18` | 对话 02（前端） | `feat/frontend-et11-stats-views`（已合入并清理隐藏 worktree） | 与 `BE-12` 解耦并行；遵循 ADR-023、ADR-036 与 `docs/CONTRACTS_V0_4.md` §5 | 已完成并集成（`2499204` 已合入，292/292 全量通过，Drift 警告 0；四大统计与难点词展示组件及测试就绪） |
 | `FE-19` | 对话 02（前端） | `feat/frontend-et11-stats-wiring`（已合入并清理隐藏 worktree） | 依赖 `BE-12`、`FE-18` 与对话 01 装配的 `getReviewStatsProvider` | 已完成并集成（`03825ae` 已合入，295/295 全量通过，Drift 警告 0；Tab 0「学习统计与难点词回顾」入口、`ReviewStatsPage`、近 30 天日历、跨天保留率与难点词直达词根回看全线贯通，待模拟器/真机体验） |
+| `BE-13` | 对话 03（后端） | `feat/backend-et13-daily-reminder`（`/Users/lovmus/Developer/.etyra-worktrees/be-et13-daily-reminder`） | 遵循 ADR-037 与 `docs/CONTRACTS_V0_4.md` §6；不改 schema（保持 v2） | 待派发执行（已冻结契约，尚未收到交付结果） |
+| `FE-20` | 对话 02（前端） | `feat/frontend-et13-reminder-views`（`/Users/lovmus/Developer/.etyra-worktrees/fe-et13-reminder-views`） | 与 `BE-13` 解耦并行；遵循 ADR-023、ADR-037 与 `docs/CONTRACTS_V0_4.md` §6 | 待派发执行（已冻结契约，尚未收到交付结果） |
 
 ---
 

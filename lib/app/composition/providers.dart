@@ -27,6 +27,7 @@ import '../../features/review/domain/review_stats_repository.dart';
 import '../../features/roots/application/root_queries.dart';
 import 'backup_file_gateway.dart';
 import 'content_package_file_gateway.dart';
+import 'daily_reminder_gateway.dart';
 import '../../features/roots/domain/root_repository.dart';
 import '../../features/shared/application/get_catalog_overview.dart';
 import '../../features/shared/data/drift_content_repository.dart';
@@ -290,6 +291,12 @@ final reviewStatsRepositoryProvider = Provider<ReviewStatsRepository>(
 
 final getReviewStatsProvider = Provider<GetReviewStats>(
   (ref) => GetReviewStats(ref.watch(reviewStatsRepositoryProvider)),
+);
+
+// --- v0.4 (ET-13) Local Daily Gentle Review Reminder ---
+
+final dailyReminderGatewayProvider = Provider<DailyReminderGateway>(
+  (ref) => const MethodChannelDailyReminderGateway(),
 );
 
 /// Monotonic in-memory revision signal bumped whenever study progress, review

@@ -1,10 +1,12 @@
 import Flutter
 import UIKit
 import UniformTypeIdentifiers
+import UserNotifications
 
 @main
 @objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
   private var backupBridge: BackupFileChannelHandler?
+  private var reminderBridge: DailyReminderChannelHandler?
 
   override func application(
     _ application: UIApplication,
@@ -24,6 +26,15 @@ import UniformTypeIdentifiers
       let handler = BackupFileChannelHandler()
       channel.setMethodCallHandler(handler.handle)
       backupBridge = handler
+    }
+    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "EtyraDailyReminder") {
+      let channel = FlutterMethodChannel(
+        name: "com.lovmus.etyra/daily_reminder",
+        binaryMessenger: registrar.messenger()
+      )
+      let handler = DailyReminderChannelHandler()
+      channel.setMethodCallHandler(handler.handle)
+      reminderBridge = handler
     }
   }
 }
@@ -197,5 +208,112 @@ private final class BackupFileChannelHandler: NSObject, UIDocumentPickerDelegate
       controller = presented
     }
     return controller
+  }
+}
+
+private final class DailyReminderChannelHandler: NSObject {
+  private static let reminderIdentifier = "com.lovmus.etyra.daily_review_reminder"
+
+  func handle(_ call: FlutterMethodCall, result: @escaping FlutterResult) {
+    switch call.method {
+    case "getPermissionStatus":
+      UNUserNotificationCenter.current().getNotificationSettings { settings in
+        let status = Self.mapStatus(settings.authorizationStatus)
+        DispatchQueue.main.async {
+          result(["status": status])
+        }
+      }
+    case "requestPermission":
+      // Request only alert + sound; intentionally omit badge counts (ADR-037).
+      UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { _, _ in
+        UNUserNotificationCenter.current().getNotificationSettings { settings in
+          let status = Self.mapStatus(settings.authorizationStatus)
+          DispatchQueue.main.async {
+            result(["status": status])
+          }
+        }
+      }
+    case "scheduleDailyReminder":
+      guard
+        let args = call.arguments as? [String: Any],
+        let hour = args["hour"] as? Int,
+        let minute = args["minute"] as? Int,
+        (0...23).contains(hour),
+        (0...59).contains(minute)
+      else {
+        result(["status": "failed", "errorCode": "reminder.invalid_time"])
+        return
+      }
+      let title = (args["title"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines)
+      let body = (args["body"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines)
+      let effectiveTitle = (title?.isEmpty == false) ? title! : "Etyra"
+      let effectiveBody = (body?.isEmpty == false) ? body! : "温和巩固一下今天的词根与单词吧。"
+
+      let center = UNUserNotificationCenter.current()
+      center.getNotificationSettings { settings in
+        let mapped = Self.mapStatus(settings.authorizationStatus)
+        guard mapped == "authorized" else {
+          DispatchQueue.main.async {
+            result(["status": "permissionDenied", "errorCode": "reminder.permission_denied"])
+          }
+          return
+        }
+        center.removePendingNotificationRequests(withIdentifiers: [Self.reminderIdentifier])
+        let content = UNMutableNotificationContent()
+        content.title = effectiveTitle
+        content.body = effectiveBody
+        content.sound = .default
+
+        var dateComponents = DateComponents()
+        dateComponents.hour = hour
+        dateComponents.minute = minute
+        let trigger = UNCalendarNotificationTrigger(dateMatching: dateComponents, repeats: true)
+        let request = UNNotificationRequest(
+          identifier: Self.reminderIdentifier,
+          content: content,
+          trigger: trigger
+        )
+        center.add(request) { error in
+          DispatchQueue.main.async {
+            if error != nil {
+              result(["status": "failed", "errorCode": "reminder.schedule_failed"])
+            } else {
+              result(["status": "completed"])
+            }
+          }
+        }
+      }
+    case "cancelDailyReminder":
+      let center = UNUserNotificationCenter.current()
+      center.removePendingNotificationRequests(withIdentifiers: [Self.reminderIdentifier])
+      center.removeDeliveredNotifications(withIdentifiers: [Self.reminderIdentifier])
+      result(["status": "completed"])
+    case "openSystemSettings":
+      DispatchQueue.main.async {
+        let targetString = UIApplication.openNotificationSettingsURLString
+        guard let url = URL(string: targetString) ?? URL(string: UIApplication.openSettingsURLString) else {
+          result(false)
+          return
+        }
+        UIApplication.shared.open(url, options: [:]) { success in
+          result(success)
+        }
+      }
+    default:
+      result(FlutterMethodNotImplemented)
+    }
+  }
+
+  private static func mapStatus(_ status: UNAuthorizationStatus) -> String {
+    switch status {
+    case .authorized, .provisional, .ephemeral:
+      return "authorized"
+    case .denied:
+      return "denied"
+    case .notDetermined:
+      return "notDetermined"
+    @unknown default:
+      return "unavailable"
+    }
   }
 }
