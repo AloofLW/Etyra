@@ -309,7 +309,7 @@ abstract interface class ContentPackageFileGateway {
    - 遵循 `docs/MEMORY_MODEL_SPEC.md` 与 ADR-023：展示温和活跃天数（近 30 天活跃天数），不展示惩罚性断签红字；无跨天复习样本时 `observedRetention == null`，绝不虚构 0% 或 100%；难点词无已验证词根时 `anchorRootId == null`，绝不臆造词源（ADR-005）。
    - 仅统计仍在当前词库表中存在的条目，不将备份恢复产生的孤儿进度误计入词库总数。
 2. **学习日边界一致性**：
-   - 近 30 天学习日历严格按 `StudyPreferences.dayBoundaryHour`（默认 `04:00`）与 `computeLearningDay(now, dayBoundaryHour)` 倒推连续 30 个本地学习日（含今日，按 `learningDay` 升序排列，无记录日 `reviewCount == 0`）。
+   - 近 30 天学习日历严格按 `StudyPreferences.learningDayStartHour`（默认 `04:00`）与 `computeLearningDay(now, learningDayStartHour)` 倒推连续 30 个本地学习日（含今日，按 `learningDay` 升序排列，无记录日 `reviewCount == 0`）。
 3. **分层归属**：
    - 后端（对话 03）：`lib/features/review/domain/review_stats_models.dart`、`domain/review_stats_repository.dart`、`application/get_review_stats.dart`、`data/drift_review_stats_repository.dart`、`test/unit/backend/review_stats_test.dart`（纯 Dart，不依赖 Flutter UI）。
    - 前端（对话 02）：`lib/features/review/presentation/review_stats_views.dart`（`FE-18` 预制组件）、`ReviewStatsPage` 与 Tab 0 入口接线（`FE-19`）。
@@ -347,7 +347,7 @@ final class MasteryBreakdown {
   int get unstudiedCount => (totalCount - studiedCount).clamp(0, totalCount);
 }
 
-/// 单个学习日（遵循 dayBoundaryHour 切日）的复习活跃统计。
+/// 单个学习日（遵循 learningDayStartHour 切日）的复习活跃统计。
 final class DailyStudyActivity {
   const DailyStudyActivity({
     required this.learningDay,

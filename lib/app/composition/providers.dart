@@ -11,16 +11,19 @@ import '../../features/content_import/application/content_package_use_cases.dart
 import '../../features/content_import/data/drift_content_package_repository.dart';
 import '../../features/content_import/domain/content_package_repository.dart';
 import '../../features/review/application/fsrs_optimization_use_cases.dart';
+import '../../features/review/application/get_review_stats.dart';
 import '../../features/review/application/review_use_cases.dart';
 import '../../features/review/data/dart_fsrs_engine_adapter.dart';
 import '../../features/review/data/drift_fsrs_optimization_repository.dart';
 import '../../features/review/data/drift_review_repository.dart';
+import '../../features/review/data/drift_review_stats_repository.dart';
 import '../../features/review/data/drift_study_preferences_repository.dart';
 import '../../features/review/data/ffi_local_fsrs_optimizer_adapter.dart';
 import '../../features/review/domain/daily_queue_planner.dart';
 import '../../features/review/domain/fsrs_adapter.dart';
 import '../../features/review/domain/fsrs_optimization_repository.dart';
 import '../../features/review/domain/review_repository.dart';
+import '../../features/review/domain/review_stats_repository.dart';
 import '../../features/roots/application/root_queries.dart';
 import 'backup_file_gateway.dart';
 import 'content_package_file_gateway.dart';
@@ -277,6 +280,16 @@ final importContentPackageProvider = Provider<ImportContentPackage>(
 
 final contentPackageFileGatewayProvider = Provider<ContentPackageFileGateway>(
   (ref) => const MethodChannelContentPackageFileGateway(),
+);
+
+// --- v0.4 (ET-11) Review Statistics & Leech Recall ---
+
+final reviewStatsRepositoryProvider = Provider<ReviewStatsRepository>(
+  (ref) => DriftReviewStatsRepository(ref.watch(appDatabaseProvider)),
+);
+
+final getReviewStatsProvider = Provider<GetReviewStats>(
+  (ref) => GetReviewStats(ref.watch(reviewStatsRepositoryProvider)),
 );
 
 /// Monotonic in-memory revision signal bumped whenever study progress, review
