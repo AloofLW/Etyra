@@ -91,7 +91,7 @@
 | `FE-21` | 对话 02（前端） | `feat/frontend-et13-reminder-wiring`（已合入并清理隐藏 worktree） | 依赖 `BE-13`、`FE-20` 与对话 01 装配的 `dailyReminderGatewayProvider` | 已完成并集成（`eb6c09b` 已合入，310/310 全量通过，Drift 警告 0；设置页每日温和提醒授权、调度/改时/关闭与备份恢复静默对齐全线贯通，待模拟器/真机体验） |
 | `BE-14` | 对话 03（后端） | `feat/backend-et12-pronunciation-prefs`（已合入并清理隐藏 worktree） | 遵循 ADR-038 与 `docs/CONTRACTS_V0_4.md` §7；不改 schema（保持 v2） | 已完成并集成（`f1a87cd` 已合入，318/318 全量通过，Drift 警告 0；`PronunciationAccent`、发音偏好与 11 键备份双向兼容落地） |
 | `FE-22` | 对话 02（前端） | `feat/frontend-et12-pronunciation-views`（已合入并清理隐藏 worktree） | 与 `BE-14` 解耦并行；遵循 ADR-023、ADR-038 与 `docs/CONTRACTS_V0_4.md` §7 | 已完成并集成（`6a597db` 已合入，318/318 全量通过，Drift 警告 0；`WordPronunciationButton` 与 `PronunciationSettingsCard` 组件及测试就绪） |
-| `FE-23` | 对话 02（前端） | `feat/frontend-et12-pronunciation-wiring`（`/Users/lovmus/Developer/.etyra-worktrees/fe-et12-pronunciation-wiring`） | 依赖 `BE-14`、`FE-22` 与对话 01 装配的 `pronunciationGatewayProvider` | 待派发执行（尚未收到交付结果） |
+| `FE-23` | 对话 02（前端） | `feat/frontend-et12-pronunciation-wiring`（已合入并清理隐藏 worktree） | 依赖 `BE-14`、`FE-22` 与对话 01 装配的 `pronunciationGatewayProvider` | 已完成并集成（`df06503` 已合入，322/322 全量通过，Drift 警告 0；单词详情、每日复习、自由学习与设置页离线发音点读/自动播报全线贯通，v0.4 全部四项核心能力齐备封版 `0.4.1+5`） |
 
 ---
 
