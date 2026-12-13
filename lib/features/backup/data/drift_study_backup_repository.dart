@@ -55,6 +55,8 @@ final class DriftStudyBackupRepository implements StudyBackupRepository {
     DriftStudyPreferencesRepository.keyDailyReminderEnabled,
     DriftStudyPreferencesRepository.keyDailyReminderHour,
     DriftStudyPreferencesRepository.keyDailyReminderMinute,
+    DriftStudyPreferencesRepository.keyPronunciationAccent,
+    DriftStudyPreferencesRepository.keyAutoPlayPronunciation,
   };
 
   final GeneratedDatabase database;
@@ -1708,6 +1710,10 @@ final class DriftStudyBackupRepository implements StudyBackupRepository {
           v >= StudyPreferences.minDailyReminderMinute &&
           v <= StudyPreferences.maxDailyReminderMinute;
     })(),
+    DriftStudyPreferencesRepository.keyPronunciationAccent =>
+      PronunciationAccent.fromStorage(raw) != null,
+    DriftStudyPreferencesRepository.keyAutoPlayPronunciation =>
+      raw == 'true' || raw == 'false',
     _ => false,
   };
 

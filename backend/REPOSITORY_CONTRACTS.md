@@ -83,6 +83,10 @@ Repository 是 domain 定义的抽象，返回领域模型或不可变结果，�
   - `features/review/domain/review_models.dart`：`StudyPreferences` 向后兼容新增 `dailyReminderEnabled`（默认 `false`）、`dailyReminderHour`（`0..23`，默认 `20`）与 `dailyReminderMinute`（`0..59`，默认 `0`），同步更新 `isValid`、`copyWith`、`==` 与 `hashCode`。
   - `features/review/data/drift_study_preferences_repository.dart`：新增白名单键 `daily_reminder_enabled`、`daily_reminder_hour`、`daily_reminder_minute`；老库缺少这 3 键时自动回退默认值 `false / 20:00`，遇到损坏类型/越界值返回 `Storage` 错误，继续忽略未来未知键。
   - `features/backup/data/drift_study_backup_repository.dart`：将上述 3 键纳入 `_allowedPreferenceKeys` 与 `_validPrefValue` 严格范围校验（`true`/`false`、`0..23`、`0..59`）；非法值在预检与导入阶段 fail-closed 拒绝且零写库；不含这 3 键的旧版 v1 6 键备份继续无损合并导入。
+- **BE-14 / ET-12（`StudyPreferences` 发音口音与自动播报偏好扩展及备份双向兼容，遵循 `docs/CONTRACTS_V0_4.md` §7 与 ADR-038）**：
+  - `features/review/domain/review_models.dart`：新增 `PronunciationAccent` 枚举（`enUs('en-US')`、`enGb('en-GB')`、`bcp47Tag`、`fromStorage`）；`StudyPreferences` 向后兼容新增 `pronunciationAccent`（默认 `PronunciationAccent.enUs`）与 `autoPlayPronunciation`（默认 `false`），同步更新 `copyWith`、`==` 与 `hashCode`。
+  - `features/review/data/drift_study_preferences_repository.dart`：新增白名单键 `pronunciation_accent` 与 `auto_play_pronunciation`；未知口音返回 `Unsupported`（`review.unknown_pronunciation_accent`），非法布尔返回 `Storage`（`storage.invalid_preferences`）；旧库缺键回退 `en-US / false`，继续忽略未来未知键。
+  - `features/backup/data/drift_study_backup_repository.dart`：同步将 `pronunciation_accent` 与 `auto_play_pronunciation` 纳入 11 键白名单与 `_validPrefValue` 校验；含未知口音或非法布尔的备份 fail-closed 拒绝且零写库；旧版 6/9 键备份无损恢复。
 - 本轮未开放任意 `upsertState`、设置、备份、FSRS 调度和到期列表接口；这些不属于冻结的 v0.1 前端命令。
 
 ## 后续离线导入导出契约规划（未冻结 Dart 签名）

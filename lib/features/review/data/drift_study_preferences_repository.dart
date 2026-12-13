@@ -22,6 +22,8 @@ final class DriftStudyPreferencesRepository
   static const keyDailyReminderEnabled = 'daily_reminder_enabled';
   static const keyDailyReminderHour = 'daily_reminder_hour';
   static const keyDailyReminderMinute = 'daily_reminder_minute';
+  static const keyPronunciationAccent = 'pronunciation_accent';
+  static const keyAutoPlayPronunciation = 'auto_play_pronunciation';
 
   @override
   Future<Result<StudyPreferences>> getPreferences() async {
@@ -117,6 +119,24 @@ final class DriftStudyPreferencesRepository
             );
           }
           prefs = prefs.copyWith(dailyReminderMinute: parsed);
+        case keyPronunciationAccent:
+          final parsed = PronunciationAccent.fromStorage(raw);
+          if (parsed == null) {
+            return const Failure(
+              DomainFailure(
+                FailureKind.unsupported,
+                'review.unknown_pronunciation_accent',
+              ),
+            );
+          }
+          prefs = prefs.copyWith(pronunciationAccent: parsed);
+        case keyAutoPlayPronunciation:
+          if (raw != 'true' && raw != 'false') {
+            return const Failure(
+              DomainFailure(FailureKind.storage, 'storage.invalid_preferences'),
+            );
+          }
+          prefs = prefs.copyWith(autoPlayPronunciation: raw == 'true');
         default:
           // Forward compatibility: preserve unknown keys from future versions.
           break;
@@ -159,6 +179,16 @@ final class DriftStudyPreferencesRepository
         ),
         (keyDailyReminderHour, '${preferences.dailyReminderHour}', 'int'),
         (keyDailyReminderMinute, '${preferences.dailyReminderMinute}', 'int'),
+        (
+          keyPronunciationAccent,
+          preferences.pronunciationAccent.bcp47Tag,
+          'string',
+        ),
+        (
+          keyAutoPlayPronunciation,
+          preferences.autoPlayPronunciation ? 'true' : 'false',
+          'bool',
+        ),
       ];
       await database.transaction(() async {
         for (final (key, value, valueType) in entries) {

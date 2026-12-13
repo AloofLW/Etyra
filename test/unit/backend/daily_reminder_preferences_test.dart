@@ -234,14 +234,14 @@ void main() {
 
         // 1. Export & read-only inspect on targetDb.
         final exported = _value(await ExportStudyBackup(sourceBackup)());
-        expect(exported.counts.studyPreferences, 9);
+        expect(exported.counts.studyPreferences, 11);
 
         final inspected = _value(
           await InspectStudyBackup(targetBackup)(exported.json),
         );
         expect(inspected.isValid, isTrue);
         expect(inspected.issues, isEmpty);
-        expect(inspected.preview.updatedPreferences, 9);
+        expect(inspected.preview.updatedPreferences, 11);
         expect(await _prefRowCount(targetDb), 0);
 
         // 2. Import merges all 9 preference keys including reminder settings.
@@ -313,7 +313,9 @@ void main() {
           (entry) =>
               entry['key'] == 'daily_reminder_enabled' ||
               entry['key'] == 'daily_reminder_hour' ||
-              entry['key'] == 'daily_reminder_minute',
+              entry['key'] == 'daily_reminder_minute' ||
+              entry['key'] == 'pronunciation_accent' ||
+              entry['key'] == 'auto_play_pronunciation',
         );
         final legacyJson = _resign(legacyEnvelope);
         final legacyRepo = DriftStudyBackupRepository(

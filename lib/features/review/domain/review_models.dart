@@ -15,6 +15,20 @@ enum ReviewRatingMode {
   }
 }
 
+enum PronunciationAccent {
+  enUs('en-US'),
+  enGb('en-GB');
+
+  const PronunciationAccent(this.bcp47Tag);
+  final String bcp47Tag;
+
+  static PronunciationAccent? fromStorage(String raw) => switch (raw) {
+    'en-US' => PronunciationAccent.enUs,
+    'en-GB' => PronunciationAccent.enGb,
+    _ => null,
+  };
+}
+
 enum FsrsRating {
   again(1),
   hard(2),
@@ -246,6 +260,8 @@ final class StudyPreferences {
     this.dailyReminderEnabled = defaultDailyReminderEnabled,
     this.dailyReminderHour = defaultDailyReminderHour,
     this.dailyReminderMinute = defaultDailyReminderMinute,
+    this.pronunciationAccent = defaultPronunciationAccent,
+    this.autoPlayPronunciation = defaultAutoPlayPronunciation,
   });
 
   static const defaultDailyNewLimit = 15;
@@ -272,6 +288,9 @@ final class StudyPreferences {
   static const minDailyReminderMinute = 0;
   static const maxDailyReminderMinute = 59;
 
+  static const defaultPronunciationAccent = PronunciationAccent.enUs;
+  static const defaultAutoPlayPronunciation = false;
+
   static const defaults = StudyPreferences();
 
   final int dailyNewLimit;
@@ -283,6 +302,8 @@ final class StudyPreferences {
   final bool dailyReminderEnabled;
   final int dailyReminderHour;
   final int dailyReminderMinute;
+  final PronunciationAccent pronunciationAccent;
+  final bool autoPlayPronunciation;
 
   bool get isValid =>
       dailyNewLimit >= minDailyNewLimit &&
@@ -309,6 +330,8 @@ final class StudyPreferences {
     bool? dailyReminderEnabled,
     int? dailyReminderHour,
     int? dailyReminderMinute,
+    PronunciationAccent? pronunciationAccent,
+    bool? autoPlayPronunciation,
   }) => StudyPreferences(
     dailyNewLimit: dailyNewLimit ?? this.dailyNewLimit,
     dailyReviewSoftCap: dailyReviewSoftCap ?? this.dailyReviewSoftCap,
@@ -319,6 +342,8 @@ final class StudyPreferences {
     dailyReminderEnabled: dailyReminderEnabled ?? this.dailyReminderEnabled,
     dailyReminderHour: dailyReminderHour ?? this.dailyReminderHour,
     dailyReminderMinute: dailyReminderMinute ?? this.dailyReminderMinute,
+    pronunciationAccent: pronunciationAccent ?? this.pronunciationAccent,
+    autoPlayPronunciation: autoPlayPronunciation ?? this.autoPlayPronunciation,
   );
 
   @override
@@ -332,7 +357,9 @@ final class StudyPreferences {
       other.learningDayStartHour == learningDayStartHour &&
       other.dailyReminderEnabled == dailyReminderEnabled &&
       other.dailyReminderHour == dailyReminderHour &&
-      other.dailyReminderMinute == dailyReminderMinute;
+      other.dailyReminderMinute == dailyReminderMinute &&
+      other.pronunciationAccent == pronunciationAccent &&
+      other.autoPlayPronunciation == autoPlayPronunciation;
 
   @override
   int get hashCode => Object.hash(
@@ -345,6 +372,8 @@ final class StudyPreferences {
     dailyReminderEnabled,
     dailyReminderHour,
     dailyReminderMinute,
+    pronunciationAccent,
+    autoPlayPronunciation,
   );
 }
 
