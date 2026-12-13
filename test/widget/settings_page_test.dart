@@ -131,7 +131,7 @@ void main() {
 
     // Toggle sibling burying off.
     await tester.scrollUntilVisible(find.text('同族词错峰'), 200);
-    await tester.tap(find.byType(CupertinoSwitch));
+    await tester.tap(find.byType(CupertinoSwitch).first);
     await tester.pumpAndSettle();
 
     // Re-mount SettingsPage and verify persisted preferences load back.
@@ -145,7 +145,7 @@ void main() {
 
     expect(find.text('20 词/天'), findsOneWidget);
     final switchWidget = tester.widget<CupertinoSwitch>(
-      find.byType(CupertinoSwitch),
+      find.byType(CupertinoSwitch).first,
     );
     expect(switchWidget.value, isFalse);
     expect(tester.takeException(), isNull);

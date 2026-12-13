@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/composition/backup_file_gateway.dart';
+import '../../../app/composition/daily_reminder_gateway.dart';
 import '../../../app/composition/providers.dart';
 import '../../backup/domain/study_backup_models.dart';
 import '../../review/domain/review_models.dart';
@@ -9,6 +10,7 @@ import '../../roots/presentation/widgets/fixture_widgets.dart';
 import '../../shared/domain/catalog_overview.dart';
 import '../../shared/domain/result.dart';
 import 'content_package_views.dart';
+import 'daily_reminder_views.dart';
 import 'fsrs_optimizer_views.dart';
 import 'study_backup_views.dart';
 
@@ -43,6 +45,12 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
   String? _optimizerNotice;
   String? _optimizerError;
 
+  DailyReminderPermissionStatus _reminderPermission =
+      DailyReminderPermissionStatus.notDetermined;
+  bool _reminderBusy = false;
+  String? _reminderStatus;
+  String? _reminderError;
+
   int? _lastOwnRevision;
 
   void _bumpStudyDataRevision() {
@@ -57,7 +65,44 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
   }
 
   Future<void> _loadAll() async {
-    await Future.wait([_loadOverview(), _loadMemoryStatus()]);
+    await Future.wait([
+      _loadOverview(),
+      _loadMemoryStatus(),
+      _loadReminderPermission(),
+    ]);
+    await _syncRestoredReminderIfAuthorized();
+  }
+
+  Future<void> _loadReminderPermission() async {
+    try {
+      final status = await ref
+          .read(dailyReminderGatewayProvider)
+          .getPermissionStatus();
+      if (!mounted) return;
+      setState(() => _reminderPermission = status);
+    } catch (_) {
+      if (!mounted) return;
+      setState(
+        () => _reminderPermission = DailyReminderPermissionStatus.unavailable,
+      );
+    }
+  }
+
+  Future<void> _syncRestoredReminderIfAuthorized() async {
+    if (!mounted) return;
+    if (_preferences.dailyReminderEnabled &&
+        _reminderPermission == DailyReminderPermissionStatus.authorized) {
+      try {
+        await ref
+            .read(dailyReminderGatewayProvider)
+            .scheduleDailyReminder(
+              hour: _preferences.dailyReminderHour,
+              minute: _preferences.dailyReminderMinute,
+              title: 'Etyra',
+              body: '温和巩固一下今天的词根与单词吧。',
+            );
+      } catch (_) {}
+    }
   }
 
   Future<void> _loadOverview() async {
@@ -413,6 +458,203 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
     }
   }
 
+  Future<void> _handleToggleReminder(bool enabled) async {
+    if (_reminderBusy) return;
+    setState(() {
+      _reminderBusy = true;
+      _reminderStatus = null;
+      _reminderError = null;
+    });
+
+    final gateway = ref.read(dailyReminderGatewayProvider);
+    try {
+      if (enabled) {
+        var permission = await gateway.getPermissionStatus();
+        if (permission == DailyReminderPermissionStatus.notDetermined) {
+          permission = await gateway.requestPermission();
+        }
+        if (!mounted) return;
+        if (permission != DailyReminderPermissionStatus.authorized) {
+          setState(() {
+            _reminderPermission = permission;
+            _reminderBusy = false;
+            _reminderError = dailyReminderErrorMessage(
+              permission == DailyReminderPermissionStatus.denied
+                  ? 'reminder.permission_denied'
+                  : 'reminder.unavailable',
+            );
+          });
+          return;
+        }
+
+        final outcome = await gateway.scheduleDailyReminder(
+          hour: _preferences.dailyReminderHour,
+          minute: _preferences.dailyReminderMinute,
+          title: 'Etyra',
+          body: '温和巩固一下今天的词根与单词吧。',
+        );
+        if (!mounted) return;
+        if (outcome.status != DailyReminderActionStatus.completed) {
+          setState(() {
+            _reminderBusy = false;
+            if (outcome.status == DailyReminderActionStatus.permissionDenied) {
+              _reminderPermission = DailyReminderPermissionStatus.denied;
+            } else if (outcome.status ==
+                DailyReminderActionStatus.unavailable) {
+              _reminderPermission = DailyReminderPermissionStatus.unavailable;
+            }
+            _reminderError = dailyReminderErrorMessage(
+              outcome.errorCode ?? 'reminder.schedule_failed',
+            );
+          });
+          return;
+        }
+
+        final saved = await ref.read(updateStudyPreferencesProvider)(
+          _preferences.copyWith(dailyReminderEnabled: true),
+        );
+        if (!mounted) return;
+        switch (saved) {
+          case Success<StudyPreferences>(:final value):
+            setState(() {
+              _preferences = value;
+              _reminderPermission = permission;
+              _reminderBusy = false;
+              _reminderStatus =
+                  '已开启每日 ${formatReminderTime(value.dailyReminderHour, value.dailyReminderMinute)} 本地复习提醒。';
+            });
+            _bumpStudyDataRevision();
+          case Failure<StudyPreferences>():
+            await gateway.cancelDailyReminder();
+            if (!mounted) return;
+            setState(() {
+              _reminderBusy = false;
+              _reminderError = '提醒偏好未成功保存，已取消本次提醒。';
+            });
+        }
+      } else {
+        final outcome = await gateway.cancelDailyReminder();
+        if (!mounted) return;
+        if (outcome.status == DailyReminderActionStatus.failed) {
+          setState(() {
+            _reminderBusy = false;
+            _reminderError = dailyReminderErrorMessage(
+              outcome.errorCode ?? 'reminder.cancel_failed',
+            );
+          });
+          return;
+        }
+        final saved = await ref.read(updateStudyPreferencesProvider)(
+          _preferences.copyWith(dailyReminderEnabled: false),
+        );
+        if (!mounted) return;
+        switch (saved) {
+          case Success<StudyPreferences>(:final value):
+            setState(() {
+              _preferences = value;
+              _reminderBusy = false;
+              _reminderStatus = '已关闭每日复习提醒。';
+            });
+            _bumpStudyDataRevision();
+          case Failure<StudyPreferences>():
+            setState(() {
+              _reminderBusy = false;
+              _reminderError = '关闭提醒偏好未成功保存，请重试。';
+            });
+        }
+      }
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _reminderBusy = false;
+        _reminderError = dailyReminderErrorMessage(null);
+      });
+    }
+  }
+
+  Future<void> _handlePickReminderTime(int hour, int minute) async {
+    if (_reminderBusy) return;
+    setState(() {
+      _reminderBusy = true;
+      _reminderStatus = null;
+      _reminderError = null;
+    });
+
+    final gateway = ref.read(dailyReminderGatewayProvider);
+    final previousHour = _preferences.dailyReminderHour;
+    final previousMinute = _preferences.dailyReminderMinute;
+    try {
+      if (_preferences.dailyReminderEnabled) {
+        final outcome = await gateway.scheduleDailyReminder(
+          hour: hour,
+          minute: minute,
+          title: 'Etyra',
+          body: '温和巩固一下今天的词根与单词吧。',
+        );
+        if (!mounted) return;
+        if (outcome.status != DailyReminderActionStatus.completed) {
+          setState(() {
+            _reminderBusy = false;
+            if (outcome.status == DailyReminderActionStatus.permissionDenied) {
+              _reminderPermission = DailyReminderPermissionStatus.denied;
+            } else if (outcome.status ==
+                DailyReminderActionStatus.unavailable) {
+              _reminderPermission = DailyReminderPermissionStatus.unavailable;
+            }
+            _reminderError = dailyReminderErrorMessage(
+              outcome.errorCode ?? 'reminder.schedule_failed',
+            );
+          });
+          return;
+        }
+      }
+
+      final saved = await ref.read(updateStudyPreferencesProvider)(
+        _preferences.copyWith(
+          dailyReminderHour: hour,
+          dailyReminderMinute: minute,
+        ),
+      );
+      if (!mounted) return;
+      switch (saved) {
+        case Success<StudyPreferences>(:final value):
+          setState(() {
+            _preferences = value;
+            _reminderBusy = false;
+            _reminderStatus =
+                '提醒时间已更新为 ${formatReminderTime(value.dailyReminderHour, value.dailyReminderMinute)}。';
+          });
+          _bumpStudyDataRevision();
+        case Failure<StudyPreferences>():
+          if (_preferences.dailyReminderEnabled) {
+            await gateway.scheduleDailyReminder(
+              hour: previousHour,
+              minute: previousMinute,
+              title: 'Etyra',
+              body: '温和巩固一下今天的词根与单词吧。',
+            );
+          }
+          if (!mounted) return;
+          setState(() {
+            _reminderBusy = false;
+            _reminderError = '提醒时间未成功保存，请重试。';
+          });
+      }
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _reminderBusy = false;
+        _reminderError = dailyReminderErrorMessage('reminder.schedule_failed');
+      });
+    }
+  }
+
+  Future<void> _handleOpenSystemSettings() async {
+    try {
+      await ref.read(dailyReminderGatewayProvider).openSystemSettings();
+    } catch (_) {}
+  }
+
   @override
   Widget build(BuildContext context) {
     ref.listen<int>(studyDataRevisionProvider, (_, next) {
@@ -601,6 +843,18 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
               style: TextStyle(color: secondary),
             ),
           ],
+        ),
+        DailyReminderCard(
+          enabled: _preferences.dailyReminderEnabled,
+          hour: _preferences.dailyReminderHour,
+          minute: _preferences.dailyReminderMinute,
+          permissionStatus: _reminderPermission,
+          busy: _reminderBusy,
+          statusMessage: _reminderStatus,
+          errorMessage: _reminderError,
+          onToggleEnabled: _handleToggleReminder,
+          onPickTime: _handlePickReminderTime,
+          onOpenSystemSettings: _handleOpenSystemSettings,
         ),
         const FixtureHeading('FSRS 参数与离线微调'),
         FixturePanel(
