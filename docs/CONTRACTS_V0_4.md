@@ -556,4 +556,78 @@ abstract interface class DailyReminderGateway {
 - 稳定错误码：`reminder.invalid_time`、`reminder.permission_denied`、`reminder.schedule_failed`、`reminder.cancel_failed`、`reminder.unavailable`。
 - Provider 装配：`dailyReminderGatewayProvider`（对话 01 在 `lib/app/composition/providers.dart` 装配）。
 
+---
+
+## 7. ET-12：原生离线英语发音（ADR-038）
+
+### 7.1 原则与边界
+
+1. **100% 离线、零第三方插件、诚实范围**：
+   - 使用 iOS 原生 `AVFoundation`（`AVSpeechSynthesizer` + `AVSpeechUtterance`）经 `MethodChannel('com.lovmus.etyra/pronunciation')` 实现英文单词离线朗读，不联网、不下载大体积音频包、不引入第三方 TTS 插件。
+   - **仅朗读英文单词**：在单词详情页、每日复习单词卡与自由学习单词卡提供一键点读与可选「显示答案自动朗读」；不对拉丁/希腊词根词缀片断强行调用英语 TTS 拼读，避免误导读音。
+   - 播报前采用 `.playback` + `.spokenAudio` + `[.duckOthers]` 音频会话配置（静音键下点读仍可清晰发声，且不粗暴中断后台音频）；新播报自动中断上一段，离开学习页自动停止。
+   - 非 iOS 或通道缺失环境诚实返回 `unavailable`，不假装已播放、不抛出未捕获异常。
+2. **零 Schema 变动与备份双向兼容**：
+   - 保持 `AppDatabase.schemaVersion == 2` 不变，在 `StudyPreferences`、`DriftStudyPreferencesRepository` 与 `DriftStudyBackupRepository` 白名单中向后兼容扩展 2 个字段：
+     - `pronunciationAccent`（键名 `pronunciation_accent`，枚举 `PronunciationAccent`，取值 `'en-US'` / `'en-GB'`，默认 `PronunciationAccent.enUs`）
+     - `autoPlayPronunciation`（键名 `auto_play_pronunciation`，`bool`，默认 `false`）
+   - 旧版库与旧版备份缺少这 2 个键时自动回退默认值 `en-US / false`；备份含未知口音值时在预检和导入阶段 fail-closed 拦截。
+
+### 7.2 领域枚举与 `StudyPreferences` 增量字段（`lib/features/review/domain/review_models.dart`）
+
+```dart
+enum PronunciationAccent {
+  enUs('en-US'),
+  enGb('en-GB');
+
+  const PronunciationAccent(this.bcp47Tag);
+  final String bcp47Tag;
+
+  static PronunciationAccent? fromStorage(String raw) => switch (raw) {
+    'en-US' => PronunciationAccent.enUs,
+    'en-GB' => PronunciationAccent.enGb,
+    _ => null,
+  };
+}
+
+// 在既有 StudyPreferences 上向后兼容新增（带默认值，不破坏既有构造调用）：
+static const defaultPronunciationAccent = PronunciationAccent.enUs;
+static const defaultAutoPlayPronunciation = false;
+
+final PronunciationAccent pronunciationAccent;
+final bool autoPlayPronunciation;
+```
+
+- `DriftStudyPreferencesRepository` 新增白名单键常量：
+  - `keyPronunciationAccent = 'pronunciation_accent'`
+  - `keyAutoPlayPronunciation = 'auto_play_pronunciation'`
+
+### 7.3 平台发音网关（`lib/app/composition/pronunciation_gateway.dart`，对话 01 维护）
+
+```dart
+enum PronunciationStatus { completed, unavailable, failed }
+
+final class PronunciationOutcome {
+  const PronunciationOutcome({required this.status, this.errorCode});
+
+  final PronunciationStatus status;
+  final String? errorCode;
+}
+
+abstract interface class PronunciationGateway {
+  Future<PronunciationOutcome> speak({
+    required String text,
+    required String languageTag,
+  });
+
+  Future<void> stop();
+}
+```
+
+- 原生 iOS `MethodChannel` 名称：`com.lovmus.etyra/pronunciation`。
+- 允许语言白名单：`en-US`、`en-GB`。
+- 稳定错误码：`pronunciation.empty_text`、`pronunciation.unsupported_language`、`pronunciation.unavailable`、`pronunciation.speak_failed`。
+- Provider 装配：`pronunciationGatewayProvider`（对话 01 在 `lib/app/composition/providers.dart` 装配）。
+
+
 

@@ -1,3 +1,4 @@
+import AVFoundation
 import Flutter
 import UIKit
 import UniformTypeIdentifiers
@@ -7,6 +8,7 @@ import UserNotifications
 @objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
   private var backupBridge: BackupFileChannelHandler?
   private var reminderBridge: DailyReminderChannelHandler?
+  private var pronunciationBridge: PronunciationChannelHandler?
 
   override func application(
     _ application: UIApplication,
@@ -35,6 +37,15 @@ import UserNotifications
       let handler = DailyReminderChannelHandler()
       channel.setMethodCallHandler(handler.handle)
       reminderBridge = handler
+    }
+    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "EtyraPronunciation") {
+      let channel = FlutterMethodChannel(
+        name: "com.lovmus.etyra/pronunciation",
+        binaryMessenger: registrar.messenger()
+      )
+      let handler = PronunciationChannelHandler()
+      channel.setMethodCallHandler(handler.handle)
+      pronunciationBridge = handler
     }
   }
 }
@@ -314,6 +325,77 @@ private final class DailyReminderChannelHandler: NSObject {
       return "notDetermined"
     @unknown default:
       return "unavailable"
+    }
+  }
+}
+
+private final class PronunciationChannelHandler: NSObject, AVSpeechSynthesizerDelegate {
+  private static let allowedLanguages: Set<String> = ["en-US", "en-GB"]
+  private let synthesizer = AVSpeechSynthesizer()
+
+  override init() {
+    super.init()
+    synthesizer.delegate = self
+  }
+
+  func handle(_ call: FlutterMethodCall, result: @escaping FlutterResult) {
+    switch call.method {
+    case "speak":
+      guard let args = call.arguments as? [String: Any] else {
+        result(["status": "failed", "errorCode": "pronunciation.speak_failed"])
+        return
+      }
+      let text = (args["text"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+      guard !text.isEmpty else {
+        result(["status": "failed", "errorCode": "pronunciation.empty_text"])
+        return
+      }
+      let language = args["language"] as? String ?? "en-US"
+      guard Self.allowedLanguages.contains(language) else {
+        result(["status": "failed", "errorCode": "pronunciation.unsupported_language"])
+        return
+      }
+      let voice = AVSpeechSynthesisVoice(language: language)
+        ?? AVSpeechSynthesisVoice(language: "en-US")
+      guard let resolvedVoice = voice else {
+        result(["status": "unavailable", "errorCode": "pronunciation.unavailable"])
+        return
+      }
+      DispatchQueue.main.async {
+        let session = AVAudioSession.sharedInstance()
+        try? session.setCategory(.playback, mode: .spokenAudio, options: [.duckOthers])
+        try? session.setActive(true, options: [])
+        if self.synthesizer.isSpeaking {
+          self.synthesizer.stopSpeaking(at: .immediate)
+        }
+        let utterance = AVSpeechUtterance(string: text)
+        utterance.voice = resolvedVoice
+        utterance.rate = AVSpeechUtteranceDefaultSpeechRate * 0.92
+        self.synthesizer.speak(utterance)
+        result(["status": "completed"])
+      }
+    case "stop":
+      DispatchQueue.main.async {
+        if self.synthesizer.isSpeaking {
+          self.synthesizer.stopSpeaking(at: .immediate)
+        }
+        try? AVAudioSession.sharedInstance().setActive(false, options: [.notifyOthersOnDeactivation])
+        result(nil)
+      }
+    default:
+      result(FlutterMethodNotImplemented)
+    }
+  }
+
+  func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didFinish utterance: AVSpeechUtterance) {
+    if !synthesizer.isSpeaking {
+      try? AVAudioSession.sharedInstance().setActive(false, options: [.notifyOthersOnDeactivation])
+    }
+  }
+
+  func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didCancel utterance: AVSpeechUtterance) {
+    if !synthesizer.isSpeaking {
+      try? AVAudioSession.sharedInstance().setActive(false, options: [.notifyOthersOnDeactivation])
     }
   }
 }

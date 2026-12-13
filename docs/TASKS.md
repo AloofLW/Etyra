@@ -89,6 +89,8 @@
 | `BE-13` | 对话 03（后端） | `feat/backend-et13-daily-reminder`（已合入并清理隐藏 worktree） | 遵循 ADR-037 与 `docs/CONTRACTS_V0_4.md` §6；不改 schema（保持 v2） | 已完成并集成（`8a6bb14` 已合入，306/306 全量通过，Drift 警告 0；`StudyPreferences` 提醒偏好与备份双向兼容落地） |
 | `FE-20` | 对话 02（前端） | `feat/frontend-et13-reminder-views`（已合入并清理隐藏 worktree） | 与 `BE-13` 解耦并行；遵循 ADR-023、ADR-037 与 `docs/CONTRACTS_V0_4.md` §6 | 已完成并集成（`cefa51e` 已合入，306/306 全量通过，Drift 警告 0；`DailyReminderCard` 展示组件与 7 组测试就绪） |
 | `FE-21` | 对话 02（前端） | `feat/frontend-et13-reminder-wiring`（已合入并清理隐藏 worktree） | 依赖 `BE-13`、`FE-20` 与对话 01 装配的 `dailyReminderGatewayProvider` | 已完成并集成（`eb6c09b` 已合入，310/310 全量通过，Drift 警告 0；设置页每日温和提醒授权、调度/改时/关闭与备份恢复静默对齐全线贯通，待模拟器/真机体验） |
+| `BE-14` | 对话 03（后端） | `feat/backend-et12-pronunciation-prefs`（`/Users/lovmus/Developer/.etyra-worktrees/be-et12-pronunciation-prefs`） | 遵循 ADR-038 与 `docs/CONTRACTS_V0_4.md` §7；不改 schema（保持 v2） | 待派发执行（已冻结契约，尚未收到交付结果） |
+| `FE-22` | 对话 02（前端） | `feat/frontend-et12-pronunciation-views`（`/Users/lovmus/Developer/.etyra-worktrees/fe-et12-pronunciation-views`） | 与 `BE-14` 解耦并行；遵循 ADR-023、ADR-038 与 `docs/CONTRACTS_V0_4.md` §7 | 待派发执行（已冻结契约，尚未收到交付结果） |
 
 ---
 

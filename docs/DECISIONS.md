@@ -210,6 +210,14 @@
 - **零 Schema 变动与备份双向兼容**：在既有 `StudyPreferences`、`DriftStudyPreferencesRepository` 与 `DriftStudyBackupRepository` 白名单中向后兼容扩展 `daily_reminder_enabled`（默认 `false`）、`daily_reminder_hour`（`0..23`，默认 `20`）与 `daily_reminder_minute`（`0..59`，默认 `0`），保持 `schemaVersion == 2` 不变。
 - **诚实降级**：系统权限被拒绝时明确提示并提供跳转系统通知设置入口；非 iOS 或通道缺失环境返回 `unavailable`，绝不伪造开启状态。
 
+## ADR-038：v0.4 原生离线英语发音契约与 `AVSpeechSynthesizer` 网关（ET-12）
+
+状态：接受（用户确认补齐 v0.4 原生离线发音后再装机，2026-12-13）。依据 `docs/ROADMAP.md`、`docs/FEATURE_PLAN.md`（F-04）与 `docs/CONTRACTS_V0_4.md` §7 冻结以下边界：
+
+- **纯原生离线合成、零第三方插件**：采用 iOS 原生 `AVFoundation`（`AVSpeechSynthesizer` + `AVSpeechUtterance`）经 `MethodChannel('com.lovmus.etyra/pronunciation')` 提供英文单词离线点读（支持美音 `en-US` 与英音 `en-GB`），无需网络或大体积音频资源。
+- **诚实发音范围与低干扰音频行为**：仅对英文单词提供点读与可选「显示答案时自动朗读」，不对词根/词缀片断强行套用现代英语 TTS；采用 `.playback` + `.spokenAudio` + `[.duckOthers]` 配置并在播报完成或退出页面时及时停止释放音频焦点；非 iOS 或缺少通道时诚实返回 `unavailable`。
+- **零 Schema 变动与备份双向兼容**：在 `StudyPreferences`、`DriftStudyPreferencesRepository` 与 `DriftStudyBackupRepository` 白名单中向后兼容扩展 `pronunciation_accent`（默认 `'en-US'`）与 `auto_play_pronunciation`（默认 `false`），保持 `schemaVersion == 2` 不变。
+
 ## 待决问题
 
 - 初始词库具体采用的数据集/页面版本、逐条审核清单及词源复核人。
