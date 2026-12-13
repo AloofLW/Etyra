@@ -1,6 +1,62 @@
 import 'package:flutter/cupertino.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../app/composition/providers.dart';
+import '../../roots/presentation/root_catalog_page.dart';
 import '../../roots/presentation/widgets/fixture_widgets.dart';
+import '../../shared/domain/content_types.dart';
+import '../../shared/domain/result.dart';
+import '../../words/presentation/word_catalog_page.dart';
+import '../domain/review_stats_models.dart';
+
+/// Maps domain `ReviewStatsSnapshot` to presentation `ReviewStatsViewData`.
+ReviewStatsViewData reviewStatsViewDataFromDomain(
+  ReviewStatsSnapshot snapshot,
+) => ReviewStatsViewData(
+  todayLearningDay: snapshot.todayLearningDay,
+  rootMastery: _masteryFromDomain(snapshot.rootMastery),
+  wordMastery: _masteryFromDomain(snapshot.wordMastery),
+  retention: RetentionSummaryView(
+    crossDayReviewCount: snapshot.retention.crossDayReviewCount,
+    crossDayRecalledCount: snapshot.retention.crossDayRecalledCount,
+    targetRetention: snapshot.retention.targetRetention,
+  ),
+  totalReviewCount: snapshot.totalReviewCount,
+  todayReviewCount: snapshot.todayReviewCount,
+  recent30Days: [
+    for (final day in snapshot.recent30Days)
+      DailyStudyActivityView(
+        learningDay: day.learningDay,
+        reviewCount: day.reviewCount,
+        recalledCount: day.recalledCount,
+        againCount: day.againCount,
+      ),
+  ],
+  leechItems: [
+    for (final item in snapshot.leechItems)
+      LeechReviewItemView(
+        isRoot: item.contentType == ContentType.root,
+        contentId: item.contentId,
+        displayText: item.displayText,
+        meaning: item.meaning,
+        lapses: item.lapses,
+        reps: item.reps,
+        lastStudiedAt: item.lastStudiedAt,
+        anchorRootId: item.anchorRootId,
+        anchorRootDisplayForm: item.anchorRootDisplayForm,
+        anchorRootMeaning: item.anchorRootMeaning,
+      ),
+  ],
+);
+
+MasteryBreakdownView _masteryFromDomain(MasteryBreakdown breakdown) =>
+    MasteryBreakdownView(
+      totalCount: breakdown.totalCount,
+      learningCount: breakdown.learningCount,
+      reviewingCount: breakdown.reviewingCount,
+      stableCount: breakdown.stableCount,
+      leechCount: breakdown.leechCount,
+    );
 
 /// Presentation-only mastery stage breakdown mirroring `MasteryBreakdown`.
 final class MasteryBreakdownView {
@@ -558,3 +614,146 @@ Color _neutralTileColor(BuildContext context) =>
       color: Color(0xFFE7DFD4),
       darkColor: Color(0xFF3A322D),
     ).resolveFrom(context);
+
+/// Pushed read-only review statistics & leech recall page backed by
+/// `getReviewStatsProvider`.
+class ReviewStatsPage extends ConsumerStatefulWidget {
+  const ReviewStatsPage({super.key});
+
+  @override
+  ConsumerState<ReviewStatsPage> createState() => _ReviewStatsPageState();
+}
+
+class _ReviewStatsPageState extends ConsumerState<ReviewStatsPage> {
+  bool _loading = true;
+  bool _failed = false;
+  ReviewStatsViewData? _stats;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadStats();
+  }
+
+  Future<void> _loadStats() async {
+    if (mounted) {
+      setState(() {
+        _loading = true;
+        _failed = false;
+      });
+    }
+    try {
+      final result = await ref.read(getReviewStatsProvider)();
+      if (!mounted) return;
+      setState(() {
+        _loading = false;
+        switch (result) {
+          case Success<ReviewStatsSnapshot>(:final value):
+            _stats = reviewStatsViewDataFromDomain(value);
+          case Failure<ReviewStatsSnapshot>():
+            _failed = true;
+        }
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _loading = false;
+        _failed = true;
+      });
+    }
+  }
+
+  Future<void> _openItem(LeechReviewItemView item) async {
+    await Navigator.of(context).push<void>(
+      FixturePageRoute<void>(
+        context: context,
+        builder: (_) => item.isRoot
+            ? RootCatalogDetailPage(rootId: item.contentId)
+            : WordCatalogDetailPage(wordId: item.contentId),
+      ),
+    );
+    if (mounted) await _loadStats();
+  }
+
+  Future<void> _openAnchorRoot(String anchorRootId) async {
+    await Navigator.of(context).push<void>(
+      FixturePageRoute<void>(
+        context: context,
+        builder: (_) => RootCatalogDetailPage(rootId: anchorRootId),
+      ),
+    );
+    if (mounted) await _loadStats();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    ref.listen<int>(studyDataRevisionProvider, (prev, next) {
+      if (prev != next) _loadStats();
+    });
+
+    final secondary = FixtureTokens.secondary(context);
+    return FixtureScaffold(
+      title: '学习统计',
+      leading: Semantics(
+        button: true,
+        label: '返回',
+        child: CupertinoButton(
+          padding: EdgeInsets.zero,
+          onPressed: () => Navigator.of(context).pop(),
+          child: ExcludeSemantics(
+            child: Text(
+              '返回',
+              style: TextStyle(color: FixtureTokens.accent(context)),
+            ),
+          ),
+        ),
+      ),
+      children: [
+        if (_loading)
+          FixturePanel(
+            children: [
+              if (!MediaQuery.disableAnimationsOf(context))
+                const ExcludeSemantics(child: CupertinoActivityIndicator()),
+              Semantics(
+                liveRegion: true,
+                child: Text('正在汇总学习统计…', style: TextStyle(color: secondary)),
+              ),
+            ],
+          )
+        else if (_failed || _stats == null)
+          FixturePanel(
+            children: [
+              const FixtureHeading('学习统计暂时无法加载'),
+              Text(
+                '请检查本机数据后重试，不会影响既有学习记录。',
+                style: TextStyle(color: secondary),
+              ),
+              FixtureAction(
+                label: '重试',
+                primary: true,
+                onPressed: _loadStats,
+              ),
+            ],
+          )
+        else ...[
+          MasteryOverviewCard(
+            rootMastery: _stats!.rootMastery,
+            wordMastery: _stats!.wordMastery,
+          ),
+          RecentStudyCalendarCard(
+            recent30Days: _stats!.recent30Days,
+            todayLearningDay: _stats!.todayLearningDay,
+            todayReviewCount: _stats!.todayReviewCount,
+            totalReviewCount: _stats!.totalReviewCount,
+          ),
+          RetentionSummaryCard(retention: _stats!.retention),
+          LeechReviewListCard(
+            items: _stats!.leechItems,
+            onOpenItem: _openItem,
+            onOpenAnchorRoot: _openAnchorRoot,
+          ),
+        ],
+      ],
+    );
+  }
+}

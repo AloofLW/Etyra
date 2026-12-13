@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/composition/providers.dart';
 import '../../review/domain/review_models.dart';
 import '../../review/presentation/daily_review_page.dart';
+import '../../review/presentation/review_stats_views.dart';
 import '../../shared/domain/catalog_overview.dart';
 import '../../shared/domain/result.dart';
 import '../../study/domain/study_models.dart';
@@ -268,6 +269,36 @@ class LearnerHomeView extends StatelessWidget {
             wordCount: wordCount,
           ),
         const SizedBox(height: 16),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: Semantics(
+            button: true,
+            label: '学习统计与难点词回顾',
+            child: CupertinoButton(
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              minimumSize: const Size(
+                FixtureTokens.touchTarget,
+                FixtureTokens.touchTarget,
+              ),
+              onPressed: () => Navigator.of(context).push<void>(
+                FixturePageRoute<void>(
+                  context: context,
+                  builder: (_) => const ReviewStatsPage(),
+                ),
+              ),
+              child: ExcludeSemantics(
+                child: Text(
+                  '学习统计与难点词回顾  ›',
+                  style: TextStyle(
+                    color: FixtureTokens.accent(context),
+                    fontWeight: FixtureTypography.bodyWeight,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: 8),
         Text(
           '本地词库已就绪 · $rootCount 个词根 · $wordCount 个单词 · 学习记录保存在本机。',
           style: text.textStyle.copyWith(
