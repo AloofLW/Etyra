@@ -243,6 +243,9 @@ final class StudyPreferences {
     this.ratingMode = ReviewRatingMode.threeKey,
     this.siblingBuryingEnabled = true,
     this.learningDayStartHour = defaultLearningDayStartHour,
+    this.dailyReminderEnabled = defaultDailyReminderEnabled,
+    this.dailyReminderHour = defaultDailyReminderHour,
+    this.dailyReminderMinute = defaultDailyReminderMinute,
   });
 
   static const defaultDailyNewLimit = 15;
@@ -261,6 +264,14 @@ final class StudyPreferences {
   static const minLearningDayStartHour = 0;
   static const maxLearningDayStartHour = 6;
 
+  static const defaultDailyReminderEnabled = false;
+  static const defaultDailyReminderHour = 20;
+  static const minDailyReminderHour = 0;
+  static const maxDailyReminderHour = 23;
+  static const defaultDailyReminderMinute = 0;
+  static const minDailyReminderMinute = 0;
+  static const maxDailyReminderMinute = 59;
+
   static const defaults = StudyPreferences();
 
   final int dailyNewLimit;
@@ -269,6 +280,9 @@ final class StudyPreferences {
   final ReviewRatingMode ratingMode;
   final bool siblingBuryingEnabled;
   final int learningDayStartHour;
+  final bool dailyReminderEnabled;
+  final int dailyReminderHour;
+  final int dailyReminderMinute;
 
   bool get isValid =>
       dailyNewLimit >= minDailyNewLimit &&
@@ -279,7 +293,11 @@ final class StudyPreferences {
       desiredRetention >= minDesiredRetention &&
       desiredRetention <= maxDesiredRetention &&
       learningDayStartHour >= minLearningDayStartHour &&
-      learningDayStartHour <= maxLearningDayStartHour;
+      learningDayStartHour <= maxLearningDayStartHour &&
+      dailyReminderHour >= minDailyReminderHour &&
+      dailyReminderHour <= maxDailyReminderHour &&
+      dailyReminderMinute >= minDailyReminderMinute &&
+      dailyReminderMinute <= maxDailyReminderMinute;
 
   StudyPreferences copyWith({
     int? dailyNewLimit,
@@ -288,6 +306,9 @@ final class StudyPreferences {
     ReviewRatingMode? ratingMode,
     bool? siblingBuryingEnabled,
     int? learningDayStartHour,
+    bool? dailyReminderEnabled,
+    int? dailyReminderHour,
+    int? dailyReminderMinute,
   }) => StudyPreferences(
     dailyNewLimit: dailyNewLimit ?? this.dailyNewLimit,
     dailyReviewSoftCap: dailyReviewSoftCap ?? this.dailyReviewSoftCap,
@@ -295,6 +316,9 @@ final class StudyPreferences {
     ratingMode: ratingMode ?? this.ratingMode,
     siblingBuryingEnabled: siblingBuryingEnabled ?? this.siblingBuryingEnabled,
     learningDayStartHour: learningDayStartHour ?? this.learningDayStartHour,
+    dailyReminderEnabled: dailyReminderEnabled ?? this.dailyReminderEnabled,
+    dailyReminderHour: dailyReminderHour ?? this.dailyReminderHour,
+    dailyReminderMinute: dailyReminderMinute ?? this.dailyReminderMinute,
   );
 
   @override
@@ -305,7 +329,10 @@ final class StudyPreferences {
       other.desiredRetention == desiredRetention &&
       other.ratingMode == ratingMode &&
       other.siblingBuryingEnabled == siblingBuryingEnabled &&
-      other.learningDayStartHour == learningDayStartHour;
+      other.learningDayStartHour == learningDayStartHour &&
+      other.dailyReminderEnabled == dailyReminderEnabled &&
+      other.dailyReminderHour == dailyReminderHour &&
+      other.dailyReminderMinute == dailyReminderMinute;
 
   @override
   int get hashCode => Object.hash(
@@ -315,6 +342,9 @@ final class StudyPreferences {
     ratingMode,
     siblingBuryingEnabled,
     learningDayStartHour,
+    dailyReminderEnabled,
+    dailyReminderHour,
+    dailyReminderMinute,
   );
 }
 

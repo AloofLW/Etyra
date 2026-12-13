@@ -52,6 +52,9 @@ final class DriftStudyBackupRepository implements StudyBackupRepository {
     DriftStudyPreferencesRepository.keyRatingMode,
     DriftStudyPreferencesRepository.keySiblingBuryingEnabled,
     DriftStudyPreferencesRepository.keyLearningDayStartHour,
+    DriftStudyPreferencesRepository.keyDailyReminderEnabled,
+    DriftStudyPreferencesRepository.keyDailyReminderHour,
+    DriftStudyPreferencesRepository.keyDailyReminderMinute,
   };
 
   final GeneratedDatabase database;
@@ -1690,6 +1693,20 @@ final class DriftStudyBackupRepository implements StudyBackupRepository {
       return v != null &&
           v >= StudyPreferences.minLearningDayStartHour &&
           v <= StudyPreferences.maxLearningDayStartHour;
+    })(),
+    DriftStudyPreferencesRepository.keyDailyReminderEnabled =>
+      raw == 'true' || raw == 'false',
+    DriftStudyPreferencesRepository.keyDailyReminderHour => (() {
+      final v = int.tryParse(raw);
+      return v != null &&
+          v >= StudyPreferences.minDailyReminderHour &&
+          v <= StudyPreferences.maxDailyReminderHour;
+    })(),
+    DriftStudyPreferencesRepository.keyDailyReminderMinute => (() {
+      final v = int.tryParse(raw);
+      return v != null &&
+          v >= StudyPreferences.minDailyReminderMinute &&
+          v <= StudyPreferences.maxDailyReminderMinute;
     })(),
     _ => false,
   };

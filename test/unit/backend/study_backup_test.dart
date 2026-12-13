@@ -243,7 +243,7 @@ void main() {
     expect(exported.counts.studyLogs, 1);
     expect(exported.counts.reviewLogs, 1);
     expect(exported.counts.fsrsParameterProfiles, 1);
-    expect(exported.counts.studyPreferences, 6);
+    expect(exported.counts.studyPreferences, 9);
 
     // Verify zero vocabulary content tables or seed payload_json leaked.
     for (final forbidden in [
@@ -272,7 +272,7 @@ void main() {
     expect(inspected.preview.newStudyLogs, 1);
     expect(inspected.preview.newReviewLogs, 1);
     expect(inspected.preview.newProfiles, 1);
-    expect(inspected.preview.updatedPreferences, 6);
+    expect(inspected.preview.updatedPreferences, 9);
     expect(inspected.preview.missingContentCount, 0);
     expect(await _tableCount(targetDb, 'learning_states'), 0);
     expect(await _tableCount(targetDb, 'review_logs'), 0);
@@ -288,7 +288,7 @@ void main() {
     expect(await _tableCount(targetDb, 'study_session_items'), 1);
     expect(await _tableCount(targetDb, 'study_logs'), 1);
     expect(await _tableCount(targetDb, 'fsrs_parameter_profiles'), 1);
-    expect(await _tableCount(targetDb, 'study_preferences'), 6);
+    expect(await _tableCount(targetDb, 'study_preferences'), 9);
 
     // Second import of identical backup is 100% idempotent.
     final repeat = _value(await ImportStudyBackup(targetBackup)(exported.json));

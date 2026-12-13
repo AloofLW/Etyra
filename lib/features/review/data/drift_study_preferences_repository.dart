@@ -19,6 +19,9 @@ final class DriftStudyPreferencesRepository
   static const keyRatingMode = 'rating_mode';
   static const keySiblingBuryingEnabled = 'sibling_burying_enabled';
   static const keyLearningDayStartHour = 'learning_day_start_hour';
+  static const keyDailyReminderEnabled = 'daily_reminder_enabled';
+  static const keyDailyReminderHour = 'daily_reminder_hour';
+  static const keyDailyReminderMinute = 'daily_reminder_minute';
 
   @override
   Future<Result<StudyPreferences>> getPreferences() async {
@@ -91,6 +94,29 @@ final class DriftStudyPreferencesRepository
             );
           }
           prefs = prefs.copyWith(learningDayStartHour: parsed);
+        case keyDailyReminderEnabled:
+          if (raw != 'true' && raw != 'false') {
+            return const Failure(
+              DomainFailure(FailureKind.storage, 'storage.invalid_preferences'),
+            );
+          }
+          prefs = prefs.copyWith(dailyReminderEnabled: raw == 'true');
+        case keyDailyReminderHour:
+          final parsed = int.tryParse(raw);
+          if (parsed == null) {
+            return const Failure(
+              DomainFailure(FailureKind.storage, 'storage.invalid_preferences'),
+            );
+          }
+          prefs = prefs.copyWith(dailyReminderHour: parsed);
+        case keyDailyReminderMinute:
+          final parsed = int.tryParse(raw);
+          if (parsed == null) {
+            return const Failure(
+              DomainFailure(FailureKind.storage, 'storage.invalid_preferences'),
+            );
+          }
+          prefs = prefs.copyWith(dailyReminderMinute: parsed);
         default:
           // Forward compatibility: preserve unknown keys from future versions.
           break;
@@ -126,6 +152,13 @@ final class DriftStudyPreferencesRepository
           'bool',
         ),
         (keyLearningDayStartHour, '${preferences.learningDayStartHour}', 'int'),
+        (
+          keyDailyReminderEnabled,
+          preferences.dailyReminderEnabled ? 'true' : 'false',
+          'bool',
+        ),
+        (keyDailyReminderHour, '${preferences.dailyReminderHour}', 'int'),
+        (keyDailyReminderMinute, '${preferences.dailyReminderMinute}', 'int'),
       ];
       await database.transaction(() async {
         for (final (key, value, valueType) in entries) {
