@@ -218,6 +218,14 @@
 - **诚实发音范围与低干扰音频行为**：仅对英文单词提供点读与可选「显示答案时自动朗读」，不对词根/词缀片断强行套用现代英语 TTS；采用 `.playback` + `.spokenAudio` + `[.duckOthers]` 配置并在播报完成或退出页面时及时停止释放音频焦点；非 iOS 或缺少通道时诚实返回 `unavailable`。
 - **零 Schema 变动与备份双向兼容**：在 `StudyPreferences`、`DriftStudyPreferencesRepository` 与 `DriftStudyBackupRepository` 白名单中向后兼容扩展 `pronunciation_accent`（默认 `'en-US'`）与 `auto_play_pronunciation`（默认 `false`），保持 `schemaVersion == 2` 不变。
 
+## ADR-039：v0.5 词缀体系与构词探索契约（ET-14）
+
+状态：接受（用户确认 v0.5 优先推进 ET-14 词缀体系与构词探索，2026-12-19）。依据 `docs/CONTRACTS_V0_5.md`、ADR-023、ADR-025 与 ADR-031 冻结以下边界：
+
+- **零 Schema 变动，复用既有 v2 表结构**：保持 `AppDatabase.schemaVersion == 2`，直接复用 `affixes` 与 `word_components(component_type = 'affix')` 表；独立新增 `AffixRepository`、`AffixDetail`、`ListAffixes`、`GetAffixDetail` 并向后兼容扩展 `CatalogOverview.affixCount = 0`。
+- **保持四 Tab 单一职责**：不增加第 5 个底栏 Tab；在 Tab 1（「词根」）内增加「词根 / 词缀」分段切换（默认「词根」），提供按前缀/后缀筛选、词缀详情、关联单词双向跳转（单词详情构词拆解中的词缀亦可点击跳转至词缀详情）以及「学习关联单词」定向自由练习入口。
+- **开放许可与人工签核门禁不变**：首批词缀与词缀-单词构词关系从带固定修订 `oldid` 的 English Wiktionary（CC BY-SA 4.0）形态线索中筛选审校，排除同形跨义警示词，经 `LovMus` 签核后以标准 `etyra-seed-package` v1 增量包形式合入，不触碰任何用户进度表。
+
 ## 待决问题
 
 - 初始词库具体采用的数据集/页面版本、逐条审核清单及词源复核人。

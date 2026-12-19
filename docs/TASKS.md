@@ -92,6 +92,8 @@
 | `BE-14` | 对话 03（后端） | `feat/backend-et12-pronunciation-prefs`（已合入并清理隐藏 worktree） | 遵循 ADR-038 与 `docs/CONTRACTS_V0_4.md` §7；不改 schema（保持 v2） | 已完成并集成（`f1a87cd` 已合入，318/318 全量通过，Drift 警告 0；`PronunciationAccent`、发音偏好与 11 键备份双向兼容落地） |
 | `FE-22` | 对话 02（前端） | `feat/frontend-et12-pronunciation-views`（已合入并清理隐藏 worktree） | 与 `BE-14` 解耦并行；遵循 ADR-023、ADR-038 与 `docs/CONTRACTS_V0_4.md` §7 | 已完成并集成（`6a597db` 已合入，318/318 全量通过，Drift 警告 0；`WordPronunciationButton` 与 `PronunciationSettingsCard` 组件及测试就绪） |
 | `FE-23` | 对话 02（前端） | `feat/frontend-et12-pronunciation-wiring`（已合入并清理隐藏 worktree） | 依赖 `BE-14`、`FE-22` 与对话 01 装配的 `pronunciationGatewayProvider` | 已完成并集成（`df06503` 已合入，322/322 全量通过，Drift 警告 0；单词详情、每日复习、自由学习与设置页离线发音点读/自动播报全线贯通，v0.4 全部四项核心能力齐备封版 `0.4.1+5`） |
+| `BE-15` | 对话 03（后端） | `feat/backend-et14-affix-queries`（`/Users/lovmus/Developer/.etyra-worktrees/be-et14-affix-queries`） | 遵循 ADR-039 与 `docs/CONTRACTS_V0_5.md`；不改 schema（保持 v2） | 待派发执行（已冻结契约，尚未收到交付结果） |
+| `FE-24` | 对话 02（前端） | `feat/frontend-et14-affix-views`（`/Users/lovmus/Developer/.etyra-worktrees/fe-et14-affix-views`） | 与 `BE-15` 解耦并行；遵循 ADR-023、ADR-031、ADR-039 与 `docs/CONTRACTS_V0_5.md` | 待派发执行（已冻结契约，尚未收到交付结果） |
 
 ---
 
