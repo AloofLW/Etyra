@@ -28,6 +28,7 @@ import '../../features/roots/application/affix_queries.dart';
 import '../../features/roots/application/root_queries.dart';
 import '../../features/roots/domain/affix_repository.dart';
 import '../../features/roots/domain/root_repository.dart';
+import 'app_metadata.dart';
 import 'backup_file_gateway.dart';
 import 'content_package_file_gateway.dart';
 import 'daily_reminder_gateway.dart';
@@ -253,8 +254,15 @@ final rollbackFsrsParametersProvider = Provider<RollbackFsrsParameters>(
 
 // --- v0.2 (ET-09D-1) Offline Study Progress Backup & Merge Restore ---
 
+/// Exposes the canonical application version string for Settings display and
+/// offline backup manifests (single source of truth).
+final appVersionProvider = Provider<String>((ref) => etyraAppVersion);
+
 final studyBackupRepositoryProvider = Provider<StudyBackupRepository>(
-  (ref) => DriftStudyBackupRepository(ref.watch(appDatabaseProvider)),
+  (ref) => DriftStudyBackupRepository(
+    ref.watch(appDatabaseProvider),
+    appVersion: ref.watch(appVersionProvider),
+  ),
 );
 
 final exportStudyBackupProvider = Provider<ExportStudyBackup>(

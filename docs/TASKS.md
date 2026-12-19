@@ -96,7 +96,9 @@
 | `FE-24` | 对话 02（前端） | `feat/frontend-et14-affix-views`（已合入并清理隐藏 worktree） | 与 `BE-15` 解耦并行；遵循 ADR-023、ADR-031、ADR-039 与 `docs/CONTRACTS_V0_5.md` | 已完成并集成（`0f926d8` 已合入，330/330 全量通过，Drift 警告 0；`AffixCatalogListView` 与 `AffixDetailView` 及测试就绪） |
 | `FE-25` | 对话 02（前端） | `feat/frontend-et14-affix-wiring`（已合入并清理隐藏 worktree） | 依赖 `BE-15`、`FE-24` 与对话 01 装配的 3 个词缀 provider | 已完成并集成（`bf98068` 已合入，334/334 全量通过，Drift 警告 0；Tab 1 词根/词缀切换、词缀详情、单词构词双向跳转与设置页 `affixCount` 全线贯通；待 Batch 6 开放许可词缀包签核导入） |
 | `ET14-B6` | 对话 01（项目管理） | `feat/app-composition` / `main` | `LovMus` 已签核 Batch 6（`2026-12-19T10:32:45Z`） | 已导出 `assets/seed/etyra_v0_5_affixes_batch6.json`（50 词缀 + 413 构词关系，SHA-256 `f96d3080...`）并正式启用 6 包冷启动导入；总正式开放许可词库达 **109 词根 · 50 词缀 · 5,387 单词** |
-| `FE-26` | 对话 02（前端） | `feat/frontend-et14-launch-test`（已合入并清理隐藏 worktree） | 更新 `test/widget/app_launch_test.dart` 兼容 `overview.affixCount > 0` | 已完成并集成（`282b7db` 已合入，启用 Batch 6 后 334/334 全量通过，Drift 警告 0；v0.5.0+6 封版合入 `main`） |
+| `FE-26` | 对话 02（前端） | `feat/frontend-et14-launch-test`（已合入并清理隐藏 worktree） | 更新 `test/widget/app_launch_test.dart` 兼容 `overview.affixCount > 0` | 已完成并集成（`282b7db` 已合入，启用 Batch 6 后 334/334 全量通过，Drift 警告 0；v0.5.0+6 / v0.5.1+7 封版合入 `main`） |
+| `BE-16` | 对话 03（后端） | `feat/backend-et17-v1-audit`（`/Users/lovmus/Developer/.etyra-worktrees/be-et17-v1-audit`） | 遵循 ADR-040；6 包真库端到端完整性、性能与备份全链路体检 | 待派发执行（尚未收到交付结果） |
+| `FE-27` | 对话 02（前端） | `feat/frontend-et17-v1-a11y-audit`（`/Users/lovmus/Developer/.etyra-worktrees/fe-et17-v1-a11y-audit`） | 遵循 ADR-023、ADR-040；设置页版本/署名收口与全页面深浅色/2x/VoiceOver 审计 | 待派发执行（尚未收到交付结果） |
 
 ---
 

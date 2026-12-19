@@ -226,6 +226,14 @@
 - **保持四 Tab 单一职责**：不增加第 5 个底栏 Tab；在 Tab 1（「词根」）内增加「词根 / 词缀」分段切换（默认「词根」），提供按前缀/后缀筛选、词缀详情、关联单词双向跳转（单词详情构词拆解中的词缀亦可点击跳转至词缀详情）以及「学习关联单词」定向自由练习入口。
 - **开放许可与人工签核门禁不变**：首批词缀与词缀-单词构词关系从带固定修订 `oldid` 的 English Wiktionary（CC BY-SA 4.0）形态线索中筛选审校，排除同形跨义警示词，经 `LovMus` 签核后以标准 `etyra-seed-package` v1 增量包形式合入，不触碰任何用户进度表。
 
+## ADR-040：ET-17 v1.0.0 发布前全面质量、可访问性与版本单一来源基线
+
+状态：接受（用户确认推进 ET-17 v1.0 发布前全面质量与体验审计，2026-12-19）。为确保 v1.0.0 封版具备可验证的工程与产品可信度，冻结以下收口基线：
+
+- **版本号单一来源**：新增 `lib/app/composition/app_metadata.dart` 与 `appVersionProvider`（由对话 01 与 `pubspec.yaml` 同步维护），统一供给设置页版本展示与 `DriftStudyBackupRepository` 导出清单的 `appVersion` 字段，彻底消除各处硬编码旧版本号或过期「后续版本接入」占位文案。
+- **许可与隐私透明**：设置页「开放许可与来源署名」须完整覆盖全部内置内容与核心依赖署名（English Wiktionary CC BY-SA 4.0、Open English WordNet CC BY 4.0、Kaikki.org / Wiktextract、fsrs-rs BSD-3-Clause、dart-fsrs MIT、cupertino_icons MIT）；`ios/Runner/Info.plist` 显式声明 `ITSAppUsesNonExemptEncryption = false`，零非必要系统权限申请。
+- **v1.0.0 封版门禁**：须同时通过对话 03 实测 6 包全量真库完整性与性能体检（`BE-16`）、对话 02 全页面深浅色 + 2x 动态字体 + VoiceOver 可访问性审计与测试（`FE-27`），以及全仓 `flutter analyze --no-pub` 0 issues、全量 `flutter test --no-pub` 100% 通过且 `DRIFT_WARNING_COUNT=0`。
+
 ## 待决问题
 
 - 初始词库具体采用的数据集/页面版本、逐条审核清单及词源复核人。
