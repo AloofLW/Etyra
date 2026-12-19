@@ -1,7 +1,7 @@
 name: etyra
 description: "Offline-first English root and affix learning app."
 publish_to: 'none'
-version: 0.5.1+7
+version: 1.0.0+10
 
 environment:
   sdk: ^3.13.1
