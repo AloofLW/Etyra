@@ -9,6 +9,7 @@ import '../../study/domain/study_models.dart';
 import '../../study/presentation/study_session_page.dart';
 import '../../words/presentation/word_catalog_page.dart';
 import '../domain/root.dart';
+import 'affix_views.dart';
 import 'widgets/fixture_widgets.dart';
 
 final _rootsProvider = FutureProvider.autoDispose<Result<Page<Root>>>(
@@ -41,6 +42,17 @@ class _RootCatalogPageState extends ConsumerState<RootCatalogPage> {
   int _generation = 0;
   int? _lastOwnRevision;
 
+  String _activeSegment = 'roots';
+  final List<Affix> _affixes = [];
+  String _affixQuery = '';
+  AffixKind? _affixKind;
+  String? _affixNextCursor;
+  bool _affixLoading = false;
+  bool _affixLoadingMore = false;
+  bool _affixLoadedOnce = false;
+  String? _affixError;
+  int _affixGeneration = 0;
+
   void _retry() {
     setState(() {
       _generation++;
@@ -51,6 +63,71 @@ class _RootCatalogPageState extends ConsumerState<RootCatalogPage> {
       _moreFailed = false;
     });
     ref.invalidate(_rootsProvider);
+  }
+
+  void _onSegmentChanged(String? value) {
+    if (value == null || value == _activeSegment) return;
+    setState(() => _activeSegment = value);
+    if (value == 'affixes' && !_affixLoadedOnce && !_affixLoading) {
+      _loadAffixes(reset: true);
+    }
+  }
+
+  Future<void> _loadAffixes({required bool reset}) async {
+    if (!reset && (_affixLoadingMore || _affixNextCursor == null)) return;
+    final generation = reset ? ++_affixGeneration : _affixGeneration;
+    final query = _affixQuery.trim();
+    final kind = _affixKind;
+    final cursor = reset ? null : _affixNextCursor;
+
+    setState(() {
+      if (reset) {
+        _affixLoading = true;
+        _affixError = null;
+        _affixLoadingMore = false;
+      } else {
+        _affixLoadingMore = true;
+      }
+    });
+
+    try {
+      final result = await ref.read(listAffixesProvider)(
+        query: query.isEmpty ? null : query,
+        kind: kind,
+        cursor: cursor,
+      );
+      if (!mounted || generation != _affixGeneration) return;
+      setState(() {
+        _affixLoadedOnce = true;
+        _affixLoading = false;
+        _affixLoadingMore = false;
+        switch (result) {
+          case Success<Page<Affix>>(:final value):
+            if (reset) _affixes.clear();
+            _affixes.addAll(value.items);
+            _affixNextCursor = value.nextCursor;
+            _affixError = null;
+          case Failure<Page<Affix>>():
+            if (reset) {
+              _affixes.clear();
+              _affixNextCursor = null;
+              _affixError = '词缀暂时无法加载';
+            }
+        }
+      });
+    } catch (_) {
+      if (!mounted || generation != _affixGeneration) return;
+      setState(() {
+        _affixLoadedOnce = true;
+        _affixLoading = false;
+        _affixLoadingMore = false;
+        if (reset) {
+          _affixes.clear();
+          _affixNextCursor = null;
+          _affixError = '词缀暂时无法加载';
+        }
+      });
+    }
   }
 
   Future<void> _loadMore(String cursor) async {
@@ -89,21 +166,76 @@ class _RootCatalogPageState extends ConsumerState<RootCatalogPage> {
       if (next == _lastOwnRevision || prev == next) return;
       _lastOwnRevision = next;
       _retry();
+      if (_affixLoadedOnce || _activeSegment == 'affixes') {
+        _loadAffixes(reset: true);
+      }
     });
+    final segmentControl = CupertinoSlidingSegmentedControl<String>(
+      groupValue: _activeSegment,
+      onValueChanged: _onSegmentChanged,
+      children: const {
+        'roots': Padding(
+          padding: EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+          child: Text('词根'),
+        ),
+        'affixes': Padding(
+          padding: EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+          child: Text('词缀'),
+        ),
+      },
+    );
+
+    if (_activeSegment == 'affixes') {
+      return FixtureScaffold(
+        title: '词根',
+        children: [
+          segmentControl,
+          AffixCatalogListView(
+            affixes: _affixes,
+            selectedKind: _affixKind,
+            query: _affixQuery,
+            loading: _affixLoading,
+            loadingMore: _affixLoadingMore,
+            hasMore: _affixNextCursor != null,
+            errorMessage: _affixError,
+            onQueryChanged: (q) {
+              _affixQuery = q;
+              _loadAffixes(reset: true);
+            },
+            onSelectKind: (kind) {
+              _affixKind = kind;
+              _loadAffixes(reset: true);
+            },
+            onRetry: () => _loadAffixes(reset: true),
+            onLoadMore: () => _loadAffixes(reset: false),
+            onSelectAffix: (affix) => Navigator.of(context).push<void>(
+              FixturePageRoute<void>(
+                context: context,
+                builder: (_) => AffixCatalogDetailPage(affixId: affix.id),
+              ),
+            ),
+          ),
+        ],
+      );
+    }
+
     final state = ref.watch(_rootsProvider);
     return FixtureScaffold(
       title: '词根',
-      children: state.when(
-        skipLoadingOnRefresh: false,
-        loading: () => const [_CatalogMessage(title: '正在加载词根', loading: true)],
-        error: (_, _) => [_CatalogMessage(title: '词根暂时无法加载', onRetry: _retry)],
-        data: (result) => switch (result) {
-          Failure<Page<Root>>() => [
-            _CatalogMessage(title: '词根暂时无法加载', onRetry: _retry),
-          ],
-          Success<Page<Root>>(:final value) => _list(value),
-        },
-      ),
+      children: [
+        segmentControl,
+        ...state.when(
+          skipLoadingOnRefresh: false,
+          loading: () => const [_CatalogMessage(title: '正在加载词根', loading: true)],
+          error: (_, _) => [_CatalogMessage(title: '词根暂时无法加载', onRetry: _retry)],
+          data: (result) => switch (result) {
+            Failure<Page<Root>>() => [
+              _CatalogMessage(title: '词根暂时无法加载', onRetry: _retry),
+            ],
+            Success<Page<Root>>(:final value) => _list(value),
+          },
+        ),
+      ],
     );
   }
 

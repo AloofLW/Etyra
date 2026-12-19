@@ -1,9 +1,16 @@
 import 'package:flutter/cupertino.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../app/composition/providers.dart';
 import '../../shared/domain/content_types.dart';
+import '../../shared/domain/result.dart';
 import '../../shared/domain/source_ref.dart';
+import '../../study/domain/study_models.dart';
+import '../../study/presentation/study_session_page.dart';
 import '../../words/domain/word.dart';
+import '../../words/presentation/word_catalog_page.dart';
 import '../domain/root.dart';
+import 'root_catalog_page.dart';
 import 'widgets/fixture_widgets.dart';
 
 /// Returns the Chinese display label for an [AffixKind].
@@ -398,6 +405,137 @@ class _AffixStatusPanel extends StatelessWidget {
         if (message != null) Text(message!, style: TextStyle(color: secondary)),
         if (onRetry != null)
           FixtureAction(label: '重试', primary: true, onPressed: onRetry),
+      ],
+    );
+  }
+}
+
+/// Pushed affix detail page backed by `getAffixDetailProvider`.
+class AffixCatalogDetailPage extends ConsumerStatefulWidget {
+  const AffixCatalogDetailPage({super.key, required this.affixId});
+
+  final String affixId;
+
+  @override
+  ConsumerState<AffixCatalogDetailPage> createState() =>
+      _AffixCatalogDetailPageState();
+}
+
+class _AffixCatalogDetailPageState
+    extends ConsumerState<AffixCatalogDetailPage> {
+  bool _loading = true;
+  String? _errorMessage;
+  AffixDetail? _detail;
+  int? _lastOwnRevision;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadDetail();
+  }
+
+  Future<void> _loadDetail() async {
+    if (mounted) {
+      setState(() {
+        _loading = true;
+        _errorMessage = null;
+      });
+    }
+    try {
+      final result = await ref.read(getAffixDetailProvider)(widget.affixId);
+      if (!mounted) return;
+      setState(() {
+        _loading = false;
+        switch (result) {
+          case Success<AffixDetail>(:final value):
+            _detail = value;
+          case Failure<AffixDetail>(:final error)
+              when error.kind == FailureKind.notFound:
+            _errorMessage = '未找到该词缀';
+          case Failure<AffixDetail>():
+            _errorMessage = '词缀详情暂时无法加载';
+        }
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _loading = false;
+        _errorMessage = '词缀详情暂时无法加载';
+      });
+    }
+  }
+
+  void _bumpStudyDataRevision() {
+    _lastOwnRevision = ref.read(studyDataRevisionProvider) + 1;
+    ref.read(studyDataRevisionProvider.notifier).bump();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    ref.listen<int>(studyDataRevisionProvider, (prev, next) {
+      if (next == _lastOwnRevision || prev == next) return;
+      _loadDetail();
+    });
+
+    return FixtureScaffold(
+      title: '词缀详情',
+      leading: Semantics(
+        button: true,
+        label: '返回',
+        child: CupertinoButton(
+          padding: EdgeInsets.zero,
+          onPressed: () => Navigator.of(context).pop(),
+          child: ExcludeSemantics(
+            child: Text(
+              '返回',
+              style: TextStyle(color: FixtureTokens.accent(context)),
+            ),
+          ),
+        ),
+      ),
+      children: [
+        if (_loading)
+          const _AffixStatusPanel(title: '正在加载词缀详情', loading: true)
+        else if (_errorMessage != null || _detail == null)
+          _AffixStatusPanel(
+            title: _errorMessage ?? '词缀详情暂时无法加载',
+            onRetry: _loadDetail,
+          )
+        else
+          AffixDetailView(
+            data: AffixDetailViewData(
+              affix: _detail!.affix,
+              words: _detail!.words,
+              roots: _detail!.roots,
+              components: _detail!.components,
+            ),
+            onOpenWord: (word) => Navigator.of(context).push<void>(
+              FixturePageRoute<void>(
+                context: context,
+                builder: (_) => WordCatalogDetailPage(wordId: word.id),
+              ),
+            ),
+            onOpenRoot: (root) => Navigator.of(context).push<void>(
+              FixturePageRoute<void>(
+                context: context,
+                builder: (_) => RootCatalogDetailPage(rootId: root.id),
+              ),
+            ),
+            onStartWordPractice: (words) async {
+              await Navigator.of(context).push<bool>(
+                FixturePageRoute<bool>(
+                  context: context,
+                  builder: (_) => StudySessionPage(
+                    mode: StudyMode.words,
+                    contentIds: [for (final word in words) word.id],
+                    title: '单词学习',
+                    contextLabel: '${_detail!.affix.form} 关联单词',
+                  ),
+                ),
+              );
+              if (mounted) _bumpStudyDataRevision();
+            },
+          ),
       ],
     );
   }

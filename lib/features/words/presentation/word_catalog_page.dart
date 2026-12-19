@@ -8,6 +8,7 @@ import '../../../app/composition/pronunciation_gateway.dart';
 import '../../../app/composition/providers.dart';
 import '../../review/domain/review_models.dart';
 import '../../roots/domain/root.dart';
+import '../../roots/presentation/affix_views.dart';
 import '../../roots/presentation/root_catalog_page.dart';
 import '../../roots/presentation/widgets/fixture_widgets.dart';
 import '../../shared/domain/content_types.dart';
@@ -808,6 +809,17 @@ class _WordCatalogDetailPageState extends ConsumerState<WordCatalogDetailPage> {
                     ),
                   ),
                 ),
+              if (_linkedAffix(detail, component) case final Affix linkedAffix)
+                FixtureAction(
+                  label: '查看词缀 ${linkedAffix.form}',
+                  onPressed: () => Navigator.of(context).push<void>(
+                    FixturePageRoute<void>(
+                      context: context,
+                      builder: (_) =>
+                          AffixCatalogDetailPage(affixId: linkedAffix.id),
+                    ),
+                  ),
+                ),
             ],
           ),
       ],
@@ -831,6 +843,14 @@ Root? _linkedRoot(WordDetail detail, WordComponent component) {
   if (component.componentType != ComponentType.root) return null;
   for (final root in detail.roots) {
     if (root.id == component.componentId) return root;
+  }
+  return null;
+}
+
+Affix? _linkedAffix(WordDetail detail, WordComponent component) {
+  if (component.componentType != ComponentType.affix) return null;
+  for (final affix in detail.affixes) {
+    if (affix.id == component.componentId) return affix;
   }
   return null;
 }

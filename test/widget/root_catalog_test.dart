@@ -95,7 +95,13 @@ void main() {
     };
     await tester.pumpWidget(app(fake, const RootCatalogPage()));
     await tester.pumpAndSettle();
-    expect(find.text('词根'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(CupertinoNavigationBar),
+        matching: find.text('词根'),
+      ),
+      findsOneWidget,
+    );
     expect(find.text('查看词根 r-42'), findsNothing);
     expect(find.text('›'), findsOneWidget);
     await tap(tester, '词根 r-42');

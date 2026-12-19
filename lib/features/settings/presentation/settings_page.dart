@@ -1031,14 +1031,18 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                 primary: true,
                 onPressed: _loadOverview,
               ),
-            ] else if (_overview!.rootCount == 0 && _overview!.wordCount == 0)
+            ] else if (_overview!.rootCount == 0 &&
+                _overview!.wordCount == 0 &&
+                _overview!.affixCount == 0)
               const Text(
                 '本地词库尚未导入。',
                 style: TextStyle(fontWeight: FixtureTypography.bodyWeight),
               )
             else
               Text(
-                '已导入 ${_overview!.rootCount} 个词根 · ${_overview!.wordCount} 个单词',
+                _overview!.affixCount > 0
+                    ? '已导入 ${_overview!.rootCount} 个词根 · ${_overview!.affixCount} 个词缀 · ${_overview!.wordCount} 个单词'
+                    : '已导入 ${_overview!.rootCount} 个词根 · ${_overview!.wordCount} 个单词',
                 style: const TextStyle(fontWeight: FixtureTypography.bodyWeight),
               ),
             Text(
