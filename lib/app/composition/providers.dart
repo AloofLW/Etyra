@@ -24,12 +24,14 @@ import '../../features/review/domain/fsrs_adapter.dart';
 import '../../features/review/domain/fsrs_optimization_repository.dart';
 import '../../features/review/domain/review_repository.dart';
 import '../../features/review/domain/review_stats_repository.dart';
+import '../../features/roots/application/affix_queries.dart';
 import '../../features/roots/application/root_queries.dart';
+import '../../features/roots/domain/affix_repository.dart';
+import '../../features/roots/domain/root_repository.dart';
 import 'backup_file_gateway.dart';
 import 'content_package_file_gateway.dart';
 import 'daily_reminder_gateway.dart';
 import 'pronunciation_gateway.dart';
-import '../../features/roots/domain/root_repository.dart';
 import '../../features/shared/application/get_catalog_overview.dart';
 import '../../features/shared/data/drift_content_repository.dart';
 import '../../features/shared/domain/catalog_overview.dart';
@@ -54,6 +56,10 @@ final driftContentRepositoryProvider = Provider<DriftContentRepository>(
 );
 
 final rootRepositoryProvider = Provider<RootRepository>(
+  (ref) => ref.watch(driftContentRepositoryProvider),
+);
+
+final affixRepositoryProvider = Provider<AffixRepository>(
   (ref) => ref.watch(driftContentRepositoryProvider),
 );
 
@@ -97,6 +103,14 @@ final listRootsProvider = Provider<ListRoots>(
 
 final getRootDetailProvider = Provider<GetRootDetail>(
   (ref) => GetRootDetail(ref.watch(rootRepositoryProvider)),
+);
+
+final listAffixesProvider = Provider<ListAffixes>(
+  (ref) => ListAffixes(ref.watch(affixRepositoryProvider)),
+);
+
+final getAffixDetailProvider = Provider<GetAffixDetail>(
+  (ref) => GetAffixDetail(ref.watch(affixRepositoryProvider)),
 );
 
 final getWordProvider = Provider<GetWord>(
