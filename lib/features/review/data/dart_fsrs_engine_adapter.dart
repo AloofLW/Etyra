@@ -11,9 +11,9 @@ import '../domain/review_models.dart';
 /// Third-party `package:fsrs` types stay strictly inside this data file.
 final class DartFsrsEngineAdapter implements FsrsEngineAdapter {
   const DartFsrsEngineAdapter({
-    this.learningSteps = const [Duration(minutes: 1), Duration(minutes: 10)],
-    this.relearningSteps = const [Duration(minutes: 10)],
-    this.maximumIntervalDays = 36500,
+    this.learningSteps = _defaultLearningSteps,
+    this.relearningSteps = _defaultRelearningSteps,
+    this.maximumIntervalDays = _defaultMaximumIntervalDays,
     this.enableFuzzing = false,
   });
 
@@ -22,10 +22,24 @@ final class DartFsrsEngineAdapter implements FsrsEngineAdapter {
   static const algorithmVersionValue = 'fsrs-6';
   static const defaultProfileId = 'fsrs-6-default';
 
+  static const _defaultLearningSteps = [
+    Duration(minutes: 1),
+    Duration(minutes: 10),
+  ];
+  static const _defaultRelearningSteps = [Duration(minutes: 10)];
+  static const _defaultMaximumIntervalDays = 36500;
+  static final _defaultSchedulerCache = Expando<fsrs.Scheduler>();
+
   final List<Duration> learningSteps;
   final List<Duration> relearningSteps;
   final int maximumIntervalDays;
   final bool enableFuzzing;
+
+  bool get _usesDefaultConfig =>
+      identical(learningSteps, _defaultLearningSteps) &&
+      identical(relearningSteps, _defaultRelearningSteps) &&
+      maximumIntervalDays == _defaultMaximumIntervalDays &&
+      !enableFuzzing;
 
   @override
   FsrsEngineInfo get info => const FsrsEngineInfo(
@@ -211,17 +225,25 @@ final class DartFsrsEngineAdapter implements FsrsEngineAdapter {
         DomainFailure(FailureKind.validation, 'fsrs.invalid_parameters'),
       );
     }
+    if (_usesDefaultConfig) {
+      final cached = _defaultSchedulerCache[parameters];
+      if (cached != null) {
+        return Success(cached);
+      }
+    }
     try {
-      return Success(
-        fsrs.Scheduler(
-          parameters: parameters.weights,
-          desiredRetention: parameters.desiredRetention,
-          learningSteps: learningSteps,
-          relearningSteps: relearningSteps,
-          maximumInterval: maximumIntervalDays,
-          enableFuzzing: enableFuzzing,
-        ),
+      final scheduler = fsrs.Scheduler(
+        parameters: parameters.weights,
+        desiredRetention: parameters.desiredRetention,
+        learningSteps: learningSteps,
+        relearningSteps: relearningSteps,
+        maximumInterval: maximumIntervalDays,
+        enableFuzzing: enableFuzzing,
       );
+      if (_usesDefaultConfig) {
+        _defaultSchedulerCache[parameters] = scheduler;
+      }
+      return Success(scheduler);
     } on ArgumentError {
       return const Failure(
         DomainFailure(FailureKind.validation, 'fsrs.invalid_parameters'),
