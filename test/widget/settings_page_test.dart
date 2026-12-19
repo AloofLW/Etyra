@@ -1,3 +1,4 @@
+import 'package:etyra/app/composition/app_metadata.dart';
 import 'package:etyra/app/composition/providers.dart';
 import 'package:etyra/features/content_import/data/seed_importer.dart';
 import 'package:etyra/features/content_import/data/seed_package.dart';
@@ -99,9 +100,17 @@ void main() {
     expect(find.text('fsrs-rs'), findsOneWidget);
     expect(find.textContaining('BSD-3-Clause'), findsOneWidget);
     expect(find.text('dart-fsrs'), findsOneWidget);
-    expect(find.textContaining('MIT'), findsOneWidget);
-    await tester.scrollUntilVisible(find.text('当前版本：v0.2 记忆模型版（FSRS-6）'), 200);
-    expect(find.text('当前版本：v0.2 记忆模型版（FSRS-6）'), findsOneWidget);
+    expect(find.textContaining('MIT'), findsWidgets);
+    await tester.scrollUntilVisible(find.text('cupertino_icons'), 200);
+    expect(find.text('cupertino_icons'), findsOneWidget);
+    expect(find.text('Flutter / MIT，用于原生 iOS 风格图标字形。'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('当前版本：v$etyraAppVersion'),
+      200,
+    );
+    expect(find.text('当前版本：v$etyraAppVersion'), findsOneWidget);
+    expect(find.textContaining('v0.2 记忆模型版'), findsNothing);
+    expect(find.textContaining('将在后续版本接入'), findsNothing);
     await tester.scrollUntilVisible(find.text('FSRS 参数与离线微调'), -200);
     expect(find.textContaining('FSRS-6 官方默认参数'), findsOneWidget);
     expect(find.text('已累计有效复习：0 / 400 条'), findsOneWidget);
@@ -225,8 +234,11 @@ void main() {
 
     await tester.scrollUntilVisible(find.text('已导入 1 个词根 · 1 个单词'), 250);
     expect(find.text('已导入 1 个词根 · 1 个单词'), findsOneWidget);
-    await tester.scrollUntilVisible(find.text('当前版本：v0.2 记忆模型版（FSRS-6）'), 250);
-    expect(find.text('当前版本：v0.2 记忆模型版（FSRS-6）'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('当前版本：v$etyraAppVersion'),
+      250,
+    );
+    expect(find.text('当前版本：v$etyraAppVersion'), findsOneWidget);
     expect(tester.takeException(), isNull);
     semantics.dispose();
   });
