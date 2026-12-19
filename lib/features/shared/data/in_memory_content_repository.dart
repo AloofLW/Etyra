@@ -1,3 +1,4 @@
+import '../../roots/domain/affix_repository.dart';
 import '../../roots/domain/root.dart';
 import '../../roots/domain/root_repository.dart';
 import '../../words/domain/word.dart';
@@ -13,6 +14,7 @@ import 'cursor_codec.dart';
 final class InMemoryContentRepository
     implements
         RootRepository,
+        AffixRepository,
         WordRepository,
         CatalogOverviewRepository,
         WordIndexRepository {
@@ -36,7 +38,11 @@ final class InMemoryContentRepository
 
   @override
   Future<Result<CatalogOverview>> getCatalogOverview() async => Success(
-    CatalogOverview(rootCount: roots.length, wordCount: words.length),
+    CatalogOverview(
+      rootCount: roots.length,
+      wordCount: words.length,
+      affixCount: affixes.length,
+    ),
   );
 
   @override
@@ -57,6 +63,86 @@ final class InMemoryContentRepository
       q,
       cursor,
       limit,
+    );
+  }
+
+  @override
+  Future<Result<Page<Affix>>> listAffixes({
+    String? query,
+    AffixKind? kind,
+    String? cursor,
+    int limit = 30,
+  }) async {
+    if (limit <= 0) {
+      return const Failure(
+        DomainFailure(FailureKind.validation, 'pagination.invalid_limit'),
+      );
+    }
+    if (kind == AffixKind.unknown) {
+      return const Failure(
+        DomainFailure(FailureKind.validation, 'affix.invalid_kind'),
+      );
+    }
+    final q = (query ?? '').trim().toLowerCase();
+    final scope = kind == null ? 'affixes' : 'affixes:${kind.name}';
+    return _page(
+      affixes.where((a) {
+        if (kind != null && a.kind != kind) return false;
+        if (q.isEmpty) return true;
+        return '${a.form} ${a.meaning}'.toLowerCase().contains(q);
+      }),
+      (a) => a.id,
+      scope,
+      q,
+      cursor,
+      limit,
+    );
+  }
+
+  @override
+  Future<Result<AffixDetail>> getAffixDetail(String affixId) async {
+    final matches = affixes.where((a) => a.id == affixId);
+    if (matches.isEmpty) {
+      return const Failure(
+        DomainFailure(FailureKind.notFound, 'affix.not_found'),
+      );
+    }
+    final wordIds = components
+        .where(
+          (c) =>
+              c.componentType == ComponentType.affix &&
+              c.componentId == affixId,
+        )
+        .map((c) => c.wordId)
+        .toSet();
+    final relatedWords = words.where((w) => wordIds.contains(w.id)).toList()
+      ..sort((a, b) {
+        final byWord = a.normalizedWord.compareTo(b.normalizedWord);
+        return byWord != 0 ? byWord : a.id.compareTo(b.id);
+      });
+    final relatedComponents =
+        components.where((c) => wordIds.contains(c.wordId)).toList()
+          ..sort((a, b) {
+            final byWord = a.wordId.compareTo(b.wordId);
+            if (byWord != 0) return byWord;
+            final byType = a.componentType.name.compareTo(b.componentType.name);
+            if (byType != 0) return byType;
+            final byComp = a.componentId.compareTo(b.componentId);
+            return byComp != 0 ? byComp : a.role.name.compareTo(b.role.name);
+          });
+    final rootIds = relatedComponents
+        .where((c) => c.componentType == ComponentType.root)
+        .map((c) => c.componentId)
+        .toSet();
+    final relatedRoots = roots.where((r) => rootIds.contains(r.id)).toList()
+      ..sort((a, b) => a.id.compareTo(b.id));
+    return Success(
+      AffixDetail(
+        affix: matches.first,
+        words: relatedWords,
+        roots: relatedRoots,
+        components: relatedComponents,
+      ),
     );
   }
 

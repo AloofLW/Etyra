@@ -63,3 +63,19 @@ final class RootDetail {
   final List<WordComponent> components;
   final List<ExampleSentence> examples;
 }
+
+final class AffixDetail {
+  AffixDetail({
+    required this.affix,
+    required Iterable<Word> words,
+    required Iterable<Root> roots,
+    required Iterable<WordComponent> components,
+  }) : words = List.unmodifiable(words),
+       roots = List.unmodifiable(roots),
+       components = List.unmodifiable(components);
+
+  final Affix affix;
+  final List<Word> words;
+  final List<Root> roots;
+  final List<WordComponent> components;
+}

@@ -87,6 +87,11 @@ Repository 是 domain 定义的抽象，返回领域模型或不可变结果，�
   - `features/review/domain/review_models.dart`：新增 `PronunciationAccent` 枚举（`enUs('en-US')`、`enGb('en-GB')`、`bcp47Tag`、`fromStorage`）；`StudyPreferences` 向后兼容新增 `pronunciationAccent`（默认 `PronunciationAccent.enUs`）与 `autoPlayPronunciation`（默认 `false`），同步更新 `copyWith`、`==` 与 `hashCode`。
   - `features/review/data/drift_study_preferences_repository.dart`：新增白名单键 `pronunciation_accent` 与 `auto_play_pronunciation`；未知口音返回 `Unsupported`（`review.unknown_pronunciation_accent`），非法布尔返回 `Storage`（`storage.invalid_preferences`）；旧库缺键回退 `en-US / false`，继续忽略未来未知键。
   - `features/backup/data/drift_study_backup_repository.dart`：同步将 `pronunciation_accent` 与 `auto_play_pronunciation` 纳入 11 键白名单与 `_validPrefValue` 校验；含未知口音或非法布尔的备份 fail-closed 拒绝且零写库；旧版 6/9 键备份无损恢复。
+- **BE-15 / ET-14（词缀检索分页、`AffixDetail` 与 `CatalogOverview.affixCount`，遵循 `docs/CONTRACTS_V0_5.md` 与 ADR-039）**：
+  - `features/shared/domain/catalog_overview.dart`：`CatalogOverview` 向后兼容新增 `affixCount = 0`（默认 0，同步更新 `==`/`hashCode`/`toString`）；`DriftContentRepository` 与 `InMemoryContentRepository` 的 `getCatalogOverview()` 返回真实 `affixCount`。
+  - `features/roots/domain/root.dart` & `affix_repository.dart`：新增不可变 `AffixDetail(affix, words, roots, components)` 与独立只读接口 `AffixRepository`（`listAffixes({query, kind, cursor, limit = 30})`、`getAffixDetail(affixId)`），保持既有 `RootRepository` 零破坏。
+  - `features/roots/application/affix_queries.dart`：`ListAffixes`、`GetAffixDetail`。
+  - `features/shared/data/drift_content_repository.dart` & `in_memory_content_repository.dart`：均实现 `AffixRepository` 并保证结果集、cursor 与错误码完全一致；`listAffixes` 按 `id ASC` 分页，cursor scope 为 `'affixes'` / `'affixes:${kind.name}'`，拒绝 `limit <= 0`（`pagination.invalid_limit`）、`AffixKind.unknown`（`affix.invalid_kind`）与跨 scope/跨 query/损坏 cursor（`pagination.invalid_cursor`）；`getAffixDetail` 单事务聚合按 `normalized_word ASC, id ASC` 排序的关联单词、全部构词组件及按 `id ASC` 排序的关联词根，不存在返回 `affix.not_found`。
 - 本轮未开放任意 `upsertState`、设置、备份、FSRS 调度和到期列表接口；这些不属于冻结的 v0.1 前端命令。
 
 ## 后续离线导入导出契约规划（未冻结 Dart 签名）

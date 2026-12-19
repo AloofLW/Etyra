@@ -1,11 +1,13 @@
 import 'package:drift/drift.dart';
 
+import '../../roots/domain/affix_repository.dart';
 import '../../roots/domain/root.dart';
 import '../../roots/domain/root_repository.dart';
 import '../../words/domain/word.dart';
 import '../../words/domain/word_detail.dart';
 import '../../words/domain/word_repository.dart';
 import '../domain/catalog_overview.dart';
+import '../domain/content_types.dart';
 import '../domain/page.dart';
 import '../domain/result.dart';
 import 'content_mapper.dart';
@@ -15,6 +17,7 @@ import 'cursor_codec.dart';
 final class DriftContentRepository
     implements
         RootRepository,
+        AffixRepository,
         WordRepository,
         CatalogOverviewRepository,
         WordIndexRepository {
@@ -41,12 +44,14 @@ final class DriftContentRepository
       final row = await database
           .customSelect(
             'SELECT (SELECT COUNT(*) FROM roots) AS root_count, '
-            '(SELECT COUNT(*) FROM words) AS word_count',
+            '(SELECT COUNT(*) FROM words) AS word_count, '
+            '(SELECT COUNT(*) FROM affixes) AS affix_count',
           )
           .getSingle();
       return CatalogOverview(
         rootCount: row.read<int>('root_count'),
         wordCount: row.read<int>('word_count'),
+        affixCount: row.read<int>('affix_count'),
       );
     }),
   );
@@ -92,6 +97,127 @@ final class DriftContentRepository
             : null,
       );
     });
+  }
+
+  @override
+  Future<Result<Page<Affix>>> listAffixes({
+    String? query,
+    AffixKind? kind,
+    String? cursor,
+    int limit = 30,
+  }) async {
+    if (limit <= 0) {
+      return const Failure(
+        DomainFailure(FailureKind.validation, 'pagination.invalid_limit'),
+      );
+    }
+    if (kind == AffixKind.unknown) {
+      return const Failure(
+        DomainFailure(FailureKind.validation, 'affix.invalid_kind'),
+      );
+    }
+    final q = (query ?? '').trim().toLowerCase();
+    final scope = kind == null ? 'affixes' : 'affixes:${kind.name}';
+    String? after;
+    try {
+      after = _codec.decode(cursor, scope, q);
+    } on FormatException {
+      return const Failure(
+        DomainFailure(FailureKind.validation, 'pagination.invalid_cursor'),
+      );
+    }
+    const search = "form || ' ' || meaning";
+    final clauses = <String>[];
+    final variables = <Variable>[];
+    if (kind != null) {
+      clauses.add('kind = ?');
+      variables.add(Variable<String>(kind.name));
+    }
+    if (q.isNotEmpty) {
+      clauses.add('instr(lower($search), ?) > 0');
+      variables.add(Variable<String>(q));
+    }
+    if (after != null) {
+      clauses.add('id > ?');
+      variables.add(Variable<String>(after));
+    }
+    final whereSql = clauses.isEmpty ? '' : 'WHERE ${clauses.join(' AND ')} ';
+    variables.add(Variable<int>(limit + 1));
+
+    return _read(() async {
+      final rows = await database
+          .customSelect(
+            'SELECT * FROM affixes ${whereSql}ORDER BY id ASC LIMIT ?',
+            variables: variables,
+          )
+          .get();
+      final items = rows.take(limit).map((r) => _mapper.affix(r.data));
+      return Page(
+        items: items,
+        nextCursor: rows.length > limit
+            ? _codec.encode(scope, q, rows[limit - 1].read<String>('id'))
+            : null,
+      );
+    });
+  }
+
+  @override
+  Future<Result<AffixDetail>> getAffixDetail(String affixId) async {
+    try {
+      return await database.transaction(() async {
+        final affixes = await database
+            .customSelect(
+              'SELECT * FROM affixes WHERE id = ?',
+              variables: [Variable<String>(affixId)],
+            )
+            .get();
+        if (affixes.isEmpty) {
+          return const Failure<AffixDetail>(
+            DomainFailure(FailureKind.notFound, 'affix.not_found'),
+          );
+        }
+        const linkedWords =
+            "SELECT word_id FROM word_components WHERE component_type = 'affix' AND component_id = ?";
+        final variables = [Variable<String>(affixId)];
+        final words = await database
+            .customSelect(
+              'SELECT * FROM words WHERE id IN ($linkedWords) '
+              'ORDER BY normalized_word ASC, id ASC',
+              variables: variables,
+            )
+            .get();
+        final components = await database
+            .customSelect(
+              'SELECT * FROM word_components WHERE word_id IN ($linkedWords) '
+              'ORDER BY word_id, component_type, component_id, role',
+              variables: variables,
+            )
+            .get();
+        final roots = await database
+            .customSelect(
+              "SELECT * FROM roots WHERE id IN ("
+              "SELECT component_id FROM word_components "
+              "WHERE component_type = 'root' AND word_id IN ($linkedWords)"
+              ') ORDER BY id ASC',
+              variables: variables,
+            )
+            .get();
+        return Success(
+          AffixDetail(
+            affix: _mapper.affix(affixes.single.data),
+            words: words.map((r) => _mapper.word(r.data)),
+            roots: roots.map((r) => _mapper.root(r.data)),
+            components: components
+                .map((r) => _mapper.component(r.data))
+                .whereType<WordComponent>(),
+          ),
+        );
+      });
+    } catch (_) {
+      return const Failure(
+        DomainFailure(FailureKind.storage, 'storage.read_failed'),
+      );
+    }
   }
 
   @override
