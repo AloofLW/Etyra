@@ -1131,17 +1131,25 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
               'Open Spaced Repetition（MIT），用于日常复习调度计算。',
               style: TextStyle(color: secondary),
             ),
-          ],
-        ),
-        const FixtureHeading('版本与后续计划'),
-        FixturePanel(
-          children: [
             const Text(
-              '当前版本：v0.2 记忆模型版（FSRS-6）',
-              style: TextStyle(fontWeight: FixtureTypography.bodyWeight),
+              'cupertino_icons',
+              style: TextStyle(fontWeight: FixtureTypography.headingWeight),
             ),
             Text(
-              '本地进度备份与离线参数微调引擎将在后续版本接入，当前不提供未实装的占位开关。',
+              'Flutter / MIT，用于原生 iOS 风格图标字形。',
+              style: TextStyle(color: secondary),
+            ),
+          ],
+        ),
+        const FixtureHeading('关于与版本'),
+        FixturePanel(
+          children: [
+            Text(
+              '当前版本：v${ref.watch(appVersionProvider)}',
+              style: const TextStyle(fontWeight: FixtureTypography.bodyWeight),
+            ),
+            Text(
+              '离线优先的英语词根词缀学习应用：内置 FSRS-6 记忆调度、本地离线参数微调、词根词缀图谱、离线英语发音、每日温和提醒与进度备份合并恢复。',
               style: TextStyle(color: secondary),
             ),
           ],
