@@ -215,8 +215,9 @@ void main() {
       250,
     );
     expect(find.textContaining('FSRS-6 官方默认参数'), findsOneWidget);
-    final importedSummary =
-        '已导入 ${overview.rootCount} 个词根 · ${overview.wordCount} 个单词';
+    final importedSummary = overview.affixCount > 0
+        ? '已导入 ${overview.rootCount} 个词根 · ${overview.affixCount} 个词缀 · ${overview.wordCount} 个单词'
+        : '已导入 ${overview.rootCount} 个词根 · ${overview.wordCount} 个单词';
     await tester.scrollUntilVisible(find.text(importedSummary), 250);
     expect(find.text(importedSummary), findsOneWidget);
     await tester.scrollUntilVisible(find.text('English Wiktionary'), 250);
