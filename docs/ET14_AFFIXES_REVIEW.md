@@ -1,6 +1,6 @@
 # ET-14 Batch 6 开放许可词缀与构词关系审校包
 
-> **当前状态**：`pending_human_signoff`（待 `LovMus` 审校签核；签核前不导出、不导入产品种子）。
+> **当前状态**：`approved`（已由 `LovMus` 于 `2026-12-19T10:32:45Z` 正式签核，导出为 `assets/seed/etyra_v0_5_affixes_batch6.json`）。
 
 ## 1. 摘要统计
 

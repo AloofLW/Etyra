@@ -26,6 +26,10 @@ const bundledWordsBatch4SeedAssetPath =
 const bundledWordsBatch5SeedAssetPath =
     'assets/seed/etyra_v0_3_words_batch5.json';
 
+/// Bundled ET-14 Batch 6 seed asset (+50 verified open-license affixes + 413 word-affix links, approved by LovMus).
+const bundledAffixesBatch6SeedAssetPath =
+    'assets/seed/etyra_v0_5_affixes_batch6.json';
+
 /// Ordered list of bundled approved v0.1 seed packages (total: 50 roots, 446 words).
 const bundledV01SeedAssetPaths = <String>[
   bundledPilotSeedAssetPath,
@@ -63,6 +67,10 @@ const _bundledSeedManifest = <String, ({String packageId, int version})>{
   ),
   bundledWordsBatch5SeedAssetPath: (
     packageId: 'etyra-v0.3-words-batch5',
+    version: 1,
+  ),
+  bundledAffixesBatch6SeedAssetPath: (
+    packageId: 'etyra-v0.5-affixes-batch6',
     version: 1,
   ),
 };
